@@ -1,0 +1,21 @@
+﻿<UserControl x:Class="WpfControlLibrary202506.UserControl1"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:WpfControlLibrary202506"
+             mc:Ignorable="d"              
+             d:DesignHeight="200" d:DesignWidth="400">
+    <Grid>
+
+        <Button x:Name="selectElements" 
+            Content="Select Framing Tags" 
+            FontWeight="Bold" Foreground="Red"
+            Margin="15,15,15,0" Height="28" 
+            VerticalAlignment="Top" 
+            VerticalContentAlignment="Center"
+            HorizontalContentAlignment="Center" Click="selectElements_Click"
+            />
+
+    </Grid>
+</UserControl>
