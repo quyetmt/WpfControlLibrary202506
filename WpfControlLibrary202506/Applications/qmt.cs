@@ -45,6 +45,9 @@ namespace WpfControlLibrary202506.Applications
             //Add button to panel
             PushButton btn1 = panel1.AddItem(button1) as PushButton;
 
+            //Creating line vertical between two button
+            panel1.AddSeparator();
+
             return Result.Succeeded;
         }
 

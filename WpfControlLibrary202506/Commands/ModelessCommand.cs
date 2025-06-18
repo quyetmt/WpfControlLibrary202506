@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.DB;
+using WpfControlLibrary202506.Windows;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -14,9 +15,21 @@ namespace WpfControlLibrary202506.Commands
     {
         public static ExternalEvent externalEvent;
         public static RequestHandler handler;
+        public static WPF_ChangeAnnotation wpf_ChangeAnnotation;
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-            throw new NotImplementedException();
+            if (wpf_ChangeAnnotation != null && wpf_ChangeAnnotation.IsVisible)
+            {
+                wpf_ChangeAnnotation.Focus();
+                return Result.Succeeded;
+            }
+
+            handler = new RequestHandler();
+            externalEvent = ExternalEvent.Create(handler);
+            wpf_ChangeAnnotation = new WPF_ChangeAnnotation(externalEvent, handler, commandData);
+            wpf_ChangeAnnotation.Show();
+
+            return Result.Succeeded;
         }
     }
 
