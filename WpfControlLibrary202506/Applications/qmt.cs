@@ -37,7 +37,7 @@ namespace WpfControlLibrary202506.Applications
 
             //Creating button
             PushButtonData button1 = new PushButtonData("btnButton1", "Change" + Environment.NewLine + "Annotation", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.ModelessCommand");
-            button1.ToolTip = "Automatically change type of Framing Tags follow Type of Framily Framing";
+            button1.ToolTip = "Automatically change type of Framing Tags follow Framily of Framing";
             button1.LongDescription = "Please select Framing Tags";
             //Add icon for button
             button1.LargeImage = bt1image;
