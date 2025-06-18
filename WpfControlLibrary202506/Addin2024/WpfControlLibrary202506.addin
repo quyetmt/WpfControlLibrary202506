@@ -7,9 +7,9 @@
 		<Description>Places the Group at Particular Point</Description>
 		<VisibilityMode>AlwaysVisible</VisibilityMode>
 		<Assembly>WpfControlLibrary202506.dll</Assembly>
-		<AddInId>67B3C842-C199-4E5F-A51A-64DDD69611E9</AddInId>
+		<AddInId>{548EFC01-DAB3-42C1-896C-0CD78414249F}</AddInId>
 		<VendorId>ADSK</VendorId>
-		<VendorDescription>Tran Minh Quyet, quyetmt2806@gmail.com</VendorDescription>
+		<VendorDescription>Autodesk, Inc, www.autodesk.com</VendorDescription>
 	</AddIn>
 
 	<AddIn Type="Application">
@@ -19,8 +19,8 @@
 		<Description>Places the Group at Particular Point</Description>
 		<VisibilityMode>AlwaysVisible</VisibilityMode>
 		<Assembly>WpfControlLibrary202506.dll</Assembly>
-		<AddInId>FE8D2D8E-D2FA-4589-BCF1-4A49F8C28C50</AddInId>
+		<AddInId>{60A82E17-2492-4C2F-A5E3-FE15E070701B}</AddInId>
 		<VendorId>ADSK</VendorId>
-		<VendorDescription>Tran Minh Quyet, quyetmt2806@gmail.com</VendorDescription>
+		<VendorDescription>Autodesk, Inc, www.autodesk.com</VendorDescription>
 	</AddIn>
 </RevitAddIns>
