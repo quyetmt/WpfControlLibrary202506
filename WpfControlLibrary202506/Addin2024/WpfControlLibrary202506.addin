@@ -1,13 +1,13 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
 <RevitAddIns>
-	<AddIn Type="Application">
+	<AddIn Type="Command">
 		<Name>WpfControlLibrary202506</Name>
-		<FullClassName>WpfControlLibrary202506.qmt</FullClassName>
-		<Text>Run files Dynamo Revit</Text>
+		<FullClassName>WpfControlLibrary202506.ModelessCommand</FullClassName>
+		<Text>Delete Element Selected</Text>
 		<Description>Places the Group at Particular Point</Description>
 		<VisibilityMode>AlwaysVisible</VisibilityMode>
-		<Assembly>C:\ProgramData\Autodesk\Revit\Addins\2024\WpfControlLibrary202506.dll</Assembly>
-		<AddInId>E00B2A2A-4CAE-46A3-BFAF-00A296D3912F</AddInId>
+		<Assembly>WpfControlLibrary202506.dll</Assembly>
+		<AddInId>{04DC94C6-BBF0-4371-94F3-A39A642E6170}</AddInId>
 		<VendorId>ADSK</VendorId>
 		<VendorDescription>Tran Minh Quyet</VendorDescription>
 	</AddIn>
