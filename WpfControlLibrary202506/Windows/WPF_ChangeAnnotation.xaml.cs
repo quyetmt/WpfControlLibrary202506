@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Autodesk.Revit.UI;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +12,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using WpfControlLibrary202506.Commands;
 
 namespace WpfControlLibrary202506.Windows
 {
@@ -19,9 +21,20 @@ namespace WpfControlLibrary202506.Windows
     /// </summary>
     public partial class WPF_ChangeAnnotation : Window
     {
-        public WPF_ChangeAnnotation()
+        private ExternalEvent _externalEvent;
+        private RequestHandler _handler;
+        public WPF_ChangeAnnotation(ExternalEvent externalEvent, RequestHandler handler, ExternalCommandData commandData)
         {
             InitializeComponent();
+            _externalEvent = externalEvent;
+            _handler = handler;
+            _handler.CommandData = commandData;
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            _handler.Request.Make(RequestId.SelectElement);
+            _externalEvent.Raise();
         }
     }
 }

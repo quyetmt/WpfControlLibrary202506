@@ -53,7 +53,7 @@
                 Width="150" Height="25"
                 FontWeight="Bold" Foreground="Red"
                 VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Center"
+                HorizontalContentAlignment="Center" Click="Button_Click"
                 />
             <Button
                 Content="Run" 
