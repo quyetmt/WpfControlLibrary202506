@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <RevitAddIns>
 	<AddIn Type="Command">
-		<Name>Wpf_MyAddin</Name>
+		<Name>WpfControlLibrary202506</Name>
 		<FullClassName>WpfControlLibrary202506.ModelessCommand</FullClassName>
 		<Text>Delete Element Selected</Text>
 		<Description>Places the Group at Particular Point</Description>
@@ -13,7 +13,7 @@
 	</AddIn>
 
 	<AddIn Type="Application">
-		<Name>Wpf_MyAddin</Name>
+		<Name>WpfControlLibrary202506</Name>
 		<FullClassName>WpfControlLibrary202506.qmt</FullClassName>
 		<Text>Run files Dynamo Revit</Text>
 		<Description>Places the Group at Particular Point</Description>
