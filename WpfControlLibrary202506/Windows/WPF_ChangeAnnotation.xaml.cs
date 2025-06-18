@@ -10,24 +10,18 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace WpfControlLibrary202506
+namespace WpfControlLibrary202506.Windows
 {
     /// <summary>
-    /// Interaction logic for UserControl1.xaml
+    /// Interaction logic for WPF_ChangeAnnotation.xaml
     /// </summary>
-    public partial class UserControl1 : UserControl
+    public partial class WPF_ChangeAnnotation : Window
     {
-        public UserControl1()
+        public WPF_ChangeAnnotation()
         {
             InitializeComponent();
-        }
-
-        private void UserControl_DpiChanged(object sender, DpiChangedEventArgs e)
-        {
-
         }
     }
 }
