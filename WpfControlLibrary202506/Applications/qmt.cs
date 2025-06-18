@@ -17,6 +17,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using System.Drawing;
 using System.IO;
+using System.Windows.Controls;
 
 namespace WpfControlLibrary202506.Applications
 {
@@ -40,6 +41,9 @@ namespace WpfControlLibrary202506.Applications
             button1.LongDescription = "Please select Framing Tags";
             //Add icon for button
             button1.LargeImage = bt1image;
+
+            //Add button to panel
+            PushButton btn1 = panel1.AddItem(button1) as PushButton;
 
             return Result.Succeeded;
         }
