@@ -282,4 +282,7 @@
     <Error Condition="!Exists('..\packages\Microsoft.Azure.DocumentDB.2.20.0\build\Microsoft.Azure.DocumentDB.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Azure.DocumentDB.2.20.0\build\Microsoft.Azure.DocumentDB.targets'))" />
   </Target>
   <Import Project="..\packages\Microsoft.Azure.DocumentDB.2.20.0\build\Microsoft.Azure.DocumentDB.targets" Condition="Exists('..\packages\Microsoft.Azure.DocumentDB.2.20.0\build\Microsoft.Azure.DocumentDB.targets')" />
+  <PropertyGroup>
+    <PostBuildEvent>copy "$(TargetDir)"."" "$(ProgramData)\Autodesk\Revit\Addins\2024\</PostBuildEvent>
+  </PropertyGroup>
 </Project>
