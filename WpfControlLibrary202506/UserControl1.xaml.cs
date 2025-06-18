@@ -24,5 +24,10 @@ namespace WpfControlLibrary202506
         {
             InitializeComponent();
         }
+
+        private void UserControl_DpiChanged(object sender, DpiChangedEventArgs e)
+        {
+
+        }
     }
 }

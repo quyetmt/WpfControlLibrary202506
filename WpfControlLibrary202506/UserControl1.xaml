@@ -4,18 +4,104 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfControlLibrary202506"
-             mc:Ignorable="d"              
-             d:DesignHeight="200" d:DesignWidth="400">
+             mc:Ignorable="d" 
+             Background="WhiteSmoke"
+             Window.DpiChanged="UserControl_DpiChanged"
+             d:DesignHeight="180" d:DesignWidth="400">
     <Grid>
 
-        <Button x:Name="selectElements" 
-            Content="Select Framing Tags" 
-            FontWeight="Bold" Foreground="Red"
-            Margin="15,15,15,0" Height="28" 
-            VerticalAlignment="Top" 
-            VerticalContentAlignment="Center"
-            HorizontalContentAlignment="Center" Click="selectElements_Click"
-            />
+        <StackPanel
+            VerticalAlignment="Top"
+            HorizontalAlignment="Left"
+            Orientation="Vertical"
+            Margin="10,10,10,10"
+            >
+            <Label
+                Content="1. Change Type of Framing Tags :"
+                Margin="0,0,0,0"
+                FontWeight="Bold" Foreground="Green"
+                Height="30"
+                />
+            <Label
+                Content="2. Unhide Framing Tags :"
+                Margin="0,0,0,0"
+                FontWeight="Bold" Foreground="Green"
+                Height="30"
+                />
+            <Label
+                Content="3. Revision Cloud Framing Tags Error :"
+                Margin="0,0,0,0"
+                FontWeight="Bold" Foreground="Green"
+                Height="30"
+                />
+
+        </StackPanel>
+
+        <StackPanel
+            VerticalAlignment="Top"
+            HorizontalAlignment="Right"
+            Orientation="Vertical"
+            Margin="10,10,10,10"
+            >
+
+            <Button
+                Content="Select Framing Tags" 
+                Margin="0,2.5,0,0"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Right"
+                Width="150" Height="25"
+                FontWeight="Bold" Foreground="Red"
+                VerticalContentAlignment="Center"
+                HorizontalContentAlignment="Center"
+                />
+            <Button
+                Content="Run" 
+                Margin="0,5,0,0"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Right"
+                Width="150" Height="25"
+                FontWeight="Bold" Foreground="Red"
+                VerticalContentAlignment="Center"
+                HorizontalContentAlignment="Center"
+                />
+            <Button
+                Content="Apply" 
+                Margin="0,35,0,0"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Right"
+                Width="50" Height="25"
+                FontWeight="Bold" Foreground="Red"
+                VerticalContentAlignment="Center"
+                HorizontalContentAlignment="Center"
+                />
+
+        </StackPanel>
+
+        <StackPanel
+            VerticalAlignment="Top"
+            HorizontalAlignment="Left"
+            Orientation="Vertical"
+            Margin="10,100,10,10"
+            >
+            <Label
+                Content="Select Revision :"
+                Margin="0,0,0,0"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
+                />
+            <ComboBox   
+                Width="200" Height="25"
+                Margin="100,-30,0,0"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Right"
+                VerticalContentAlignment="Center"
+                HorizontalContentAlignment="Left"
+                />
+
+        </StackPanel>
+
+
+
 
     </Grid>
 </UserControl>
