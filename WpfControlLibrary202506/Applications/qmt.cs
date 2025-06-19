@@ -28,6 +28,7 @@ namespace WpfControlLibrary202506.Applications
             //Creating tab name is qmtran
             string nametab = "qmtran_ARC";
             string namepanel1 = "App Created by Quyet";
+            application.CreateRibbonTab(nametab);
 
             //Creating the bitimages
             BitmapSource bt1image = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MoveTextDimensions-32.png"));
@@ -36,11 +37,11 @@ namespace WpfControlLibrary202506.Applications
             RibbonPanel panel1 = application.CreateRibbonPanel(nametab, namepanel1);
 
             //Creating button
-            PushButtonData button1 = new PushButtonData("btnButton1", "Change" + Environment.NewLine + "Annotation", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.ModelessCommand");
+            PushButtonData button1 = new PushButtonData("btnButton1", "Change" + Environment.NewLine + "Annotation", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModelessCommand");
             button1.ToolTip = "Automatically change type of Framing Tags follow Framily of Framing";
             button1.LongDescription = "Please select Framing Tags";
             //Add icon for button
-            button1.LargeImage = bt1image;
+            button1.LargeImage = bt1image;            
 
             //Add button to panel
             PushButton btn1 = panel1.AddItem(button1) as PushButton;
