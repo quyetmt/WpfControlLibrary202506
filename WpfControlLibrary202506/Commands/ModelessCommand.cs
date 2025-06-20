@@ -10,6 +10,7 @@ using Autodesk.Revit.DB;
 using WpfControlLibrary202506.Windows;
 using Autodesk.Revit.UI.Selection;
 using Autodesk.Revit.Attributes;
+using WpfControlLibrary202506.Filters;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -51,37 +52,33 @@ namespace WpfControlLibrary202506.Commands
             {
                 //Use to select framing tags
                 case RequestId.SelectFramingTag:
-                    //Get Element by PickObject
-                    Reference r = uidoc.Selection.PickObject(ObjectType.Element);
+                    //Get Element by PickObject follow Category
+                    Reference framingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
 
-                    using (Transaction tran = new Transaction(doc, "Delete Element Id: " + r.ElementId))
-                    {
-                        tran.Start();
-                        if (r != null)
+                    using (Transaction tran = new Transaction(doc, "Delete Element Id: " + framingTag.GetType()))
                         {
-                            //TaskDialog.Show("Element Id: ", r.ElementId.ToString());
-                            //doc.Delete(r.ElementId);
+                            tran.Start();                    
+                                if (framingTag != null)
+                                {
+                                    TaskDialog taskDialog = new TaskDialog("Delete Element Selected");
+                                    taskDialog.MainContent = "Do you want to delete this object?";
+                                    taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
 
-                            TaskDialog taskDialog = new TaskDialog("Delete Element Selected");
-                            taskDialog.MainContent = "Do you want to delete this object";
-                            taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
-
-                            if (taskDialog.Show() == TaskDialogResult.Ok)
-                            {
-                                doc.Delete(r.ElementId);
-                                TaskDialog.Show("Delete Element Selected", "You deleted this object, Id: " + r.ElementId.ToString());
-                                tran.Commit();
-                            }
-                            else
-                            {
-                                TaskDialog.Show("Delete Element Selected", "This object, Id: " + r.ElementId.ToString() + " have not deleted");
-                                tran.RollBack();
-                            }
+                                    if (taskDialog.Show() == TaskDialogResult.Ok)
+                                    {
+                                        doc.Delete(framingTag.ElementId);
+                                        TaskDialog.Show("Delete Element Selected", "You deleted this object, Id: " + framingTag.ElementId.ToString());
+                                        tran.Commit();
+                                    }
+                                    else
+                                    {
+                                        TaskDialog.Show("Delete Element Selected", "This object, Id: " + framingTag.ElementId.ToString() + " have not deleted");
+                                        tran.RollBack();
+                                    }
+                                }
                         }
-                        //tran.Commit();
-                    }
-                    TaskDialog.Show("Modeless", "Revit is ready to select elements.");
-                    break;
+                        TaskDialog.Show("Modeless", "Revit is ready to select elements.");
+                        break;
 
                 //Use to unhide framing tags
                 case RequestId.UnhideFramingTag:

@@ -270,6 +270,8 @@
     <Compile Include="Applications\qmt.cs" />
     <Compile Include="Commands\Class2.cs" />
     <Compile Include="Commands\ModelessCommand.cs" />
+    <Compile Include="Filters\CategoryFilter.cs" />
+    <Compile Include="Filters\FramingTagFilter.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -306,9 +308,7 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Filters\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <EmbeddedResource Include="Resources\MoveTextDimensions-32.png" />
   </ItemGroup>
