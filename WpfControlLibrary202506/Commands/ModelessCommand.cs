@@ -54,8 +54,10 @@ namespace WpfControlLibrary202506.Commands
                 case RequestId.SelectFramingTag:
                     //Get Element by PickObject follow Category
                     Reference framingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
+                    ElementId typeId = framingTag.ElementId;
+                    ElementType tagType = doc.GetElement(typeId) as ElementType;
 
-                    using (Transaction tran = new Transaction(doc, "Delete Element Id: " + framingTag.GetType()))
+                    using (Transaction tran = new Transaction(doc, "Change Framing Tag have FamilyName: " + tagType.FamilyName +", Type: " + tagType.Name))
                         {
                             tran.Start();                    
                                 if (framingTag != null)
