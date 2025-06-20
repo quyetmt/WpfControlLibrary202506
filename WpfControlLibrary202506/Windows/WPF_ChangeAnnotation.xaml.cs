@@ -33,7 +33,19 @@ namespace WpfControlLibrary202506.Windows
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            _handler.Request.Make(RequestId.SelectElement);
+            _handler.Request.Make(RequestId.SelectFramingTag);
+            _externalEvent.Raise();
+        }
+
+        private void Button_Click_1(object sender, RoutedEventArgs e)
+        {
+            _handler.Request.Make(RequestId.UnhideFramingTag);
+            _externalEvent.Raise();
+        }
+
+        private void Button_Click_2(object sender, RoutedEventArgs e)
+        {
+            _handler.Request.Make(RequestId.CloudFramingTagError);
             _externalEvent.Raise();
         }
     }

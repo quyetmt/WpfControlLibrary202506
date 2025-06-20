@@ -49,7 +49,8 @@ namespace WpfControlLibrary202506.Commands
 
             switch (Request.Take())
             {
-                case RequestId.SelectElement:
+                //Use to select framing tags
+                case RequestId.SelectFramingTag:
                     //Get Element by PickObject
                     Reference r = uidoc.Selection.PickObject(ObjectType.Element);
 
@@ -81,6 +82,75 @@ namespace WpfControlLibrary202506.Commands
                     }
                     TaskDialog.Show("Modeless", "Revit is ready to select elements.");
                     break;
+
+                //Use to unhide framing tags
+                case RequestId.UnhideFramingTag:
+                    //Get Element by PickObject
+                    Reference r1 = uidoc.Selection.PickObject(ObjectType.Element);
+
+                    using (Transaction tran = new Transaction(doc, "Delete Element Id: " + r1.ElementId))
+                    {
+                        tran.Start();
+                        if (r1 != null)
+                        {
+                            //TaskDialog.Show("Element Id: ", r.ElementId.ToString());
+                            //doc.Delete(r.ElementId);
+
+                            TaskDialog taskDialog = new TaskDialog("Delete Element Selected");
+                            taskDialog.MainContent = "Do you want to delete this object";
+                            taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
+
+                            if (taskDialog.Show() == TaskDialogResult.Ok)
+                            {
+                                doc.Delete(r1.ElementId);
+                                TaskDialog.Show("Delete Element Selected", "You deleted this object, Id: " + r1.ElementId.ToString());
+                                tran.Commit();
+                            }
+                            else
+                            {
+                                TaskDialog.Show("Delete Element Selected", "This object, Id: " + r1.ElementId.ToString() + " have not deleted");
+                                tran.RollBack();
+                            }
+                        }
+                        //tran.Commit();
+                    }
+                    TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
+                    break;
+
+                //Use to Cloud framing tags error
+                case RequestId.CloudFramingTagError:
+                    //Get Element by PickObject
+                    Reference r2 = uidoc.Selection.PickObject(ObjectType.Element);
+
+                    using (Transaction tran = new Transaction(doc, "Delete Element Id: " + r2.ElementId))
+                    {
+                        tran.Start();
+                        if (r2 != null)
+                        {
+                            //TaskDialog.Show("Element Id: ", r.ElementId.ToString());
+                            //doc.Delete(r.ElementId);
+
+                            TaskDialog taskDialog = new TaskDialog("Delete Element Selected");
+                            taskDialog.MainContent = "Do you want to delete this object";
+                            taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
+
+                            if (taskDialog.Show() == TaskDialogResult.Ok)
+                            {
+                                doc.Delete(r2.ElementId);
+                                TaskDialog.Show("Delete Element Selected", "You deleted this object, Id: " + r2.ElementId.ToString());
+                                tran.Commit();
+                            }
+                            else
+                            {
+                                TaskDialog.Show("Delete Element Selected", "This object, Id: " + r2.ElementId.ToString() + " have not deleted");
+                                tran.RollBack();
+                            }
+                        }
+                        //tran.Commit();
+                    }
+                    TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
+                    break;
+
             }
         }
 
@@ -90,7 +160,9 @@ namespace WpfControlLibrary202506.Commands
     public enum RequestId
     {
         None,
-        SelectElement
+        SelectFramingTag,
+        UnhideFramingTag,
+        CloudFramingTagError
     }
 
     public class Request
