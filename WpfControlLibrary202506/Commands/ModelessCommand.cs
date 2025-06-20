@@ -54,10 +54,10 @@ namespace WpfControlLibrary202506.Commands
                 case RequestId.SelectFramingTag:
                     //Get Element by PickObject follow Category
                     Reference framingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
-                    ElementId typeId = framingTag.ElementId;
-                    ElementType tagType = doc.GetElement(typeId) as ElementType;
+                    //ElementId typeId = framingTag.ElementId;
+                    //ElementType tagType = doc.GetElement(typeId) as ElementType;
 
-                    using (Transaction tran = new Transaction(doc, "Change Framing Tag have FamilyName: " + tagType.FamilyName +", Type: " + tagType.Name))
+                    using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(framingTag.ElementId).Name))
                         {
                             tran.Start();                    
                                 if (framingTag != null)
@@ -79,7 +79,7 @@ namespace WpfControlLibrary202506.Commands
                                     }
                                 }
                         }
-                        TaskDialog.Show("Modeless", "Revit is ready to select elements.");
+                        //TaskDialog.Show("Modeless", "Revit is ready to select elements.");
                         break;
 
                 //Use to unhide framing tags
