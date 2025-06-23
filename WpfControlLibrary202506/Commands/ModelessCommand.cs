@@ -69,7 +69,7 @@ namespace WpfControlLibrary202506.Commands
                         if (pickFramingTag != null && tagType != null && tagElement is IndependentTag independentTag)
                         {
                             // Get the tagged element
-                            ElementId taggedId = independentTag.TaggedElementId.HostElementId;
+                            ElementId taggedId = independentTag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
                             Element taggedElement = doc.GetElement(taggedId);
 
                             TaskDialog taskDialog = new TaskDialog("Change Framing Tag");
@@ -82,7 +82,11 @@ namespace WpfControlLibrary202506.Commands
                                 {
                                     ElementId _typeId = framingTag.Id;
                                     ElementType _tagType = doc.GetElement(typeId) as ElementType;
-                                    Element _tag = doc.GetElement(typeId) as Element;
+                                    Element _tag = doc.GetElement(typeId);
+                                    
+                                    //IndependentTag m_tag= (tagElement as IndependentTag);
+                                    //FamilyInstance familyInstance = m_tag.GetTaggedLocalElements().FirstOrDefault() as FamilyInstance;
+
                                     if (_tagType != null && _tag is IndependentTag _independentTag)
                                     { 
 
