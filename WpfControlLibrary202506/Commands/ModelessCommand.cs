@@ -74,7 +74,13 @@ namespace WpfControlLibrary202506.Commands
                                     {
                                         foreach (var framingTag in framingTags)
                                         {
-                                            
+                                        ElementId _typeId = framingTag.Id;
+                                        ElementType _tagType = doc.GetElement(typeId) as ElementType;
+
+                                        if (_tagType != null)
+                                            {
+                                                
+                                            }
                                         }
                                         //doc.Delete(pickFramingTag.ElementId);
                                         //TaskDialog.Show("Change Framing Tag", "You deleted this object, Id: " + pickFramingTag.ElementId.ToString());
