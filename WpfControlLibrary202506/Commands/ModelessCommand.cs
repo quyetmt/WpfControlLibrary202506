@@ -53,28 +53,36 @@ namespace WpfControlLibrary202506.Commands
                 //Use to select framing tags
                 case RequestId.SelectFramingTag:
                     //Get Element by PickObject follow Category
-                    Reference framingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
-                    //ElementId typeId = framingTag.ElementId;
-                    //ElementType tagType = doc.GetElement(typeId) as ElementType;
+                    Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
+                    ElementId typeId = pickFramingTag.ElementId;
+                    ElementType tagType = doc.GetElement(typeId) as ElementType;
 
-                    using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(framingTag.ElementId).Name))
+                    var framingTags = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
+                        .WhereElementIsNotElementType()
+                        .ToElements();
+
+                    using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(pickFramingTag.ElementId).Name))
                         {
                             tran.Start();                    
-                                if (framingTag != null)
+                                if (pickFramingTag != null && tagType != null)
                                 {
-                                    TaskDialog taskDialog = new TaskDialog("Delete Element Selected");
-                                    taskDialog.MainContent = "Do you want to delete this object?";
+                                    TaskDialog taskDialog = new TaskDialog("Change Framing Tag");
+                                    taskDialog.MainContent = "Do you want to change Framing Tag has information Family: " + tagType.FamilyName + "and Type: " + tagType.Name + "?";
                                     taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
 
                                     if (taskDialog.Show() == TaskDialogResult.Ok)
                                     {
-                                        doc.Delete(framingTag.ElementId);
-                                        TaskDialog.Show("Delete Element Selected", "You deleted this object, Id: " + framingTag.ElementId.ToString());
+                                        foreach (var framingTag in framingTags)
+                                        {
+                                            
+                                        }
+                                        //doc.Delete(pickFramingTag.ElementId);
+                                        //TaskDialog.Show("Change Framing Tag", "You deleted this object, Id: " + pickFramingTag.ElementId.ToString());
                                         tran.Commit();
                                     }
                                     else
                                     {
-                                        TaskDialog.Show("Delete Element Selected", "This object, Id: " + framingTag.ElementId.ToString() + " have not deleted");
+                                        TaskDialog.Show("Change Framing Tag", "Framing Tag has not changed!");
                                         tran.RollBack();
                                     }
                                 }
