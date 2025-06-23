@@ -11,6 +11,7 @@ using WpfControlLibrary202506.Windows;
 using Autodesk.Revit.UI.Selection;
 using Autodesk.Revit.Attributes;
 using WpfControlLibrary202506.Filters;
+using Azure;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -56,45 +57,50 @@ namespace WpfControlLibrary202506.Commands
                     Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
                     ElementId typeId = pickFramingTag.ElementId;
                     ElementType tagType = doc.GetElement(typeId) as ElementType;
+                    Element tagElement = doc.GetElement(pickFramingTag);
 
                     var framingTags = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
                         .ToElements();
 
                     using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(pickFramingTag.ElementId).Name))
+                    {
+                    tran.Start();                    
+                        if (pickFramingTag != null && tagType != null && tagElement is IndependentTag independentTag)
                         {
-                            tran.Start();                    
-                                if (pickFramingTag != null && tagType != null)
+                            // Get the tagged element
+                            ElementId taggedId = independentTag.TaggedElementId.HostElementId;
+                            Element taggedElement = doc.GetElement(taggedId);
+
+                            TaskDialog taskDialog = new TaskDialog("Change Framing Tag");
+                            taskDialog.MainContent = "Do you want to change Framing Tag has information Family: " + tagType.FamilyName + "and Type: " + tagType.Name + "?";
+                            taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
+
+                            if (taskDialog.Show() == TaskDialogResult.Ok)
+                            {                                        
+                                foreach (var framingTag in framingTags)
                                 {
-                                    TaskDialog taskDialog = new TaskDialog("Change Framing Tag");
-                                    taskDialog.MainContent = "Do you want to change Framing Tag has information Family: " + tagType.FamilyName + "and Type: " + tagType.Name + "?";
-                                    taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
+                                    ElementId _typeId = framingTag.Id;
+                                    ElementType _tagType = doc.GetElement(typeId) as ElementType;
+                                    Element _tag = doc.GetElement(typeId) as Element;
+                                    if (_tagType != null && _tag is IndependentTag _independentTag)
+                                    { 
 
-                                    if (taskDialog.Show() == TaskDialogResult.Ok)
-                                    {
-                                        foreach (var framingTag in framingTags)
-                                        {
-                                        ElementId _typeId = framingTag.Id;
-                                        ElementType _tagType = doc.GetElement(typeId) as ElementType;
-
-                                        if (_tagType != null)
-                                            {
-                                                
-                                            }
-                                        }
-                                        //doc.Delete(pickFramingTag.ElementId);
-                                        //TaskDialog.Show("Change Framing Tag", "You deleted this object, Id: " + pickFramingTag.ElementId.ToString());
-                                        tran.Commit();
-                                    }
-                                    else
-                                    {
-                                        TaskDialog.Show("Change Framing Tag", "Framing Tag has not changed!");
-                                        tran.RollBack();
                                     }
                                 }
+                                //doc.Delete(pickFramingTag.ElementId);
+                                //TaskDialog.Show("Change Framing Tag", "You deleted this object, Id: " + pickFramingTag.ElementId.ToString());
+                                tran.Commit();
+                            }
+                            else
+                            {
+                                TaskDialog.Show("Change Framing Tag", "Framing Tag has not changed!");
+                                tran.RollBack();
+                            }
                         }
-                        //TaskDialog.Show("Modeless", "Revit is ready to select elements.");
-                        break;
+                    }
+                    //TaskDialog.Show("Modeless", "Revit is ready to select elements.");
+                    break;
 
                 //Use to unhide framing tags
                 case RequestId.UnhideFramingTag:
