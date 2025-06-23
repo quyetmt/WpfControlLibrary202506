@@ -88,8 +88,9 @@ namespace WpfControlLibrary202506.Commands
                                     //FamilyInstance familyInstance = m_tag.GetTaggedLocalElements().FirstOrDefault() as FamilyInstance;
 
                                     if (_tagType != null && _tag is IndependentTag _independentTag)
-                                    { 
-
+                                    {
+                                        //Get the tagged element
+                                        ElementId _taggedId = _independentTag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
                                     }
                                 }
                                 //doc.Delete(pickFramingTag.ElementId);
