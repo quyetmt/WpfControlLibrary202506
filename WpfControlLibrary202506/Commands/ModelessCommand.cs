@@ -58,6 +58,7 @@ namespace WpfControlLibrary202506.Commands
                     ElementId typeId = pickFramingTag.ElementId;
                     ElementType tagType = doc.GetElement(typeId) as ElementType;
                     Element tagElement = doc.GetElement(pickFramingTag);
+                    IndependentTag m_tag = tagElement as IndependentTag;
 
                     var framingTags = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
@@ -66,10 +67,10 @@ namespace WpfControlLibrary202506.Commands
                     using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(pickFramingTag.ElementId).Name))
                     {
                     tran.Start();                    
-                        if (pickFramingTag != null && tagType != null && tagElement is IndependentTag independentTag)
+                        if (pickFramingTag != null && tagType != null)
                         {
                             // Get the tagged element
-                            ElementId taggedId = independentTag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
+                            ElementId taggedId = m_tag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
                             Element taggedElement = doc.GetElement(taggedId);
 
                             TaskDialog taskDialog = new TaskDialog("Change Framing Tag");
@@ -77,24 +78,25 @@ namespace WpfControlLibrary202506.Commands
                             taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
 
                             if (taskDialog.Show() == TaskDialogResult.Ok)
-                            {                                        
-                                foreach (var framingTag in framingTags)
-                                {
-                                    ElementId _typeId = framingTag.Id;
-                                    ElementType _tagType = doc.GetElement(typeId) as ElementType;
-                                    Element _tag = doc.GetElement(typeId);
-                                    
-                                    //IndependentTag m_tag= (tagElement as IndependentTag);
-                                    //FamilyInstance familyInstance = m_tag.GetTaggedLocalElements().FirstOrDefault() as FamilyInstance;
+                            {
+                                //foreach (var framingTag in framingTags)
+                                //{
+                                //    ElementId _typeId = framingTag.Id;
+                                //    ElementType _tagType = doc.GetElement(typeId) as ElementType;
+                                //    Element _tag = doc.GetElement(typeId);
 
-                                    if (_tagType != null && _tag is IndependentTag _independentTag)
-                                    {
-                                        //Get the tagged element
-                                        ElementId _taggedId = _independentTag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
-                                    }
-                                }
-                                //doc.Delete(pickFramingTag.ElementId);
-                                //TaskDialog.Show("Change Framing Tag", "You deleted this object, Id: " + pickFramingTag.ElementId.ToString());
+                                //    //IndependentTag m_tag= (tagElement as IndependentTag);
+                                //    //FamilyInstance familyInstance = m_tag.GetTaggedLocalElements().FirstOrDefault() as FamilyInstance;
+
+                                //    if (_tagType != null && _tag is IndependentTag _independentTag)
+                                //    {
+                                //        //Get the tagged element
+                                //        ElementId _taggedId = _independentTag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
+                                //        Element _taggedElement = doc.GetElement(_taggedId);
+                                //        TaskDialog.Show("Tagged Element", "Family Name is: " + taggedElement.Name);
+                                //    }
+                                //}
+                                TaskDialog.Show("Tagged Element", "Family Name is: " + taggedElement.Id.ToString());
                                 tran.Commit();
                             }
                             else
