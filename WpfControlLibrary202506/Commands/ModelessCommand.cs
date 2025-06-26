@@ -79,9 +79,10 @@ namespace WpfControlLibrary202506.Commands
                                 Element taggedElement = doc.GetElement(taggedId);
                                 FamilyInstance familyInstance = taggedElement as FamilyInstance;
                                 int structuralUsage = familyInstance.get_Parameter(BuiltInParameter.INSTANCE_STRUCT_USAGE_PARAM).AsInteger();
+                                FamilySymbol familySymbol = doc.GetElement(familyInstance.GetTypeId()) as FamilySymbol;
 
 
-                                TaskDialog.Show("Change Framing Tag", structuralUsage.ToString());
+                                TaskDialog.Show("Change Framing Tag", familySymbol.ToString());
                                 tran.Commit();
                             }
                             else
