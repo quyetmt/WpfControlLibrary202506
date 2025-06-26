@@ -56,6 +56,7 @@ namespace WpfControlLibrary202506.Commands
                 case RequestId.SelectFramingTag:
                     //Get Element by PickObject follow Category
                     Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
+                    Element tagElement = doc.GetElement(pickFramingTag);
 
                     var framingTags = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
@@ -64,30 +65,24 @@ namespace WpfControlLibrary202506.Commands
                     using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(pickFramingTag.ElementId).Name))
                     {
                     tran.Start();                    
-                        if (pickFramingTag != null)
+                        if (tagElement != null)
                         {
-                            // Get the tagged element
-                            //ElementId taggedId = m_tag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
-                            //Element taggedElement = doc.GetElement(taggedId);
-
                             TaskDialog taskDialog = new TaskDialog("Change Framing Tag");
                             taskDialog.MainContent = "Do you want to change Framing Tag?";
                             taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
 
                             if (taskDialog.Show() == TaskDialogResult.Ok)
                             {
-                                Element tagElement = doc.GetElement(pickFramingTag);
-                                ElementId typeId = tagElement.Id;
-                                ElementType tagType = doc.GetElement(typeId) as ElementType;
+                                // Get the tagged element
+                                IndependentTag tagPicked = tagElement as IndependentTag;
+                                ElementId taggedId = tagPicked.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
+                                Element taggedElement = doc.GetElement(taggedId);
+                                FamilyInstance familyInstance = taggedElement as FamilyInstance;
+                                int structuralUsage = familyInstance.get_Parameter(BuiltInParameter.INSTANCE_STRUCT_USAGE_PARAM).AsInteger();
 
-                                if (tagType != null)
-                                {
-                                    string familyName = tagType.FamilyName;
-                                    string typeName = tagType.Name;
-                                    doc.Delete(tagElement.Id);
-                                    TaskDialog.Show("Change Framing Tag", familyName);
-                                    tran.Commit();
-                                }
+
+                                TaskDialog.Show("Change Framing Tag", structuralUsage.ToString());
+                                tran.Commit();
                             }
                             else
                             {
