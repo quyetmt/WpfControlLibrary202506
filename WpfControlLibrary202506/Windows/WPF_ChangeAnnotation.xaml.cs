@@ -13,6 +13,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using WpfControlLibrary202506.Commands;
+using System.Windows.Interop;
 
 namespace WpfControlLibrary202506.Windows
 {
@@ -29,6 +30,13 @@ namespace WpfControlLibrary202506.Windows
             _externalEvent = externalEvent;
             _handler = handler;
             _handler.CommandData = commandData;
+
+            //Show form under Revit
+            WindowInteropHelper helper = new WindowInteropHelper(this);
+            IntPtr revitHandle = commandData.Application.MainWindowHandle;
+            helper.Owner = revitHandle;
+            ShowInTaskbar = true;
+            //WindowStartupLocation = WindowStartupLocation.CenterOwner;
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)

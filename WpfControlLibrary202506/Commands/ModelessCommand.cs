@@ -58,7 +58,7 @@ namespace WpfControlLibrary202506.Commands
                     ElementId typeId = pickFramingTag.ElementId;
                     ElementType tagType = doc.GetElement(typeId) as ElementType;
                     Element tagElement = doc.GetElement(pickFramingTag);
-                    IndependentTag m_tag = tagElement as IndependentTag;
+                    //IndependentTag m_tag = tagElement as IndependentTag;
 
                     var framingTags = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
@@ -67,36 +67,21 @@ namespace WpfControlLibrary202506.Commands
                     using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(pickFramingTag.ElementId).Name))
                     {
                     tran.Start();                    
-                        if (pickFramingTag != null && tagType != null)
+                        if (pickFramingTag != null)
                         {
                             // Get the tagged element
-                            ElementId taggedId = m_tag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
-                            Element taggedElement = doc.GetElement(taggedId);
+                            //ElementId taggedId = m_tag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
+                            //Element taggedElement = doc.GetElement(taggedId);
 
                             TaskDialog taskDialog = new TaskDialog("Change Framing Tag");
-                            taskDialog.MainContent = "Do you want to change Framing Tag has information Family: " + tagType.FamilyName + "and Type: " + tagType.Name + "?";
+                            //string title = "Do you want to change Framing Tag has information Family: " + tagType.FamilyName.ToString() + "and Type: " + tagType.Name.ToString() + "?";
+                            taskDialog.MainContent = "Do you want to change Framing Tag?";
                             taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
 
                             if (taskDialog.Show() == TaskDialogResult.Ok)
                             {
-                                //foreach (var framingTag in framingTags)
-                                //{
-                                //    ElementId _typeId = framingTag.Id;
-                                //    ElementType _tagType = doc.GetElement(typeId) as ElementType;
-                                //    Element _tag = doc.GetElement(typeId);
-
-                                //    //IndependentTag m_tag= (tagElement as IndependentTag);
-                                //    //FamilyInstance familyInstance = m_tag.GetTaggedLocalElements().FirstOrDefault() as FamilyInstance;
-
-                                //    if (_tagType != null && _tag is IndependentTag _independentTag)
-                                //    {
-                                //        //Get the tagged element
-                                //        ElementId _taggedId = _independentTag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
-                                //        Element _taggedElement = doc.GetElement(_taggedId);
-                                //        TaskDialog.Show("Tagged Element", "Family Name is: " + taggedElement.Name);
-                                //    }
-                                //}
-                                TaskDialog.Show("Tagged Element", "Family Name is: " + taggedElement.Id.ToString());
+                                doc.Delete(pickFramingTag.ElementId);
+                                TaskDialog.Show("Change Framing Tag", "Info Framing Tag is " + "Family Name: " +tagElement.Name  + ", Type Name: ");
                                 tran.Commit();
                             }
                             else
