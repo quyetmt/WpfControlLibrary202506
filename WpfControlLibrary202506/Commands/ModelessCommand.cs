@@ -12,6 +12,7 @@ using Autodesk.Revit.UI.Selection;
 using Autodesk.Revit.Attributes;
 using WpfControlLibrary202506.Filters;
 using Azure;
+using System.Windows.Media;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -55,19 +56,20 @@ namespace WpfControlLibrary202506.Commands
                 case RequestId.SelectFramingTag:
                     //Get Element by PickObject follow Category
                     Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
-                    ElementId typeId = pickFramingTag.ElementId;
-                    ElementType tagType = doc.GetElement(typeId) as ElementType;
                     Element tagElement = doc.GetElement(pickFramingTag);
+                    ElementId typeId = tagElement.Id;
+                    ElementType tagType = doc.GetElement(typeId) as ElementType;
+
                     //IndependentTag m_tag = tagElement as IndependentTag;
 
                     var framingTags = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
                         .ToElements();
 
-                    using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(pickFramingTag.ElementId).Name))
+                    using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(tagElement.Id).Name))
                     {
                     tran.Start();                    
-                        if (pickFramingTag != null)
+                        if (tagType != null)
                         {
                             // Get the tagged element
                             //ElementId taggedId = m_tag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
@@ -80,8 +82,8 @@ namespace WpfControlLibrary202506.Commands
 
                             if (taskDialog.Show() == TaskDialogResult.Ok)
                             {
-                                doc.Delete(pickFramingTag.ElementId);
-                                TaskDialog.Show("Change Framing Tag", "Info Framing Tag is " + "Family Name: " +tagElement.Name  + ", Type Name: ");
+                                doc.Delete(tagElement.Id);
+                                TaskDialog.Show("Change Framing Tag", $"Family: {tagType.FamilyName}\nType: {tagType.Name}");
                                 tran.Commit();
                             }
                             else
