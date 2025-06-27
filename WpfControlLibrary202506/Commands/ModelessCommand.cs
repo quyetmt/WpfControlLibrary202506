@@ -107,20 +107,20 @@ namespace WpfControlLibrary202506.Commands
 
                                     if (framingTag != null &&  _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop != null && _elevationAtTop != null && familySymbol.FamilyName == _familySymbol.FamilyName)
                                     {
-                                        framingTag.ChangeTypeId(taggedId);
+                                        framingTag.ChangeTypeId(tagPicked.Id);
                                         //doc.Delete(framingTag.Id);
                                         n++;
                                     }
 
                                     if (framingTag != null && _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop == null && _elevationAtTop == null && familySymbol.FamilyName == _familySymbol.FamilyName)
                                     {
-                                        framingTag.ChangeTypeId(taggedId);
+                                        framingTag.ChangeTypeId(tagPicked.Id);
                                         n++;
                                     }
 
                                     if (framingTag != null && _structuralUsage == structuralUsage && _structuralUsage == 7 || _structuralUsage == 8)
                                     {
-                                        framingTag.ChangeTypeId(taggedId);
+                                        framingTag.ChangeTypeId(tagPicked.Id);
                                         n++;
                                     }
                                 }
