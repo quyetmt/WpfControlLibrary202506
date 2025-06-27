@@ -59,10 +59,6 @@ namespace WpfControlLibrary202506.Commands
                     Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
                     Element tagElement = doc.GetElement(pickFramingTag);
 
-
-
-
-
                     var framingTags = new FilteredElementCollector(doc, activeView.Id).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
                         .ToElements();
@@ -107,44 +103,34 @@ namespace WpfControlLibrary202506.Commands
                                     //Checking Structaural Framing has slope?
                                     string _elevationAtTop = _familyInstance.get_Parameter(BuiltInParameter.STRUCTURAL_ELEVATION_AT_TOP).AsValueString();
 
-                                    try
+                                    //FamilySymbol currentType = tagInstance.Symbol;
+                                    //ElementId currentTypeId = currentType.Id;
+                                    //var newTagTypes = new FilteredElementCollector(doc)
+                                    //    .OfClass(typeof(FamilySymbol))
+                                    //    .Cast<FamilySymbol>()
+                                    //    .Where(sym => sym.Family.Id == currentType.Family.Id && sym.Id != currentTypeId)
+                                    //    .ToList();
+                                    //FamilySymbol newTagType = newTagTypes.First();
+
+                                    if (framingTag != null && _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop != null && _elevationAtTop != null && familySymbol.FamilyName == _familySymbol.FamilyName)
                                     {
-                                        if(tagElement is FamilyInstance tagInstance)
-                                        {
-                                            FamilySymbol currentType = tagInstance.Symbol;
-                                            ElementId currentTypeId = tagPicked.Id;
-                                            var newTagTypes = new FilteredElementCollector(doc)
-                                                .OfClass(typeof(FamilySymbol))
-                                                .Cast<FamilySymbol>()
-                                                .Where(sym => sym.Family.Id == currentType.Family.Id && sym.Id != currentTypeId)
-                                                .ToList();
-                                            FamilySymbol newTagType = newTagTypes.First();
-
-                                            if (framingTag != null && _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop != null && _elevationAtTop != null && familySymbol.FamilyName == _familySymbol.FamilyName)
-                                            {
-                                                //independentFramingTag.ChangeTypeId(newTagType.Id);
-                                                doc.Delete(framingTag.Id);
-                                                n++;
-                                            }
-
-                                            if (framingTag != null && _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop == null && _elevationAtTop == null && familySymbol.FamilyName == _familySymbol.FamilyName)
-                                            {
-                                                //independentFramingTag.ChangeTypeId(newTagType.Id);
-                                                doc.Delete(framingTag.Id);
-                                                n++;
-                                            }
-
-                                            if (framingTag != null && _structuralUsage == structuralUsage && _structuralUsage == 7 || _structuralUsage == 8)
-                                            {
-                                                //independentFramingTag.ChangeTypeId(newTagType.Id);
-                                                doc.Delete(framingTag.Id);
-                                                n++;
-                                            }
-                                        }
+                                        //independentFramingTag.ChangeTypeId(newTagType.Id);
+                                        doc.Delete(framingTag.Id);
+                                        n++;
                                     }
-                                    catch 
-                                    { 
-                                        continue;
+
+                                    if (framingTag != null && _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop == null && _elevationAtTop == null && familySymbol.FamilyName == _familySymbol.FamilyName)
+                                    {
+                                        //independentFramingTag.ChangeTypeId(newTagType.Id);
+                                        doc.Delete(framingTag.Id);
+                                        n++;
+                                    }
+
+                                    if (framingTag != null && _structuralUsage == structuralUsage && _structuralUsage == 7 || _structuralUsage == 8)
+                                    {
+                                        //independentFramingTag.ChangeTypeId(newTagType.Id);
+                                        doc.Delete(framingTag.Id);
+                                        n++;
                                     }
                                 }
                                 TaskDialog.Show("Change Framing Tag", "Structural Framings has changed: " + n.ToString() + Environment.NewLine +  "Family Name of Structural Framing: " + familySymbol.FamilyName + Environment.NewLine + "Type Tag for Framing: " + familyName);
