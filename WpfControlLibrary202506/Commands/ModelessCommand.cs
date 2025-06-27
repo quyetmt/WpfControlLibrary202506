@@ -49,6 +49,7 @@ namespace WpfControlLibrary202506.Commands
         {
             UIDocument uidoc = app.ActiveUIDocument;
             Document doc = uidoc.Document;
+            View activeView = uidoc.ActiveView;
 
             switch (Request.Take())
             {
@@ -58,7 +59,7 @@ namespace WpfControlLibrary202506.Commands
                     Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
                     Element tagElement = doc.GetElement(pickFramingTag);
 
-                    var framingTags = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
+                    var framingTags = new FilteredElementCollector(doc, activeView.Id).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
                         .ToElements();
 
@@ -80,9 +81,28 @@ namespace WpfControlLibrary202506.Commands
                                 FamilyInstance familyInstance = taggedElement as FamilyInstance;
                                 int structuralUsage = familyInstance.get_Parameter(BuiltInParameter.INSTANCE_STRUCT_USAGE_PARAM).AsInteger();
                                 FamilySymbol familySymbol = doc.GetElement(familyInstance.GetTypeId()) as FamilySymbol;
+                                string elevationAtTop = familyInstance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).AsString();
 
+                                //declare variable
+                                int n = 0;
 
-                                TaskDialog.Show("Change Framing Tag", familySymbol.ToString());
+                                foreach (var framingTag in framingTags)
+                                {
+                                    IndependentTag independentFramingTag = framingTag as IndependentTag;
+                                    ElementId _taggedId = independentFramingTag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
+                                    Element _taggedElement = doc.GetElement(_taggedId);
+                                    FamilyInstance _familyInstance = _taggedElement as FamilyInstance;
+                                    int _structuralUsage = _familyInstance.get_Parameter(BuiltInParameter.INSTANCE_STRUCT_USAGE_PARAM).AsInteger();
+                                    FamilySymbol _familySymbol = doc.GetElement(_familyInstance.GetTypeId()) as FamilySymbol;
+
+                                    if(framingTag != null &&  _structuralUsage != 7 && _structuralUsage != 8)
+                                    {
+                                        doc.Delete(framingTag.Id);
+                                        n++;
+                                    }
+                                }
+
+                                TaskDialog.Show("Change Framing Tag", familySymbol.FamilyName + n.ToString() + elevationAtTop);
                                 tran.Commit();
                             }
                             else
