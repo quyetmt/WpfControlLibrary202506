@@ -81,6 +81,8 @@ namespace WpfControlLibrary202506.Commands
                                 FamilyInstance familyInstance = taggedElement as FamilyInstance;
                                 int structuralUsage = familyInstance.get_Parameter(BuiltInParameter.INSTANCE_STRUCT_USAGE_PARAM).AsInteger();
                                 FamilySymbol familySymbol = doc.GetElement(familyInstance.GetTypeId()) as FamilySymbol;
+
+                                //Checking Structaural Framing has slope?
                                 string elevationAtTop = familyInstance.get_Parameter(BuiltInParameter.STRUCTURAL_ELEVATION_AT_TOP).AsValueString();
 
                                 //declare variable
@@ -92,20 +94,21 @@ namespace WpfControlLibrary202506.Commands
                                     ElementId _taggedId = independentFramingTag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
                                     Element _taggedElement = doc.GetElement(_taggedId);
                                     FamilyInstance _familyInstance = _taggedElement as FamilyInstance;
-
-                                    //Checking Structaural Framing has slope?
                                     int _structuralUsage = _familyInstance.get_Parameter(BuiltInParameter.INSTANCE_STRUCT_USAGE_PARAM).AsInteger();
-
                                     FamilySymbol _familySymbol = doc.GetElement(_familyInstance.GetTypeId()) as FamilySymbol;
 
-                                    if(framingTag != null &&  _structuralUsage != 7 && _structuralUsage != 8)
+
+                                    //Checking Structaural Framing has slope?
+                                    string _elevationAtTop = _familyInstance.get_Parameter(BuiltInParameter.STRUCTURAL_ELEVATION_AT_TOP).AsValueString();
+
+                                    if (framingTag != null &&  _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop != null && _elevationAtTop != null && familySymbol.FamilyName == _familySymbol.FamilyName)
                                     {
                                         doc.Delete(framingTag.Id);
                                         n++;
                                     }
                                 }
 
-                                TaskDialog.Show("Change Framing Tag", familySymbol.FamilyName + " n = " + n.ToString() + " Ele = " + elevationAtTop);
+                                TaskDialog.Show("Change Framing Tag", familySymbol.FamilyName + " n = " + n.ToString() + " Ele = " + elevationAtTop + familySymbol.FamilyName);
                                 tran.Commit();
                             }
                             else
