@@ -81,7 +81,7 @@ namespace WpfControlLibrary202506.Commands
                                 FamilyInstance familyInstance = taggedElement as FamilyInstance;
                                 int structuralUsage = familyInstance.get_Parameter(BuiltInParameter.INSTANCE_STRUCT_USAGE_PARAM).AsInteger();
                                 FamilySymbol familySymbol = doc.GetElement(familyInstance.GetTypeId()) as FamilySymbol;
-                                string elevationAtTop = familyInstance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).AsString();
+                                string elevationAtTop = familyInstance.get_Parameter(BuiltInParameter.STRUCTURAL_ELEVATION_AT_TOP).AsString();
 
                                 //declare variable
                                 int n = 0;
