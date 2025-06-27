@@ -120,7 +120,7 @@ namespace WpfControlLibrary202506.Commands
                                     }
                                 }
 
-                                TaskDialog.Show("Change Framing Tag", familySymbol.FamilyName + " n = " + n.ToString() + " Ele = " + elevationAtTop + familySymbol.FamilyName);
+                                TaskDialog.Show("Change Framing Tag", n.ToString() + "Structural Framings has Family Name: " + familySymbol.FamilyName + Environment.NewLine + "Type of Framing Tag: " + doc.GetElement(pickFramingTag.ElementId).Name);
                                 tran.Commit();
                             }
                             else
