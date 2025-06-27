@@ -106,6 +106,18 @@ namespace WpfControlLibrary202506.Commands
                                         doc.Delete(framingTag.Id);
                                         n++;
                                     }
+
+                                    if (framingTag != null && _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop == null && _elevationAtTop == null && familySymbol.FamilyName == _familySymbol.FamilyName)
+                                    {
+                                        doc.Delete(framingTag.Id);
+                                        n++;
+                                    }
+
+                                    if (framingTag != null && _structuralUsage == structuralUsage && _structuralUsage == 7 || _structuralUsage == 8)
+                                    {
+                                        doc.Delete(framingTag.Id);
+                                        n++;
+                                    }
                                 }
 
                                 TaskDialog.Show("Change Framing Tag", familySymbol.FamilyName + " n = " + n.ToString() + " Ele = " + elevationAtTop + familySymbol.FamilyName);
