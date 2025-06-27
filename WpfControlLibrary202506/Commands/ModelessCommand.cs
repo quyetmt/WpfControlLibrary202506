@@ -87,6 +87,8 @@ namespace WpfControlLibrary202506.Commands
                                 //Checking Structaural Framing has slope?
                                 string elevationAtTop = familyInstance.get_Parameter(BuiltInParameter.STRUCTURAL_ELEVATION_AT_TOP).AsValueString();
 
+
+
                                 //declare variable
                                 int n = 0;
 
@@ -122,7 +124,7 @@ namespace WpfControlLibrary202506.Commands
                                     }
                                 }
 
-                                TaskDialog.Show("Change Framing Tag", n.ToString() + " Structural Framings" + Environment.NewLine +  "Family Name: " + familySymbol.FamilyName + Environment.NewLine + "Type of Framing Tag: ");
+                                TaskDialog.Show("Change Framing Tag", "Structural Framings has changed: " + n.ToString() + Environment.NewLine +  "Family Name of Structural Framing: " + familySymbol.FamilyName + Environment.NewLine + "Type Tag for Framing: ");
                                 tran.Commit();
                             }
                             else
