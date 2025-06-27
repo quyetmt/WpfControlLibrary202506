@@ -50,6 +50,7 @@ namespace WpfControlLibrary202506.Commands
             UIDocument uidoc = app.ActiveUIDocument;
             Document doc = uidoc.Document;
             View activeView = uidoc.ActiveView;
+           
 
             switch (Request.Take())
             {
@@ -58,6 +59,7 @@ namespace WpfControlLibrary202506.Commands
                     //Get Element by PickObject follow Category
                     Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
                     Element tagElement = doc.GetElement(pickFramingTag);
+                    Element tagType = doc.GetElement(tagElement.GetTypeId());
 
                     var framingTags = new FilteredElementCollector(doc, activeView.Id).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
@@ -99,37 +101,27 @@ namespace WpfControlLibrary202506.Commands
                                     int _structuralUsage = _familyInstance.get_Parameter(BuiltInParameter.INSTANCE_STRUCT_USAGE_PARAM).AsInteger();
                                     FamilySymbol _familySymbol = doc.GetElement(_familyInstance.GetTypeId()) as FamilySymbol;
 
-
                                     //Checking Structaural Framing has slope?
                                     string _elevationAtTop = _familyInstance.get_Parameter(BuiltInParameter.STRUCTURAL_ELEVATION_AT_TOP).AsValueString();
 
-                                    //FamilySymbol currentType = tagInstance.Symbol;
-                                    //ElementId currentTypeId = currentType.Id;
-                                    //var newTagTypes = new FilteredElementCollector(doc)
-                                    //    .OfClass(typeof(FamilySymbol))
-                                    //    .Cast<FamilySymbol>()
-                                    //    .Where(sym => sym.Family.Id == currentType.Family.Id && sym.Id != currentTypeId)
-                                    //    .ToList();
-                                    //FamilySymbol newTagType = newTagTypes.First();
-
-                                    if (framingTag != null && _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop != null && _elevationAtTop != null && familySymbol.FamilyName == _familySymbol.FamilyName)
+                                    if(_structuralUsage != 7 || _structuralUsage != 8)
                                     {
-                                        //independentFramingTag.ChangeTypeId(newTagType.Id);
-                                        doc.Delete(framingTag.Id);
-                                        n++;
+                                        if (framingTag != null && elevationAtTop != null && _elevationAtTop != null && familySymbol.FamilyName == _familySymbol.FamilyName)
+                                        {
+                                            independentFramingTag.ChangeTypeId(tagType.Id);
+                                            n++;
+                                        }
+
+                                        else if (framingTag != null && elevationAtTop == null && _elevationAtTop == null && familySymbol.FamilyName == _familySymbol.FamilyName)
+                                        {
+                                            independentFramingTag.ChangeTypeId(tagType.Id);
+                                            n++;
+                                        }
                                     }
 
-                                    if (framingTag != null && _structuralUsage != 7 && _structuralUsage != 8 && elevationAtTop == null && _elevationAtTop == null && familySymbol.FamilyName == _familySymbol.FamilyName)
+                                    else if (framingTag != null && _structuralUsage == structuralUsage && _structuralUsage == 7 || _structuralUsage == 8)
                                     {
-                                        //independentFramingTag.ChangeTypeId(newTagType.Id);
-                                        doc.Delete(framingTag.Id);
-                                        n++;
-                                    }
-
-                                    if (framingTag != null && _structuralUsage == structuralUsage && _structuralUsage == 7 || _structuralUsage == 8)
-                                    {
-                                        //independentFramingTag.ChangeTypeId(newTagType.Id);
-                                        doc.Delete(framingTag.Id);
+                                        independentFramingTag.ChangeTypeId(tagType.Id);
                                         n++;
                                     }
                                 }
