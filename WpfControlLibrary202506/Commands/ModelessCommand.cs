@@ -109,12 +109,14 @@ namespace WpfControlLibrary202506.Commands
                                         if (framingTag != null && elevationAtTop != null && _elevationAtTop != null && familySymbol.FamilyName == _familySymbol.FamilyName)
                                         {
                                             independentFramingTag.ChangeTypeId(tagType.Id);
+                                            activeView.HideElements(new List<ElementId> { tagType.Id });
                                             n++;
                                         }
 
                                         else if (framingTag != null && elevationAtTop == null && _elevationAtTop == null && familySymbol.FamilyName == _familySymbol.FamilyName)
                                         {
                                             independentFramingTag.ChangeTypeId(tagType.Id);
+                                            activeView.HideElements(new List<ElementId> { tagType.Id });
                                             n++;
                                         }
                                     }
@@ -122,6 +124,7 @@ namespace WpfControlLibrary202506.Commands
                                     else if (framingTag != null && _structuralUsage == structuralUsage && _structuralUsage == 7 || _structuralUsage == 8)
                                     {
                                         independentFramingTag.ChangeTypeId(tagType.Id);
+                                        activeView.HideElements(new List<ElementId> { tagType.Id });
                                         n++;
                                     }
                                 }
