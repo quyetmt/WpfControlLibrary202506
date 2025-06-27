@@ -59,6 +59,8 @@ namespace WpfControlLibrary202506.Commands
                     Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element,new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags),"Pick Framing Tag");
                     Element tagElement = doc.GetElement(pickFramingTag);
 
+
+
                     var framingTags = new FilteredElementCollector(doc, activeView.Id).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
                         .ToElements();
@@ -66,7 +68,7 @@ namespace WpfControlLibrary202506.Commands
                     using (Transaction tran = new Transaction(doc, "Change Framing Tag follow Type Name: " + doc.GetElement(pickFramingTag.ElementId).Name))
                     {
                     tran.Start();                    
-                        if (tagElement != null)
+                        if (tagElement != null && pickFramingTag.ElementId != null)
                         {
                             TaskDialog taskDialog = new TaskDialog("Change Framing Tag");
                             taskDialog.MainContent = "Do you want to change Framing Tag?";
@@ -120,7 +122,7 @@ namespace WpfControlLibrary202506.Commands
                                     }
                                 }
 
-                                TaskDialog.Show("Change Framing Tag", n.ToString() + "Structural Framings has Family Name: " + familySymbol.FamilyName + Environment.NewLine + "Type of Framing Tag: " + doc.GetElement(pickFramingTag.ElementId).Name);
+                                TaskDialog.Show("Change Framing Tag", n.ToString() + " Structural Framings" + Environment.NewLine +  "Family Name: " + familySymbol.FamilyName + Environment.NewLine + "Type of Framing Tag: ");
                                 tran.Commit();
                             }
                             else
