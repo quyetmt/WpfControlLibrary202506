@@ -14,6 +14,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using WpfControlLibrary202506.Commands;
 using System.Windows.Interop;
+using Autodesk.Revit.Creation;
+using Autodesk.Revit.DB;
 
 namespace WpfControlLibrary202506.Windows
 {
@@ -24,6 +26,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;
         private RequestHandler _handler;
+
         public WPF_ChangeAnnotation(ExternalEvent externalEvent, RequestHandler handler, ExternalCommandData commandData)
         {
             InitializeComponent();
@@ -37,6 +40,7 @@ namespace WpfControlLibrary202506.Windows
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
             //WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
@@ -49,6 +53,11 @@ namespace WpfControlLibrary202506.Windows
         {
             _handler.Request.Make(RequestId.CloudFramingTagError);
             _externalEvent.Raise();
+        }
+
+        private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
         }
     }
 }

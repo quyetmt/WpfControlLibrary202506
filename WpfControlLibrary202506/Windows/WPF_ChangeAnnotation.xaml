@@ -75,13 +75,14 @@
                 FontWeight="Bold" Foreground="Black"
                 Height="30"
                 />
-            <ComboBox   
+            <ComboBox 
+                x:Name="RevisionCombo"
                 Width="200" Height="25"
                 Margin="100,-30,0,0"
                 VerticalAlignment="Center"
                 HorizontalAlignment="Right"
                 VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Left"
+                HorizontalContentAlignment="Left" SelectionChanged="ComboBox_SelectionChanged"
                 />
 
         </StackPanel>
