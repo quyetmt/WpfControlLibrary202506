@@ -91,6 +91,7 @@ namespace WpfControlLibrary202506.Commands
 
                                 //declare variable
                                 int n = 0;
+                                IList<ElementId> hideListFramingTagTemporary = new List<ElementId>();
 
                                 foreach (var framingTag in framingTags)
                                 {
@@ -103,20 +104,20 @@ namespace WpfControlLibrary202506.Commands
 
                                     //Checking Structaural Framing has slope?
                                     string _elevationAtTop = _familyInstance.get_Parameter(BuiltInParameter.STRUCTURAL_ELEVATION_AT_TOP).AsValueString();
-
+                                    
                                     if(_structuralUsage != 7 || _structuralUsage != 8)
                                     {
                                         if (framingTag != null && elevationAtTop != null && _elevationAtTop != null && familySymbol.FamilyName == _familySymbol.FamilyName)
                                         {
                                             independentFramingTag.ChangeTypeId(tagType.Id);
-                                            activeView.HideElements(new List<ElementId> { framingTag.Id });
+                                            hideListFramingTagTemporary.Add(framingTag.Id);
                                             n++;
                                         }
 
                                         else if (framingTag != null && elevationAtTop == null && _elevationAtTop == null && familySymbol.FamilyName == _familySymbol.FamilyName)
                                         {
                                             independentFramingTag.ChangeTypeId(tagType.Id);
-                                            activeView.HideElements(new List<ElementId> { framingTag.Id });
+                                            hideListFramingTagTemporary.Add(framingTag.Id);
                                             n++;
                                         }
                                     }
@@ -124,10 +125,11 @@ namespace WpfControlLibrary202506.Commands
                                     else if (framingTag != null && _structuralUsage == structuralUsage && _structuralUsage == 7 || _structuralUsage == 8)
                                     {
                                         independentFramingTag.ChangeTypeId(tagType.Id);
-                                        activeView.HideElements(new List<ElementId> { framingTag.Id });
+                                        hideListFramingTagTemporary.Add(framingTag.Id);
                                         n++;
                                     }
                                 }
+                                activeView.HideElementsTemporary(hideListFramingTagTemporary);
                                 TaskDialog.Show("Change Framing Tag", "Structural Framings has changed: " + n.ToString() + Environment.NewLine +  "Family Name of Structural Framing: " + familySymbol.FamilyName + Environment.NewLine + "Type Tag for Framing: " + familyName);
                                 tran.Commit();
                             }
