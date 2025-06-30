@@ -23,14 +23,9 @@
                 FontWeight="Bold" Foreground="Green"
                 Height="30"
                 />
+
             <Label
-                Content="2. Unhide Framing Tags :"
-                Margin="0,0,0,0"
-                FontWeight="Bold" Foreground="Green"
-                Height="30"
-                />
-            <Label
-                Content="3. Revision Cloud Framing Tags Error :"
+                Content="2. Revision Cloud Framing Tags Error :"
                 Margin="0,0,0,0"
                 FontWeight="Bold" Foreground="Green"
                 Height="30"
@@ -56,16 +51,6 @@
                 HorizontalContentAlignment="Center" Click="Button_Click"
                 />
             <Button
-                Content="Run" 
-                Margin="0,5,0,0"
-                VerticalAlignment="Top"
-                HorizontalAlignment="Right"
-                Width="150" Height="25"
-                FontWeight="Bold" Foreground="Red"
-                VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Center" Click="Button_Click_1"
-                />
-            <Button
                 Content="Apply" 
                 Margin="0,35,0,0"
                 VerticalAlignment="Top"
@@ -82,7 +67,7 @@
             VerticalAlignment="Top"
             HorizontalAlignment="Left"
             Orientation="Vertical"
-            Margin="10,100,10,10"
+            Margin="10,70,10,10"
             >
             <Label
                 Content="Select Revision :"

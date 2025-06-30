@@ -45,12 +45,6 @@ namespace WpfControlLibrary202506.Windows
             _externalEvent.Raise();
         }
 
-        private void Button_Click_1(object sender, RoutedEventArgs e)
-        {
-            _handler.Request.Make(RequestId.UnhideFramingTag);
-            _externalEvent.Raise();
-        }
-
         private void Button_Click_2(object sender, RoutedEventArgs e)
         {
             _handler.Request.Make(RequestId.CloudFramingTagError);
