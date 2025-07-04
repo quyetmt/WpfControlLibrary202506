@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,6 +14,7 @@ using Autodesk.Revit.Attributes;
 using WpfControlLibrary202506.Filters;
 using Azure;
 using System.Windows.Media;
+//using Application = Autodesk.Revit.ApplicationServices.Application;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -25,6 +27,16 @@ namespace WpfControlLibrary202506.Commands
         public static WPF_ChangeAnnotation wpf_ChangeAnnotation;
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
+            //UIApplication uiapp = commandData.Application;
+            //Application app = uiapp.Application;
+
+            UIDocument uidoc = commandData.Application.ActiveUIDocument;
+            Document doc = uidoc.Document;
+            View activeView = uidoc.ActiveView;
+            var cloudTypes = new FilteredElementCollector(doc)
+                .OfClass(typeof(Revision))
+                .ToList();
+
             if (wpf_ChangeAnnotation != null && wpf_ChangeAnnotation.IsVisible)
             {
                 wpf_ChangeAnnotation.Focus();
@@ -50,7 +62,6 @@ namespace WpfControlLibrary202506.Commands
             UIDocument uidoc = app.ActiveUIDocument;
             Document doc = uidoc.Document;
             View activeView = uidoc.ActiveView;
-           
 
             switch (Request.Take())
             {
@@ -151,28 +162,8 @@ namespace WpfControlLibrary202506.Commands
                     using (Transaction tran = new Transaction(doc, "Delete Element Id: " + r2.ElementId))
                     {
                         tran.Start();
-                        if (r2 != null)
-                        {
-                            //TaskDialog.Show("Element Id: ", r.ElementId.ToString());
-                            //doc.Delete(r.ElementId);
-
-                            TaskDialog taskDialog = new TaskDialog("Delete Element Selected");
-                            taskDialog.MainContent = "Do you want to delete this object";
-                            taskDialog.CommonButtons = TaskDialogCommonButtons.Ok | TaskDialogCommonButtons.Cancel;
-
-                            if (taskDialog.Show() == TaskDialogResult.Ok)
-                            {
-                                doc.Delete(r2.ElementId);
-                                TaskDialog.Show("Delete Element Selected", "You deleted this object, Id: " + r2.ElementId.ToString());
-                                tran.Commit();
-                            }
-                            else
-                            {
-                                TaskDialog.Show("Delete Element Selected", "This object, Id: " + r2.ElementId.ToString() + " have not deleted");
-                                tran.RollBack();
-                            }
-                        }
-                        //tran.Commit();
+                        TaskDialog.Show("Change Framing Tag", "type.Name");
+                        tran.Commit();
                     }
                     TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
                     break;
