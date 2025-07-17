@@ -60,6 +60,8 @@ namespace WpfControlLibrary202506.Commands
         public Request Request { get; set; } = new Request();
         public ExternalCommandData CommandData { get; set; }
 
+        public Revision SelectedRevisionCloudType { get; set; }
+
         public void Execute(UIApplication app)
         {
             UIDocument uidoc = app.ActiveUIDocument;
@@ -159,16 +161,77 @@ namespace WpfControlLibrary202506.Commands
 
                 //Use to Cloud framing tags error
                 case RequestId.CloudFramingTagError:
-                    //Get Element by PickObject
-                    Reference r2 = uidoc.Selection.PickObject(ObjectType.Element);
+                    //Get all Framing Tag in active View
+                    var list_FramingTag = new FilteredElementCollector(doc, activeView.Id).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
+                        .WhereElementIsNotElementType()
+                        .ToElements();
+                    var cloudTypes = new FilteredElementCollector(doc)
+                        .OfClass(typeof(Revision))
+                        .ToList();
 
-                    using (Transaction tran = new Transaction(doc, "Delete Element Id: " + r2.ElementId))
+                    using (Transaction tran = new Transaction(doc, "Creating Revision Cloud for FramingTags Error"))
                     {
                         tran.Start();
-                        TaskDialog.Show("Change Framing Tag", "type.Name");
+                        foreach(var framingTag in list_FramingTag)
+                        {
+                            IndependentTag independentFramingTag = framingTag as IndependentTag;
+                            ElementId taggedId = independentFramingTag.GetTaggedLocalElementIds().FirstOrDefault() as ElementId;
+                            Element taggedElement = doc.GetElement(taggedId);
+                            FamilyInstance familyInstance = taggedElement as FamilyInstance;
+                            int structuralUsage = familyInstance.get_Parameter(BuiltInParameter.INSTANCE_STRUCT_USAGE_PARAM).AsInteger();
+                            FamilySymbol familySymbol = doc.GetElement(familyInstance.GetTypeId()) as FamilySymbol;
+
+                            //Checking Structaural Framing has slope?
+                            string elevationAtTop = familyInstance.get_Parameter(BuiltInParameter.STRUCTURAL_ELEVATION_AT_TOP).AsValueString();
+
+                            if (elevationAtTop == null && independentFramingTag.TagText.Contains("(~)") )
+                            {
+                                BoundingBoxXYZ boundingBox = framingTag.get_BoundingBox(activeView);
+                                if(boundingBox != null)
+                                {
+                                    XYZ min = boundingBox.Min;
+                                    XYZ max = boundingBox.Max;
+
+                                    double x_min = min.X;
+                                    double y_min = min.Y;
+                                    double z_min = min.Z;
+                                    double x_max = max.X;
+                                    double y_max = max.Y;
+                                    double z_max = max.Z;
+
+                                    XYZ _min = new XYZ(x_max,y_min,z_min);
+                                    XYZ _max = new XYZ(x_min,y_max,z_min);
+
+                                    //Creating CurveLoop
+                                    var curves = new List<Curve>
+                                    {
+                                        Line.CreateBound(min, _min),
+                                        Line.CreateBound(_min, max),
+                                        Line.CreateBound(max, _max),
+                                        Line.CreateBound(_max, min)
+                                    };
+                                    CurveLoop curveLoop = CurveLoop.Create(curves);
+
+                                    foreach(var cloudType in cloudTypes)
+                                    {
+                                        if(cloudType.Name.ToString() != SelectedRevisionCloudType.Name)
+                                        {
+
+                                            //TaskDialog.Show("Change Framing Tag", independentFramingTag.TagText);
+                                            TaskDialog.Show("Change Framing Tag", SelectedRevisionCloudType.Name);
+                                            break;
+                                        }
+                                    }
+
+                                }
+
+                            }
+                        }
+
+
                         tran.Commit();
                     }
-                    TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
+                    //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
                     break;
 
             }

@@ -61,7 +61,9 @@ namespace WpfControlLibrary202506.Windows
 
         private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            
+            var cbb = RevisionCombo.SelectedItem;
+            _handler.SelectedRevisionCloudType = (Revision)cbb;
+            _externalEvent.Raise();
         }
     }
 }
