@@ -205,23 +205,16 @@ namespace WpfControlLibrary202506.Commands
                                     //Creating CurveLoop
                                     var curves = new List<Curve>
                                     {
-                                        Line.CreateBound(min, _min),
-                                        Line.CreateBound(_min, max),
-                                        Line.CreateBound(max, _max),
-                                        Line.CreateBound(_max, min)
+                                        Line.CreateBound(min, _max),
+                                        Line.CreateBound(_max, max),
+                                        Line.CreateBound(max, _min),
+                                        Line.CreateBound(_min, min)
                                     };
                                     CurveLoop curveLoop = CurveLoop.Create(curves);
 
-                                    foreach(var cloudType in cloudTypes)
-                                    {
-                                        if(cloudType.Name.ToString() != SelectedRevisionCloudType.Name)
-                                        {
-
-                                            //TaskDialog.Show("Change Framing Tag", independentFramingTag.TagText);
-                                            TaskDialog.Show("Change Framing Tag", SelectedRevisionCloudType.Name);
-                                            break;
-                                        }
-                                    }
+                                    RevisionCloud cloud = RevisionCloud.Create(doc, activeView, SelectedRevisionCloudType.Id, curves);
+                                    //TaskDialog.Show("Change Framing Tag", SelectedRevisionCloudType.Name);
+                                    //break;
 
                                 }
 
