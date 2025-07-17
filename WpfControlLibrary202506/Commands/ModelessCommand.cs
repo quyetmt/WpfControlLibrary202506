@@ -215,18 +215,13 @@ namespace WpfControlLibrary202506.Commands
                                     RevisionCloud cloud = RevisionCloud.Create(doc, activeView, SelectedRevisionCloudType.Id, curves);
                                     //TaskDialog.Show("Change Framing Tag", SelectedRevisionCloudType.Name);
                                     //break;
-
                                 }
-
                             }
                         }
-
-
                         tran.Commit();
                     }
                     //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
                     break;
-
             }
         }
 
