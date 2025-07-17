@@ -35,7 +35,10 @@ namespace WpfControlLibrary202506.Commands
             View activeView = uidoc.ActiveView;
             var cloudTypes = new FilteredElementCollector(doc)
                 .OfClass(typeof(Revision))
+                .Cast<Revision>()
+                .OrderBy(r => r.SequenceNumber)
                 .ToList();
+            
 
             if (wpf_ChangeAnnotation != null && wpf_ChangeAnnotation.IsVisible)
             {
@@ -45,7 +48,7 @@ namespace WpfControlLibrary202506.Commands
 
             handler = new RequestHandler();
             externalEvent = ExternalEvent.Create(handler);
-            wpf_ChangeAnnotation = new WPF_ChangeAnnotation(externalEvent, handler, commandData);
+            wpf_ChangeAnnotation = new WPF_ChangeAnnotation(externalEvent, handler, commandData, cloudTypes);
             wpf_ChangeAnnotation.Show();
 
             return Result.Succeeded;

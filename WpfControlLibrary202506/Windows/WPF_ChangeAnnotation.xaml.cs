@@ -27,7 +27,7 @@ namespace WpfControlLibrary202506.Windows
         private ExternalEvent _externalEvent;
         private RequestHandler _handler;
 
-        public WPF_ChangeAnnotation(ExternalEvent externalEvent, RequestHandler handler, ExternalCommandData commandData)
+        public WPF_ChangeAnnotation(ExternalEvent externalEvent, RequestHandler handler, ExternalCommandData commandData, List<Revision> cloudTypes)
         {
             InitializeComponent();
             _externalEvent = externalEvent;
@@ -40,6 +40,10 @@ namespace WpfControlLibrary202506.Windows
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
             //WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+            RevisionCombo.ItemsSource = cloudTypes;
+            RevisionCombo.DisplayMemberPath = "Name";
+            RevisionCombo.SelectedIndex = 0;
 
         }
 
