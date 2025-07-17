@@ -27,7 +27,7 @@ namespace WpfControlLibrary202506.Applications
         {
             //Creating tab name is qmtran
             string nametab = "qmtran_ARC";
-            string namepanel1 = "App Created by Quyet";
+            string namepanel1 = "ARC drawing";
             application.CreateRibbonTab(nametab);
 
             //Creating the bitimages
