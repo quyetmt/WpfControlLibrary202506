@@ -146,7 +146,7 @@ namespace WpfControlLibrary202506.Commands
                                     }
                                 }
                                 activeView.HideElementsTemporary(hideListFramingTagTemporary);
-                                TaskDialog.Show("Change Framing Tag", "Structural Framings has changed: " + n.ToString() + Environment.NewLine +  "Family Name of Structural Framing: " + familySymbol.FamilyName + Environment.NewLine + "Type Tag for Framing: " + familyName);
+                                TaskDialog.Show("Change Framing Tag", "1. Framing Tags has changed: " + n.ToString() + Environment.NewLine +  "2. Family Name of Structural Framing: " + familySymbol.FamilyName + Environment.NewLine + "3. Type of Framing Tag: " + familyName);
                                 tran.Commit();
                             }
                             else
