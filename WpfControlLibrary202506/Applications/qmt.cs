@@ -58,12 +58,14 @@ namespace WpfControlLibrary202506.Applications
             PushButton btn1 = panel1.AddItem(button1) as PushButton;
 
             //Creating line vertical between two button
-            panel1.AddSeparator();
+            //panel1.AddSeparator();
+
+            //panel_MatchGrids.AddSlideOut();
 
             //Add button to panel
             PushButton btn_Matchgrids = panel_MatchGrids.AddItem(button_MatchGrids) as PushButton;
             //Creating line vertical between two button
-            panel_MatchGrids.AddSeparator();
+            //panel_MatchGrids.AddSeparator();
 
             return Result.Succeeded;
         }
