@@ -22,7 +22,7 @@ namespace WpfControlLibrary202506.Commands
     internal class MatchGrids : IExternalCommand
     {
         public static ExternalEvent externalEvent;
-        public static RequestHandler_MatchGrids _MatchGrids;
+        public static RequestHandler_MatchGrids handler_MatchGrids;
         public static WPF_MatchGrids wpf_MatchGrids;
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
@@ -37,9 +37,9 @@ namespace WpfControlLibrary202506.Commands
                 return Result.Succeeded;
             }
 
-            _MatchGrids = new RequestHandler_MatchGrids();
-            externalEvent = ExternalEvent.Create(_MatchGrids);
-            wpf_MatchGrids = new WPF_MatchGrids(externalEvent, _MatchGrids, commandData);
+            handler_MatchGrids = new RequestHandler_MatchGrids();
+            externalEvent = ExternalEvent.Create(handler_MatchGrids);
+            wpf_MatchGrids = new WPF_MatchGrids(externalEvent, handler_MatchGrids, commandData);
             wpf_MatchGrids.Show();
 
             return Result.Succeeded;
