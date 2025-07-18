@@ -21,7 +21,7 @@ namespace WpfControlLibrary202506.Commands
     [Regeneration(RegenerationOption.Manual)]
     internal class MatchGrids : IExternalCommand
     {
-        public static ExternalEvent externalEvent;
+        public static ExternalEvent externalEvent; //Not change
         public static RequestHandler_MatchGrids handler_MatchGrids;
         public static WPF_MatchGrids wpf_MatchGrids;
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
@@ -29,6 +29,8 @@ namespace WpfControlLibrary202506.Commands
             UIDocument uidoc = commandData.Application.ActiveUIDocument;
             Document doc = uidoc.Document;
             View activeView = uidoc.ActiveView;
+
+
 
 
             if (wpf_MatchGrids != null && wpf_MatchGrids.IsVisible)
@@ -48,7 +50,8 @@ namespace WpfControlLibrary202506.Commands
     public class RequestHandler_MatchGrids : IExternalEventHandler
     {
         public Request_MatchGrids Request_MatchGrids { get; set; } = new Request_MatchGrids();
-        public ExternalCommandData CommandData { get; set; }
+        public ExternalCommandData CommandData { get; set; } //Not change
+        public View SelectedView { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -68,13 +71,17 @@ namespace WpfControlLibrary202506.Commands
                         .OfClass(typeof(Revision))
                         .ToList();
 
+                    Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element, new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags), "Pick Framing Tag");
+
                     using (Transaction tran = new Transaction(doc, "Match Grids"))
                     {
                         tran.Start();
-                        foreach (var type in cloudTypes)
-                        {
-                            TaskDialog.Show("Modeless", type.Name.ToString());
-                        }
+                        //foreach (var type in cloudTypes)
+                        //{
+                        //    TaskDialog.Show("Modeless", type.Name.ToString());
+                        //}
+                        TaskDialog.Show("Modeless", pickFramingTag.ElementId.ToString());
+
                         tran.Commit();
                     }
                     //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");

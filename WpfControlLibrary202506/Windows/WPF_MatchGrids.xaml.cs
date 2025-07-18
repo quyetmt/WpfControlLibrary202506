@@ -24,7 +24,7 @@ namespace WpfControlLibrary202506.Windows
     /// </summary>
     public partial class WPF_MatchGrids : Window
     {
-        private ExternalEvent _externalEvent;
+        private ExternalEvent _externalEvent;//not change
         private RequestHandler_MatchGrids _handler;
         public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData)
         {
@@ -43,7 +43,8 @@ namespace WpfControlLibrary202506.Windows
 
         private void Button_Click_SourceView(object sender, RoutedEventArgs e)
         {
-
+            _handler.Request_MatchGrids.Make(RequestId_MatchGrids.MatchGrids);//change
+            _externalEvent.Raise();
         }
 
         private void Button_Click_TargetViews(object sender, RoutedEventArgs e)
@@ -53,7 +54,7 @@ namespace WpfControlLibrary202506.Windows
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
-            _handler.Request_MatchGrids.Make(RequestId_MatchGrids.MatchGrids);
+            _handler.Request_MatchGrids.Make(RequestId_MatchGrids.MatchGrids);//change
             _externalEvent.Raise();
         }
 
