@@ -49,7 +49,7 @@
                 Width="150" Height="25"
                 FontWeight="Bold" Foreground="Red"
                 VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Center"
+                HorizontalContentAlignment="Center" Click="Button_Click_SourceView"
                 />
             <Button
                 Content="Select Target Views" 
@@ -59,7 +59,7 @@
                 Width="150" Height="25"
                 FontWeight="Bold" Foreground="Red"
                 VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Center"
+                HorizontalContentAlignment="Center" Click="Button_Click_TargetViews"
                 />
             <Button
                 Content="Apply" 
@@ -69,7 +69,7 @@
                 Width="50" Height="25"
                 FontWeight="Bold"
                 VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Center"
+                HorizontalContentAlignment="Center" Click="Button_Click_Apply"
                 />
             <Button
                 Content="Cancel" 
@@ -79,7 +79,7 @@
                 Width="50" Height="25"
                 FontWeight="Bold"
                 VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Center" Click="Button_Click"
+                HorizontalContentAlignment="Center" Click="Button_Click_Cancel"
                 />
 
         </StackPanel>

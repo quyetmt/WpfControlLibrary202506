@@ -22,7 +22,7 @@ namespace WpfControlLibrary202506.Commands
     internal class MatchGrids : IExternalCommand
     {
         public static ExternalEvent externalEvent;
-        public static RequestHandler handler;
+        public static RequestHandler_MatchGrids _MatchGrids;
         public static WPF_MatchGrids wpf_MatchGrids;
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
@@ -37,9 +37,9 @@ namespace WpfControlLibrary202506.Commands
                 return Result.Succeeded;
             }
 
-            handler = new RequestHandler();
-            externalEvent = ExternalEvent.Create(handler);
-            wpf_MatchGrids = new WPF_MatchGrids(externalEvent, handler, commandData);
+            _MatchGrids = new RequestHandler_MatchGrids();
+            externalEvent = ExternalEvent.Create(_MatchGrids);
+            wpf_MatchGrids = new WPF_MatchGrids(externalEvent, _MatchGrids, commandData);
             wpf_MatchGrids.Show();
 
             return Result.Succeeded;
@@ -47,7 +47,7 @@ namespace WpfControlLibrary202506.Commands
     }
     public class RequestHandler_MatchGrids : IExternalEventHandler
     {
-        public Request_MatchGrids Request { get; set; } = new Request_MatchGrids();
+        public Request_MatchGrids Request_MatchGrids { get; set; } = new Request_MatchGrids();
         public ExternalCommandData CommandData { get; set; }
 
         public void Execute(UIApplication app)
@@ -56,7 +56,7 @@ namespace WpfControlLibrary202506.Commands
             Document doc = uidoc.Document;
             View activeView = uidoc.ActiveView;
 
-            switch (Request.Take())
+            switch (Request_MatchGrids.Take())
             {
                 //Use to Cloud framing tags error
                 case RequestId_MatchGrids.MatchGrids:
@@ -71,7 +71,10 @@ namespace WpfControlLibrary202506.Commands
                     using (Transaction tran = new Transaction(doc, "Match Grids"))
                     {
                         tran.Start();
-                        TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
+                        foreach (var type in cloudTypes)
+                        {
+                            TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
+                        }
                         tran.Commit();
                     }
                     //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
