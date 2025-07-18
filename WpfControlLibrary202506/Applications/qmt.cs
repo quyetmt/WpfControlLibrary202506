@@ -28,26 +28,42 @@ namespace WpfControlLibrary202506.Applications
             //Creating tab name is qmtran
             string nametab = "qmtran_ARC";
             string namepanel1 = "ARC drawing";
+            string namepanel_MatchGrids = "Layout Drawing";
             application.CreateRibbonTab(nametab);
 
             //Creating the bitimages
             BitmapSource bt1image = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MoveTextDimensions-32.png"));
+            BitmapSource bitimage_MatchGrids = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.Match Grids.png"));
 
             //Creating panel name is "App Created by Quyet"
             RibbonPanel panel1 = application.CreateRibbonPanel(nametab, namepanel1);
+            RibbonPanel panel_MatchGrids = application.CreateRibbonPanel(nametab,namepanel_MatchGrids);
 
             //Creating button
             PushButtonData button1 = new PushButtonData("btnButton1", "Change" + Environment.NewLine + "Annotation", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModelessCommand");
             button1.ToolTip = "Automatically change type of Framing Tags follow Framily of Framing";
             button1.LongDescription = "Please select Framing Tags";
             //Add icon for button
-            button1.LargeImage = bt1image;            
+            button1.LargeImage = bt1image;
+
+
+            //Creating button
+            PushButtonData button_MatchGrids = new PushButtonData("button_MatchGrids", "Match Grids", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModelessCommand");
+            button_MatchGrids.ToolTip = "Match grids display from one view to all other view selected views.";
+            button_MatchGrids.LongDescription = "Please select Views in Project Browser.";
+            //Add icon for button
+            button_MatchGrids.LargeImage = bitimage_MatchGrids;
 
             //Add button to panel
             PushButton btn1 = panel1.AddItem(button1) as PushButton;
 
             //Creating line vertical between two button
             panel1.AddSeparator();
+
+            //Add button to panel
+            PushButton btn_Matchgrids = panel_MatchGrids.AddItem(button_MatchGrids) as PushButton;
+            //Creating line vertical between two button
+            panel_MatchGrids.AddSeparator();
 
             return Result.Succeeded;
         }
