@@ -73,7 +73,7 @@ namespace WpfControlLibrary202506.Commands
                         tran.Start();
                         foreach (var type in cloudTypes)
                         {
-                            TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
+                            TaskDialog.Show("Modeless", type.Name.ToString());
                         }
                         tran.Commit();
                     }
