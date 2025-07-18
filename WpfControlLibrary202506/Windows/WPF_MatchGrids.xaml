@@ -5,8 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WpfControlLibrary202506.Windows"
         mc:Ignorable="d"
-        Title="Match Grids" Height="130" Width="400"
-        MinWidth="400" MinHeight="130"
+        Title="Match Grids" Height="160" Width="400"
+        MinWidth="400" MinHeight="160"
         WindowStartupLocation="CenterScreen"
         FontWeight="Bold" Foreground="Blue"
         >
@@ -63,7 +63,7 @@
                 />
             <Button
                 Content="Apply" 
-                Margin="40,10,0,0"
+                Margin="40,15,0,0"
                 VerticalAlignment="Top"
                 HorizontalAlignment="Left"
                 Width="50" Height="25"
@@ -79,7 +79,7 @@
                 Width="50" Height="25"
                 FontWeight="Bold"
                 VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Center"
+                HorizontalContentAlignment="Center" Click="Button_Click"
                 />
 
         </StackPanel>
