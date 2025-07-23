@@ -26,7 +26,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_MatchGrids _handler;
-        public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<Element> views)
+        public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<View> views)
         {
             InitializeComponent();
             _externalEvent = externalEvent;
@@ -55,16 +55,16 @@ namespace WpfControlLibrary202506.Windows
             _externalEvent.Raise();
         }
 
-        private void Button_Click_Cancel(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
-
         private void DataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             var dataGrid1 = dataGrid_ViewSelected.ItemsSource;
-            _handler.SelectedView = (View)dataGrid1;
+            _handler.ViewSelected = (View)dataGrid1;
             _externalEvent.Raise();
+        }
+
+        private void Button_Click_Cancel(object sender, RoutedEventArgs e)
+        {
+            Close();
         }
     }
 }

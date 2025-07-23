@@ -33,6 +33,8 @@ namespace WpfControlLibrary202506.Commands
             // Load views
             var views = new FilteredElementCollector(doc)
                 .OfClass(typeof(View))
+                .Cast<View>()
+                .Where(v => !v.IsTemplate)
                 .ToList();
 
 
@@ -54,7 +56,7 @@ namespace WpfControlLibrary202506.Commands
     {
         public Request_MatchGrids Request_MatchGrids { get; set; } = new Request_MatchGrids();
         public ExternalCommandData CommandData { get; set; } //Not change
-        public View SelectedView { get; set; }
+        public View ViewSelected { get; set; }
 
         public void Execute(UIApplication app)
         {
