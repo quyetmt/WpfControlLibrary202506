@@ -11,24 +11,36 @@
         FontWeight="Bold" Foreground="Blue"
         >
     <Grid>
+        <GroupBox
+            BorderBrush="Gray"
+            Margin="5,0,5,212"
+            Height="120"
+            Header="Select the view to copy grids display:" 
+            VerticalAlignment="Top"
+            />
+        <GroupBox
+            BorderBrush="Gray"
+            Margin="5,120,5,35"
+            Header="Select the views to apply grids style:"
+            />
 
         <StackPanel
             VerticalAlignment="Top"
             HorizontalAlignment="Left"
             Orientation="Vertical"
-            Margin="10,10,10,10"
+            Margin="8.5,20,10,10"
             >
             <Label
-                Content="1. Select a sample view :"
+                Content="Search"
                 Margin="0,0,0,0"
-                FontWeight="Bold" Foreground="Green"
+                FontWeight="Bold" Foreground="Black"
                 Height="30"
                 />
 
             <Label
-                Content="2. Select views to change :"
-                Margin="0,0,0,0"
-                FontWeight="Bold" Foreground="Green"
+                Content="Search"
+                Margin="0,95,0,0"
+                FontWeight="Bold" Foreground="Black"
                 Height="30"
                 />
 
@@ -36,47 +48,47 @@
 
         <StackPanel
             VerticalAlignment="Top"
-            HorizontalAlignment="Right"
             Orientation="Vertical"
-            Margin="10,10,10,10"
+            Margin="60,20,15,0"
             >
+            <TextBox
+                Margin="0,0,0,0"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
+                VerticalContentAlignment="Center"
+                />
 
-            <Button
-                Content="Select Source View" 
-                Margin="0,2.5,0,0"
-                VerticalAlignment="Top"
-                HorizontalAlignment="Right"
-                Width="150" Height="25"
-                FontWeight="Bold" Foreground="Red"
+            <TextBox
+                Margin="0,95,0,0"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
                 VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Center" Click="Button_Click_SourceView"
                 />
-            <Button
-                Content="Select Target Views" 
-                Margin="0,5,0,0"
-                VerticalAlignment="Top"
-                HorizontalAlignment="Right"
-                Width="150" Height="25"
-                FontWeight="Bold" Foreground="Red"
-                VerticalContentAlignment="Center"
-                HorizontalContentAlignment="Center" Click="Button_Click_TargetViews"
-                />
+
+        </StackPanel>
+
+        <StackPanel
+            VerticalAlignment="Bottom"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Margin="5,5,5,5"
+            >
             <Button
                 Content="Apply" 
-                Margin="40,15,0,0"
+                Margin="0,0,5,0"
                 VerticalAlignment="Top"
                 HorizontalAlignment="Left"
-                Width="50" Height="25"
+                Width="100" Height="25"
                 FontWeight="Bold"
                 VerticalContentAlignment="Center"
                 HorizontalContentAlignment="Center" Click="Button_Click_Apply"
                 />
             <Button
                 Content="Cancel" 
-                Margin="0,-25,0,0"
+                Margin="0,0,0,0"
                 VerticalAlignment="Top"
                 HorizontalAlignment="Right"
-                Width="50" Height="25"
+                Width="100" Height="25"
                 FontWeight="Bold"
                 VerticalContentAlignment="Center"
                 HorizontalContentAlignment="Center" Click="Button_Click_Cancel"

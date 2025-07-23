@@ -41,17 +41,6 @@ namespace WpfControlLibrary202506.Windows
             //WindowStartupLocation = WindowStartupLocation.CenterOwner;
         }
 
-        private void Button_Click_SourceView(object sender, RoutedEventArgs e)
-        {
-            _handler.Request_MatchGrids.Make(RequestId_MatchGrids.MatchGrids);//change
-            _externalEvent.Raise();
-        }
-
-        private void Button_Click_TargetViews(object sender, RoutedEventArgs e)
-        {
-
-        }
-
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
             _handler.Request_MatchGrids.Make(RequestId_MatchGrids.MatchGrids);//change
