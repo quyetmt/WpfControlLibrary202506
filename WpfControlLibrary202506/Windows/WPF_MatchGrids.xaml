@@ -14,13 +14,13 @@
         <GroupBox
             BorderBrush="Gray"
             Margin="5,0,5,212"
-            Height="120"
+            Height="160"
             Header="Select the view to copy grids display:" 
             VerticalAlignment="Top"
             />
         <GroupBox
             BorderBrush="Gray"
-            Margin="5,120,5,35"
+            Margin="5,160,5,35"
             Header="Select the views to apply grids style:"
             >
         </GroupBox>
@@ -28,14 +28,14 @@
         <DataGrid 
             VerticalAlignment="Top"
             Margin="15,60,15,0" 
-            Height="50"
+            Height="90"
             VerticalContentAlignment="Top"
             HorizontalContentAlignment="Left"
             Background="White"
             BorderBrush="Gray"
             />
         <DataGrid
-            Margin="15,185,15,45"
+            Margin="15,225,15,45"
             VerticalContentAlignment="Top"
             HorizontalContentAlignment="Left"
             Background="White"
@@ -57,7 +57,7 @@
 
             <Label
                 Content="Search"
-                Margin="0,95,0,0"
+                Margin="0,135,0,0"
                 FontWeight="Bold" Foreground="Black"
                 Height="30"
                 />
@@ -77,7 +77,7 @@
                 />
 
             <TextBox
-                Margin="0,95,0,0"
+                Margin="0,135,0,0"
                 FontWeight="Bold" Foreground="Black"
                 Height="30"
                 VerticalContentAlignment="Center"
