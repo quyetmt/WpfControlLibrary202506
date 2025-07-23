@@ -26,7 +26,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_MatchGrids _handler;
-        public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData)
+        public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<Element> views)
         {
             InitializeComponent();
             _externalEvent = externalEvent;
@@ -39,6 +39,14 @@ namespace WpfControlLibrary202506.Windows
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
             //WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+            List<String> viewNames = new List<String>();
+            foreach (Element element in views)
+            {
+                viewNames.Add(element.Name);
+            }
+
+            dataGrid_ViewSelected.ItemsSource = viewNames;
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
@@ -50,6 +58,13 @@ namespace WpfControlLibrary202506.Windows
         private void Button_Click_Cancel(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+
+        private void DataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var dataGrid1 = dataGrid_ViewSelected.ItemsSource;
+            _handler.SelectedView = (View)dataGrid1;
+            _externalEvent.Raise();
         }
     }
 }

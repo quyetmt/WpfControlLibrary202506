@@ -26,13 +26,14 @@
         </GroupBox>
 
         <DataGrid 
+            x:Name="dataGrid_ViewSelected"
             VerticalAlignment="Top"
             Margin="15,60,15,0" 
             Height="90"
             VerticalContentAlignment="Top"
             HorizontalContentAlignment="Left"
             Background="White"
-            BorderBrush="Gray"
+            BorderBrush="Gray" SelectionChanged="DataGrid_SelectionChanged"
             />
         <DataGrid
             Margin="15,225,15,45"

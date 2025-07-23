@@ -30,7 +30,10 @@ namespace WpfControlLibrary202506.Commands
             Document doc = uidoc.Document;
             View activeView = uidoc.ActiveView;
 
-
+            // Load views
+            var views = new FilteredElementCollector(doc)
+                .OfClass(typeof(View))
+                .ToList();
 
 
             if (wpf_MatchGrids != null && wpf_MatchGrids.IsVisible)
@@ -41,7 +44,7 @@ namespace WpfControlLibrary202506.Commands
 
             handler_MatchGrids = new RequestHandler_MatchGrids();
             externalEvent = ExternalEvent.Create(handler_MatchGrids);
-            wpf_MatchGrids = new WPF_MatchGrids(externalEvent, handler_MatchGrids, commandData);
+            wpf_MatchGrids = new WPF_MatchGrids(externalEvent, handler_MatchGrids, commandData, views);
             wpf_MatchGrids.Show();
 
             return Result.Succeeded;
@@ -67,9 +70,6 @@ namespace WpfControlLibrary202506.Commands
                     var list_FramingTag = new FilteredElementCollector(doc, activeView.Id).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
                         .WhereElementIsNotElementType()
                         .ToElements();
-                    var cloudTypes = new FilteredElementCollector(doc)
-                        .OfClass(typeof(Revision))
-                        .ToList();
 
                     Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element, new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags), "Pick Framing Tag");
 
