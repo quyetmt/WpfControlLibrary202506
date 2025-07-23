@@ -36,11 +36,12 @@
             BorderBrush="Gray" SelectionChanged="DataGrid_SelectionChanged"
             />
         <DataGrid
+            x:Name="dataGrid_ViewTarget"
             Margin="15,225,15,45"
             VerticalContentAlignment="Top"
             HorizontalContentAlignment="Left"
             Background="White"
-            BorderBrush="Gray"
+            BorderBrush="Gray" SelectionChanged="DataGrid_SelectionChanged_Target"
             />
 
         <StackPanel

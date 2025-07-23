@@ -78,6 +78,13 @@ namespace WpfControlLibrary202506.Commands
                     using (Transaction tran = new Transaction(doc, "Match Grids"))
                     {
                         tran.Start();
+
+                        //View selectedView = doc.GetElement(ViewSelected.Id) as View;
+                        //if (selectedView != null && !selectedView.IsTemplate)
+                        //{
+                        //    uidoc.ActiveView = selectedView;
+                        //}
+
                         //foreach (var type in cloudTypes)
                         //{
                         //    TaskDialog.Show("Modeless", type.Name.ToString());

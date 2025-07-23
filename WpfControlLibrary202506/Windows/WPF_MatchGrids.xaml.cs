@@ -16,6 +16,7 @@ using WpfControlLibrary202506.Commands;
 using System.Windows.Interop;
 using Autodesk.Revit.Creation;
 using Autodesk.Revit.DB;
+using System.Data;
 
 namespace WpfControlLibrary202506.Windows
 {
@@ -26,6 +27,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_MatchGrids _handler;
+
         public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<View> views)
         {
             InitializeComponent();
@@ -41,12 +43,16 @@ namespace WpfControlLibrary202506.Windows
             //WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
             List<String> viewNames = new List<String>();
-            foreach (Element element in views)
+            DataTable table = new DataTable();
+            table.Columns.Add("View Name", typeof(string));
+            table.Columns.Add("View Id", typeof(ElementId));
+            foreach (View view in views)
             {
-                viewNames.Add(element.Name);
+                table.Rows.Add(view.Name, view.Id);
             }
 
-            dataGrid_ViewSelected.ItemsSource = viewNames;
+            dataGrid_ViewSelected.ItemsSource = table.DefaultView;
+            dataGrid_ViewTarget.ItemsSource = table.DefaultView;
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
@@ -55,16 +61,19 @@ namespace WpfControlLibrary202506.Windows
             _externalEvent.Raise();
         }
 
-        private void DataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            var dataGrid1 = dataGrid_ViewSelected.ItemsSource;
-            _handler.ViewSelected = (View)dataGrid1;
-            _externalEvent.Raise();
-        }
-
         private void Button_Click_Cancel(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+
+        private void DataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
+
+        private void DataGrid_SelectionChanged_Target(object sender, SelectionChangedEventArgs e)
+        {
+
         }
     }
 }
