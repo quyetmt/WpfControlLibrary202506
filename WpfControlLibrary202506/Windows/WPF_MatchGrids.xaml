@@ -32,10 +32,14 @@
             VerticalContentAlignment="Top"
             HorizontalContentAlignment="Left"
             Background="White"
+            BorderBrush="Gray"
             />
         <DataGrid
             Margin="15,185,15,45"
+            VerticalContentAlignment="Top"
+            HorizontalContentAlignment="Left"
             Background="White"
+            BorderBrush="Gray"
             />
 
         <StackPanel
