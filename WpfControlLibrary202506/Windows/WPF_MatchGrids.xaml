@@ -33,14 +33,19 @@
             VerticalContentAlignment="Top"
             HorizontalContentAlignment="Left"
             Background="White"
+            BorderThickness="0"
+            GridLinesVisibility="None"
             BorderBrush="Gray" SelectionChanged="DataGrid_SelectionChanged"
             />
+        <!--HeadersVisibility="None"-->
         <DataGrid
             x:Name="dataGrid_ViewTarget"
             Margin="15,225,15,45"
             VerticalContentAlignment="Top"
             HorizontalContentAlignment="Left"
             Background="White"
+            BorderThickness="0"
+            GridLinesVisibility="None"
             BorderBrush="Gray" SelectionChanged="DataGrid_SelectionChanged_Target"
             />
 

@@ -28,7 +28,7 @@ namespace WpfControlLibrary202506.Windows
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_MatchGrids _handler;
 
-        public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<View> views)
+        public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<View> list_View)
         {
             InitializeComponent();
             _externalEvent = externalEvent;
@@ -44,11 +44,12 @@ namespace WpfControlLibrary202506.Windows
 
             List<String> viewNames = new List<String>();
             DataTable table = new DataTable();
+            table.Columns.Add("View Type", typeof(string));
             table.Columns.Add("View Name", typeof(string));
-            table.Columns.Add("View Id", typeof(ElementId));
-            foreach (View view in views)
+            //table.Columns.Add("View Id", typeof(ElementId));
+            foreach (View view in list_View)
             {
-                table.Rows.Add(view.Name, view.Id);
+                table.Rows.Add(view.ViewType, view.Name);
             }
 
             dataGrid_ViewSelected.ItemsSource = table.DefaultView;

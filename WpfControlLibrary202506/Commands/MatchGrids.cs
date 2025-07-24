@@ -35,7 +35,17 @@ namespace WpfControlLibrary202506.Commands
                 .OfClass(typeof(View))
                 .Cast<View>()
                 .Where(v => !v.IsTemplate)
+                .OrderBy(v => v.ViewType.ToString()) //Sort by View Type and then sort by Name
+                .ThenBy(v => v.Name)
                 .ToList();
+            List<View> list_View = new List<View>();
+            foreach(var view in views)
+            {
+                if(view.ViewType.ToString().Contains("Plan") || view.ViewType.ToString().Contains("Elevation") || view.ViewType.ToString().Contains("Section"))
+                {
+                    list_View.Add(view);
+                }
+            }
 
 
             if (wpf_MatchGrids != null && wpf_MatchGrids.IsVisible)
@@ -46,7 +56,7 @@ namespace WpfControlLibrary202506.Commands
 
             handler_MatchGrids = new RequestHandler_MatchGrids();
             externalEvent = ExternalEvent.Create(handler_MatchGrids);
-            wpf_MatchGrids = new WPF_MatchGrids(externalEvent, handler_MatchGrids, commandData, views);
+            wpf_MatchGrids = new WPF_MatchGrids(externalEvent, handler_MatchGrids, commandData, list_View);
             wpf_MatchGrids.Show();
 
             return Result.Succeeded;
