@@ -77,17 +77,19 @@
             Margin="60,20,15,0"
             >
             <TextBox
+                x:Name="sourceView"
                 Margin="0,0,0,0"
                 FontWeight="Bold" Foreground="Black"
                 Height="30"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" TextChanged="sourceView_TextChanged"
                 />
 
             <TextBox
+                x:Name="targetView"
                 Margin="0,135,0,0"
                 FontWeight="Bold" Foreground="Black"
                 Height="30"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" TextChanged="targetView_TextChanged"
                 />
 
         </StackPanel>

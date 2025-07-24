@@ -67,6 +67,7 @@ namespace WpfControlLibrary202506.Commands
         public Request_MatchGrids Request_MatchGrids { get; set; } = new Request_MatchGrids();
         public ExternalCommandData CommandData { get; set; } //Not change
         public View ViewSelected { get; set; }
+        public string Text { get; set; }
 
         public void Execute(UIApplication app)
         {

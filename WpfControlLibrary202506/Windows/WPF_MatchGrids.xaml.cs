@@ -17,6 +17,7 @@ using System.Windows.Interop;
 using Autodesk.Revit.Creation;
 using Autodesk.Revit.DB;
 using System.Data;
+using System.Collections.ObjectModel;
 
 namespace WpfControlLibrary202506.Windows
 {
@@ -47,11 +48,14 @@ namespace WpfControlLibrary202506.Windows
             table.Columns.Add("View Type", typeof(string));
             table.Columns.Add("View Name", typeof(string));
             //table.Columns.Add("View Id", typeof(ElementId));
+
+            sourceView.Text = "a";
+            targetView.Text = "b";
+
             foreach (View view in list_View)
             {
                 table.Rows.Add(view.ViewType, view.Name);
             }
-
             dataGrid_ViewSelected.ItemsSource = table.DefaultView;
             dataGrid_ViewTarget.ItemsSource = table.DefaultView;
         }
@@ -75,6 +79,26 @@ namespace WpfControlLibrary202506.Windows
         private void DataGrid_SelectionChanged_Target(object sender, SelectionChangedEventArgs e)
         {
 
+        }
+
+        private void sourceView_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            var text = sourceView.Text.ToString();
+            foreach(DataRowView rowView in dataGrid_ViewSelected.ItemsSource)
+            {
+                string viewName = rowView[1].ToString();
+                if(viewName.Contains(text))
+                {
+                    dataGrid_ViewSelected.SelectedItem = rowView;
+                    dataGrid_ViewSelected.ScrollIntoView(rowView);
+                    break;
+                }
+            }
+        }
+
+        private void targetView_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            
         }
     }
 }
