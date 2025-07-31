@@ -28,6 +28,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_MatchGrids _handler;
+        private DataTable table = new DataTable();
 
         public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<View> list_View)
         {
@@ -44,12 +45,12 @@ namespace WpfControlLibrary202506.Windows
             //WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
             List<String> viewNames = new List<String>();
-            DataTable table = new DataTable();
+            //DataTable table = new DataTable();
             table.Columns.Add("View Type", typeof(string));
             table.Columns.Add("View Name", typeof(string));
             //table.Columns.Add("View Id", typeof(ElementId));
 
-            sourceView.Text = "a";
+            //sourceView.Text = "a";
             targetView.Text = "b";
 
             foreach (View view in list_View)
@@ -83,11 +84,31 @@ namespace WpfControlLibrary202506.Windows
 
         private void sourceView_TextChanged(object sender, TextChangedEventArgs e)
         {
-            var text = sourceView.Text.ToString();
-            foreach(DataRowView rowView in dataGrid_ViewSelected.ItemsSource)
+            string text = sourceView.Text.Trim().ToLower();
+
+            if (string.IsNullOrEmpty(text))
             {
-                string viewName = rowView[1].ToString();
-                if(viewName.Contains(text))
+                // Show all when cleared
+                dataGrid_ViewSelected.ItemsSource = table.DefaultView;
+                return;
+            }
+
+            //// Filter rows by name
+            //DataView dv = table.DefaultView;
+            //dv.RowFilter = $"Name LIKE '%{text.Replace("'", "''")}%'";  // escape quotes
+            //dataGrid_ViewSelected.ItemsSource = dv;
+
+            //// Auto-select the first matching item
+            //if (dataGrid_ViewSelected.Items.Count > 0)
+            //{
+            //    dataGrid_ViewSelected.SelectedIndex = 0;
+            //    dataGrid_ViewSelected.ScrollIntoView(dataGrid_ViewSelected.SelectedItem);
+            //}
+
+            foreach (DataRowView rowView in dataGrid_ViewSelected.ItemsSource)
+            {
+                string viewName = rowView["View Name"].ToString().ToLower();
+                if (viewName.Contains(text))
                 {
                     dataGrid_ViewSelected.SelectedItem = rowView;
                     dataGrid_ViewSelected.ScrollIntoView(rowView);
