@@ -88,7 +88,7 @@ namespace WpfControlLibrary202506.Windows
                 string viewName = rowView["View Name"].ToString().ToLower();
                 if (viewName.Contains(text))
                 {
-                    dataGrid_ViewSelected.SelectedItem = rowView;
+                    //dataGrid_ViewSelected.SelectedItem = rowView;
                     dataGrid_ViewSelected.ScrollIntoView(rowView);
                     break;
                 }
@@ -104,7 +104,6 @@ namespace WpfControlLibrary202506.Windows
                 string viewName = rowView["View Name"].ToString().ToLower();
                 if (viewName.Contains(text))
                 {
-                    dataGrid_ViewTarget.SelectedItem = rowView;
                     dataGrid_ViewTarget.ScrollIntoView(rowView);
                     break;
                 }
