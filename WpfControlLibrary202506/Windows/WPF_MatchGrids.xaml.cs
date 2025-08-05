@@ -50,9 +50,6 @@ namespace WpfControlLibrary202506.Windows
             table.Columns.Add("View Name", typeof(string));
             //table.Columns.Add("View Id", typeof(ElementId));
 
-            //sourceView.Text = "a";
-            targetView.Text = "b";
-
             foreach (View view in list_View)
             {
                 table.Rows.Add(view.ViewType, view.Name);
@@ -86,22 +83,6 @@ namespace WpfControlLibrary202506.Windows
         {
             string text = sourceView.Text.Trim().ToLower();
 
-            if (string.IsNullOrEmpty(text))
-            {
-                // No filter = show all
-                table.DefaultView.RowFilter = string.Empty;
-                return;
-            }
-            //else
-            //{
-            //    // Escape single quotes for SQL syntax
-            //    string escaped = text.Replace("'", "''");
-
-            //    // Filter rows by Name column
-            //    table.DefaultView.RowFilter = $"Name LIKE '%{escaped}%'";
-            //}
-            //dataGrid_ViewSelected.ItemsSource = table.DefaultView;
-
             foreach (DataRowView rowView in dataGrid_ViewSelected.ItemsSource)
             {
                 string viewName = rowView["View Name"].ToString().ToLower();
@@ -116,7 +97,18 @@ namespace WpfControlLibrary202506.Windows
 
         private void targetView_TextChanged(object sender, TextChangedEventArgs e)
         {
-            
+            string text = targetView.Text.Trim().ToLower();
+
+            foreach (DataRowView rowView in dataGrid_ViewTarget.ItemsSource)
+            {
+                string viewName = rowView["View Name"].ToString().ToLower();
+                if (viewName.Contains(text))
+                {
+                    dataGrid_ViewTarget.SelectedItem = rowView;
+                    dataGrid_ViewTarget.ScrollIntoView(rowView);
+                    break;
+                }
+            }
         }
     }
 }
