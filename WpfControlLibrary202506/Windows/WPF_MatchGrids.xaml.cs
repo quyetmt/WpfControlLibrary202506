@@ -88,22 +88,19 @@ namespace WpfControlLibrary202506.Windows
 
             if (string.IsNullOrEmpty(text))
             {
-                // Show all when cleared
-                dataGrid_ViewSelected.ItemsSource = table.DefaultView;
+                // No filter = show all
+                table.DefaultView.RowFilter = string.Empty;
                 return;
             }
-
-            //// Filter rows by name
-            //DataView dv = table.DefaultView;
-            //dv.RowFilter = $"Name LIKE '%{text.Replace("'", "''")}%'";  // escape quotes
-            //dataGrid_ViewSelected.ItemsSource = dv;
-
-            //// Auto-select the first matching item
-            //if (dataGrid_ViewSelected.Items.Count > 0)
+            //else
             //{
-            //    dataGrid_ViewSelected.SelectedIndex = 0;
-            //    dataGrid_ViewSelected.ScrollIntoView(dataGrid_ViewSelected.SelectedItem);
+            //    // Escape single quotes for SQL syntax
+            //    string escaped = text.Replace("'", "''");
+
+            //    // Filter rows by Name column
+            //    table.DefaultView.RowFilter = $"Name LIKE '%{escaped}%'";
             //}
+            //dataGrid_ViewSelected.ItemsSource = table.DefaultView;
 
             foreach (DataRowView rowView in dataGrid_ViewSelected.ItemsSource)
             {
