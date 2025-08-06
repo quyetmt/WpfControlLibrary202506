@@ -97,6 +97,11 @@ namespace WpfControlLibrary202506.Windows
                     column.Visibility = System.Windows.Visibility.Collapsed;
                 }
             }
+
+            //Select view
+            var view_Selected = dataGrid_ViewSelected.SelectedItem;
+            _handler.ViewSelected = (View)view_Selected;
+            _externalEvent.Raise();
         }
 
         private void DataGrid_SelectionChanged_Target(object sender, SelectionChangedEventArgs e)

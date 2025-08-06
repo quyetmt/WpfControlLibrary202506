@@ -80,28 +80,12 @@ namespace WpfControlLibrary202506.Commands
             {
                 //Use to Cloud framing tags error
                 case RequestId_MatchGrids.MatchGrids:
-                    //Get all Framing Tag in active View
-                    var list_FramingTag = new FilteredElementCollector(doc, activeView.Id).OfCategory(BuiltInCategory.OST_StructuralFramingTags)
-                        .WhereElementIsNotElementType()
-                        .ToElements();
-
-                    Reference pickFramingTag = uidoc.Selection.PickObject(ObjectType.Element, new CategoryFilter(BuiltInCategory.OST_StructuralFramingTags), "Pick Framing Tag");
 
                     using (Transaction tran = new Transaction(doc, "Match Grids"))
                     {
                         tran.Start();
 
-                        //View selectedView = doc.GetElement(ViewSelected.Id) as View;
-                        //if (selectedView != null && !selectedView.IsTemplate)
-                        //{
-                        //    uidoc.ActiveView = selectedView;
-                        //}
-
-                        //foreach (var type in cloudTypes)
-                        //{
-                        //    TaskDialog.Show("Modeless", type.Name.ToString());
-                        //}
-                        TaskDialog.Show("Modeless", pickFramingTag.ElementId.ToString());
+                        TaskDialog.Show("Modeless", ViewSelected.Name.ToString());
 
                         tran.Commit();
                     }
