@@ -19,6 +19,7 @@ using Autodesk.Revit.DB;
 using System.Data;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Microsoft.Azure.Cosmos.Linq;
 
 namespace WpfControlLibrary202506.Windows
 {
@@ -30,7 +31,6 @@ namespace WpfControlLibrary202506.Windows
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_MatchGrids _handler;
         private DataTable table = new DataTable();
-        private ICollectionView _collectionView;
 
         public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<View> list_View)
         {
@@ -56,12 +56,9 @@ namespace WpfControlLibrary202506.Windows
             {
                 table.Rows.Add(view.ViewType, view.Name);
             }
-            //dataGrid_ViewSelected.ItemsSource = table.DefaultView;
-            //dataGrid_ViewTarget.ItemsSource = table.DefaultView;
+            dataGrid_ViewSelected.ItemsSource = table.DefaultView;
+            dataGrid_ViewTarget.ItemsSource = table.DefaultView;
 
-            // Set up CollectionView for filtering
-            _collectionView = CollectionViewSource.GetDefaultView(table);
-            dataGrid_ViewSelected.ItemsSource = _collectionView;
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
@@ -87,7 +84,7 @@ namespace WpfControlLibrary202506.Windows
 
         private void sourceView_TextChanged(object sender, TextChangedEventArgs e)
         {
-            string text = sourceView.Text.Trim().ToLower();
+            //string text = sourceView.Text.ToLower();
 
             //foreach (DataRowView rowView in dataGrid_ViewSelected.ItemsSource)
             //{
@@ -99,19 +96,20 @@ namespace WpfControlLibrary202506.Windows
             //    }
             //}
 
-            //dataGrid_ViewSelected.ItemsSource = _collectionView;
-            _collectionView.Filter = item =>
+            string filter = sourceView.Text.Replace("'", "''"); // escape single quotes
+
+            if (string.IsNullOrWhiteSpace(filter))
             {
-                var data = item as YourData;
-                return data._ViewName.ToLower().Contains(text);
-            };
-            _collectionView.Refresh();
+                table.DefaultView.RowFilter = ""; // Show all
+            }
+            else
+            {
+                // You can filter multiple columns using OR
+                table.DefaultView.RowFilter = $"View Type LIKE '%{filter}%' OR View Name LIKE '%{filter}%'";
+            }
+
         }
 
-        public class YourData
-        {
-            public string _ViewName { get; set; }
-        }
 
         private void targetView_TextChanged(object sender, TextChangedEventArgs e)
         {
