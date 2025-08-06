@@ -68,7 +68,7 @@ namespace WpfControlLibrary202506.Commands
         public Request_MatchGrids Request_MatchGrids { get; set; } = new Request_MatchGrids();
         public ExternalCommandData CommandData { get; set; } //Not change
         public View ViewSelected { get; set; }
-        public string Text { get; set; }
+        public List<View> ViewTargets { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -85,7 +85,12 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-                        TaskDialog.Show("Modeless", ViewSelected.Name.ToString());
+                        //TaskDialog.Show("Modeless", ViewSelected.Name.ToString());
+
+                        foreach(var view_Target in ViewTargets)
+                        {
+                            TaskDialog.Show("Modeless", view_Target.Name.ToString());
+                        }
 
                         tran.Commit();
                     }

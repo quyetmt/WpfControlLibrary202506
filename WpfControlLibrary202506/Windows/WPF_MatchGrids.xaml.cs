@@ -104,6 +104,7 @@ namespace WpfControlLibrary202506.Windows
             _externalEvent.Raise();
         }
 
+        [Obsolete]
         private void DataGrid_SelectionChanged_Target(object sender, SelectionChangedEventArgs e)
         {
             foreach (DataGridColumn column in dataGrid_ViewTarget.Columns)
@@ -113,6 +114,16 @@ namespace WpfControlLibrary202506.Windows
                     column.Visibility = System.Windows.Visibility.Collapsed;
                 }
             }
+
+            //Select view
+            List<View> view_Targets = new List<View>();
+            foreach(var item in dataGrid_ViewTarget.SelectedItems)
+            {
+                view_Targets.Add((View)item);
+            }
+
+            _handler.ViewTargets = (List<View>)view_Targets;
+            _externalEvent.Raise();
         }
 
         private void sourceView_TextChanged(object sender, TextChangedEventArgs e)
