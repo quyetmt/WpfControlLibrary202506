@@ -31,6 +31,7 @@ namespace WpfControlLibrary202506.Windows
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_MatchGrids _handler;
         private DataTable table = new DataTable();
+        private ICollectionView _viewCollection;
 
         public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<View> list_View)
         {
@@ -56,9 +57,13 @@ namespace WpfControlLibrary202506.Windows
             {
                 table.Rows.Add(view.ViewType, view.Name);
             }
-            dataGrid_ViewSelected.ItemsSource = table.DefaultView;
-            dataGrid_ViewTarget.ItemsSource = table.DefaultView;
+            //dataGrid_ViewSelected.ItemsSource = table.DefaultView;
+            //dataGrid_ViewTarget.ItemsSource = table.DefaultView;
 
+            // Setup collection view
+            _viewCollection = CollectionViewSource.GetDefaultView(list_View);
+            dataGrid_ViewSelected.ItemsSource = _viewCollection;
+            dataGrid_ViewSelected.DisplayMemberPath = "Name";
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
@@ -96,18 +101,14 @@ namespace WpfControlLibrary202506.Windows
             //    }
             //}
 
-            string filter = sourceView.Text.Replace("'", "''"); // escape single quotes
+            string searchText = sourceView.Text.ToLower();
 
-            if (string.IsNullOrWhiteSpace(filter))
+            _viewCollection.Filter = item =>
             {
-                table.DefaultView.RowFilter = ""; // Show all
-            }
-            else
-            {
-                // You can filter multiple columns using OR
-                table.DefaultView.RowFilter = $"View Type LIKE '%{filter}%' OR View Name LIKE '%{filter}%'";
-            }
-
+                View view = item as View;
+                return view != null && view.Name.ToLower().Contains(searchText);
+            };
+            _viewCollection.Refresh();
         }
 
 
