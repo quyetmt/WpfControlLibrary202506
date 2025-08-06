@@ -64,15 +64,17 @@ namespace WpfControlLibrary202506.Windows
             // Setup collection view selected
             _sourceViewCollection = CollectionViewSource.GetDefaultView(list_View);
             dataGrid_ViewSelected.ItemsSource = _sourceViewCollection;
-            dataGrid_ViewSelected.DisplayMemberPath = "Name";
-            
 
-            List<View> list_targetView = new List<View>();
-            list_targetView = list_View.ToList();
+            //Creating new list for view
+            List <View> list_targetView = new List<View>();
+            list_targetView = list_View
+                .OrderBy(v => v.ViewType.ToString()) //Sort by View Type and then sort by Name
+                .ThenBy(v => v.Name)
+                .ToList();
             // Setup collection view target
             _targetViewCollection = CollectionViewSource.GetDefaultView(list_targetView);
             dataGrid_ViewTarget.ItemsSource = _targetViewCollection;
-            dataGrid_ViewTarget.DisplayMemberPath = "Name";
+
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
@@ -88,12 +90,24 @@ namespace WpfControlLibrary202506.Windows
 
         private void DataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-
+            foreach (DataGridColumn column in dataGrid_ViewSelected.Columns)
+            {
+                if (column.Header.ToString() != "ViewType" && column.Header.ToString() != "Name")
+                {
+                    column.Visibility = System.Windows.Visibility.Collapsed;
+                }
+            }
         }
 
         private void DataGrid_SelectionChanged_Target(object sender, SelectionChangedEventArgs e)
         {
-
+            foreach (DataGridColumn column in dataGrid_ViewTarget.Columns)
+            {
+                if (column.Header.ToString() != "ViewType" && column.Header.ToString() != "Name")
+                {
+                    column.Visibility = System.Windows.Visibility.Collapsed;
+                }
+            }
         }
 
         private void sourceView_TextChanged(object sender, TextChangedEventArgs e)
@@ -106,6 +120,7 @@ namespace WpfControlLibrary202506.Windows
                 return view != null && view.Name.ToLower().Contains(searchText);
             };
             _sourceViewCollection.Refresh();
+
         }
 
 
