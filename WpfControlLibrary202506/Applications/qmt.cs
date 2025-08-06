@@ -48,7 +48,7 @@ namespace WpfControlLibrary202506.Applications
 
 
             //Creating button
-            PushButtonData button_MatchGrids = new PushButtonData("button_MatchGrids", "Match Grids", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModelessCommand");
+            PushButtonData button_MatchGrids = new PushButtonData("button_MatchGrids", "Match Grids", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.MatchGrids");
             button_MatchGrids.ToolTip = "Match grids display from one view to all other view selected views.";
             button_MatchGrids.LongDescription = "Please select Views in Project Browser.";
             //Add icon for button

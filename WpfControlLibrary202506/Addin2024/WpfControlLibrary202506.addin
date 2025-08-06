@@ -3,7 +3,7 @@
 	<AddIn Type="Application">
 		<Name>WpfControlLibrary202506</Name>
 		<FullClassName>WpfControlLibrary202506.Applications.qmt</FullClassName>
-		<Text>Delete Element Selected</Text>
+		<Text>Change Annotation</Text>
 		<Description>Places the Group at Particular Point</Description>
 		<VisibilityMode>AlwaysVisible</VisibilityMode>
 		<Assembly>WpfControlLibrary202506.dll</Assembly>
