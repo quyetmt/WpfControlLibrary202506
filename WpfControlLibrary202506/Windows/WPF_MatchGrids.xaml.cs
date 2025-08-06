@@ -48,16 +48,16 @@ namespace WpfControlLibrary202506.Windows
             ShowInTaskbar = true;
             //WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-            List<String> viewNames = new List<String>();
-            //DataTable table = new DataTable();
-            table.Columns.Add("View Type", typeof(string));
-            table.Columns.Add("View Name", typeof(string));
-            //table.Columns.Add("View Id", typeof(ElementId));
+            //List<String> viewNames = new List<String>();
+            ////DataTable table = new DataTable();
+            //table.Columns.Add("View Type", typeof(string));
+            //table.Columns.Add("View Name", typeof(string));
+            ////table.Columns.Add("View Id", typeof(ElementId));
 
-            foreach (View view in list_View)
-            {
-                table.Rows.Add(view.ViewType, view.Name);
-            }
+            //foreach (View view in list_View)
+            //{
+            //    table.Rows.Add(view.ViewType, view.Name);
+            //}
             //dataGrid_ViewSelected.ItemsSource = table.DefaultView;
             //dataGrid_ViewTarget.ItemsSource = table.DefaultView;
 
