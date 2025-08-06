@@ -85,11 +85,11 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-                        //TaskDialog.Show("Modeless", ViewSelected.Name.ToString());
+                        TaskDialog.Show("Modeless", ViewSelected.Name.ToString() + " View Select");
 
                         foreach(var view_Target in ViewTargets)
                         {
-                            TaskDialog.Show("Modeless", view_Target.Name.ToString());
+                            TaskDialog.Show("Modeless", view_Target.Name.ToString() + " View Target");
                         }
 
                         tran.Commit();
