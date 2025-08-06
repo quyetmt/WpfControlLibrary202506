@@ -66,8 +66,10 @@ namespace WpfControlLibrary202506.Windows
             dataGrid_ViewSelected.ItemsSource = _sourceViewCollection;
             dataGrid_ViewSelected.DisplayMemberPath = "Name";
 
+            List<View> list_targetView = new List<View>();
+            list_targetView = list_View.ToList();
             // Setup collection view target
-            _targetViewCollection = CollectionViewSource.GetDefaultView(list_View);
+            _targetViewCollection = CollectionViewSource.GetDefaultView(list_targetView);
             dataGrid_ViewTarget.ItemsSource = _targetViewCollection;
             dataGrid_ViewTarget.DisplayMemberPath = "Name";
         }
