@@ -115,13 +115,12 @@ namespace WpfControlLibrary202506.Windows
                 }
             }
 
-            //Select view
+            //Creating list View by select datagrid
             List<View> view_Targets = new List<View>();
             foreach(var item in dataGrid_ViewTarget.SelectedItems)
             {
                 view_Targets.Add((View)item);
             }
-
             _handler.ViewTargets = (List<View>)view_Targets;
             _externalEvent.Raise();
         }
