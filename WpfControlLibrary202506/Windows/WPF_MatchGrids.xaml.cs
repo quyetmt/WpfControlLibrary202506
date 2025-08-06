@@ -31,7 +31,8 @@ namespace WpfControlLibrary202506.Windows
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_MatchGrids _handler;
         private DataTable table = new DataTable();
-        private ICollectionView _viewCollection;
+        private ICollectionView _sourceViewCollection;
+        private ICollectionView _targetViewCollection;
 
         public WPF_MatchGrids(ExternalEvent externalEvent, RequestHandler_MatchGrids handler_MatchGrids, ExternalCommandData commandData, List<View> list_View)
         {
@@ -60,10 +61,15 @@ namespace WpfControlLibrary202506.Windows
             //dataGrid_ViewSelected.ItemsSource = table.DefaultView;
             //dataGrid_ViewTarget.ItemsSource = table.DefaultView;
 
-            // Setup collection view
-            _viewCollection = CollectionViewSource.GetDefaultView(list_View);
-            dataGrid_ViewSelected.ItemsSource = _viewCollection;
+            // Setup collection view selected
+            _sourceViewCollection = CollectionViewSource.GetDefaultView(list_View);
+            dataGrid_ViewSelected.ItemsSource = _sourceViewCollection;
             dataGrid_ViewSelected.DisplayMemberPath = "Name";
+
+            // Setup collection view target
+            _targetViewCollection = CollectionViewSource.GetDefaultView(list_View);
+            dataGrid_ViewTarget.ItemsSource = _targetViewCollection;
+            dataGrid_ViewTarget.DisplayMemberPath = "Name";
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
@@ -89,42 +95,27 @@ namespace WpfControlLibrary202506.Windows
 
         private void sourceView_TextChanged(object sender, TextChangedEventArgs e)
         {
-            //string text = sourceView.Text.ToLower();
-
-            //foreach (DataRowView rowView in dataGrid_ViewSelected.ItemsSource)
-            //{
-            //    string viewName = rowView["View Name"].ToString().ToLower();
-            //    if (viewName.Contains(text))
-            //    {
-            //        dataGrid_ViewSelected.ScrollIntoView(rowView);
-            //        break;
-            //    }
-            //}
-
             string searchText = sourceView.Text.ToLower();
 
-            _viewCollection.Filter = item =>
+            _sourceViewCollection.Filter = item =>
             {
                 View view = item as View;
                 return view != null && view.Name.ToLower().Contains(searchText);
             };
-            _viewCollection.Refresh();
+            _sourceViewCollection.Refresh();
         }
 
 
         private void targetView_TextChanged(object sender, TextChangedEventArgs e)
         {
-            string text = targetView.Text.Trim().ToLower();
+            string searchText = targetView.Text.ToLower();
 
-            foreach (DataRowView rowView in dataGrid_ViewTarget.ItemsSource)
+            _targetViewCollection.Filter = item =>
             {
-                string viewName = rowView["View Name"].ToString().ToLower();
-                if (viewName.Contains(text))
-                {
-                    dataGrid_ViewTarget.ScrollIntoView(rowView);
-                    break;
-                }
-            }
+                View view = item as View;
+                return view != null && view.Name.ToLower().Contains(searchText);
+            };
+            _targetViewCollection.Refresh();
         }
     }
 }
