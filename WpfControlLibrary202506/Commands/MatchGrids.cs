@@ -122,18 +122,37 @@ namespace WpfControlLibrary202506.Commands
                             view_Target.CropBoxActive = true;
                             view_Target.CropBoxVisible = true;
 
-                            foreach (Grid grid in grids)
+                            foreach (var grid in grids)
                             {
+                                if (!grid.CanBeHidden(view_Target)) continue;
+
                                 // Ensure grid is visible in target view
                                 if (!grid.IsHidden(ViewSelected))
                                 {
                                     grid.ShowBubbleInView(DatumEnds.End0, view_Target);
                                     grid.ShowBubbleInView(DatumEnds.End1, view_Target);
+                                }
 
-                                    // Apply 2D extents
+                                // Only proceed if the grid has 2D extents in the source view
+                                if (grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                    grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                    continue;
+
+                                var sourceCurve = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                // Copy curve position
+                                try
+                                {
+                                    // Make sure 2D extents are active in target view
                                     grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
                                     grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
+                                    // Set the 2D curve in the target view (position and length)
+                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, (Curve)sourceCurve);
+                                }
+                                catch
+                                {
+                                    // continue on any failure
+                                    continue;
                                 }
 
                             }
