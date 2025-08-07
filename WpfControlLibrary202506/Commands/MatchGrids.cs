@@ -14,6 +14,8 @@ using Autodesk.Revit.Attributes;
 using WpfControlLibrary202506.Filters;
 using Azure;
 using System.Windows.Media;
+using Grid = Autodesk.Revit.DB.Grid;
+using System.Windows.Controls.Primitives;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -85,11 +87,32 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-                        TaskDialog.Show("Modeless", ViewSelected.Name.ToString() + " View Select");
+                        //TaskDialog.Show("Modeless", ViewSelected.Name.ToString() + " View Select");
 
-                        foreach(var view_Target in ViewTargets)
+                        //foreach(var view_Target in ViewTargets)
+                        //{
+                        //    TaskDialog.Show("Modeless", view_Target.Name.ToString() + " View Target");
+                        //}
+
+                        if (ViewSelected == null)
                         {
-                            TaskDialog.Show("Modeless", view_Target.Name.ToString() + " View Target");
+                            TaskDialog.Show("Note Source View", "Please select source view.");
+                            return;
+                        }
+                        if (ViewTargets.Count == 0)
+                        {
+                            TaskDialog.Show("Note Target View", "Please select at least one target view.");
+                            return;
+                        }
+
+                        //Get CropBox of Source View
+                        BoundingBoxXYZ cropBox = ViewSelected.CropBox;
+                        //Apply Crop Box
+                        foreach (var view_Target in ViewTargets)
+                        {
+                            view_Target.CropBox = cropBox;
+                            view_Target.CropBoxActive = true;
+                            view_Target.CropBoxVisible = true;
                         }
 
                         tran.Commit();
