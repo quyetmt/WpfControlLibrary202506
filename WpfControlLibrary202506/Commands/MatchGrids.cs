@@ -115,6 +115,35 @@ namespace WpfControlLibrary202506.Commands
                             view_Target.CropBoxVisible = true;
                         }
 
+                        var grids = new FilteredElementCollector(doc, ViewSelected.Id)
+                            .OfClass(typeof(Grid))
+                            .Cast<Grid>();
+
+                        foreach (var grid in grids)
+                        {
+                            Curve sourceCurve = (Curve)grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+
+                            foreach (var targetView in ViewTargets)
+                            {
+                                if (!grid.CanBeHidden(targetView))
+                                    continue;
+
+                                //// 1. Ensure visible
+                                //grid.Unhide(targetView);
+
+                                // 2. Make 2D extents active in target view
+                                grid.SetDatumExtentType(DatumEnds.End0, targetView, DatumExtentType.ViewSpecific);
+                                grid.SetDatumExtentType(DatumEnds.End1, targetView, DatumExtentType.ViewSpecific);
+
+                                // 3. Copy curve position
+                                try
+                                {
+                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, targetView, sourceCurve);
+                                }
+                                catch { /* May throw if 2D extents are not available */ }
+                            }
+                        }
+
                         tran.Commit();
                     }
                     //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
