@@ -154,10 +154,6 @@ namespace WpfControlLibrary202506.Commands
                             }
                         }
 
-
-
-
-
                         tran.Commit();
                     }
                     //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
