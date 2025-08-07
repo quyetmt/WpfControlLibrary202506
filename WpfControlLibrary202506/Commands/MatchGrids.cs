@@ -122,7 +122,7 @@ namespace WpfControlLibrary202506.Commands
                             view_Target.CropBoxActive = true;
                             view_Target.CropBoxVisible = true;
 
-                            foreach (var grid in grids)
+                            foreach (Grid grid in grids)
                             {
                                 if (!grid.CanBeHidden(view_Target)) continue;
 
@@ -141,9 +141,32 @@ namespace WpfControlLibrary202506.Commands
                                 // Copy curve position
                                 try
                                 {
-                                    // Make sure extents are view-specific in target view
-                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.Model);
-                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.Model);
+                                    //// Get 2D positions in source view
+                                    //DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
+                                    //DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
+
+                                    //// Make sure extents are view-specific in target view
+                                    //grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                    //grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+
+                                    //// Apply positions from source to target
+                                    //grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
+                                    //grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
+
+
+                                    // Get 2D positions in source view
+                                    XYZ p0 = grid.GetDatumExtentPosition(DatumEnds.End0, ViewSelected);
+                                    XYZ p1 = grid.GetDatumExtentPosition(DatumEnds.End1, ViewSelected);
+
+                                    // Ensure grid uses 2D extents in target view
+                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+
+                                    // Apply positions from source to target
+                                    grid.SetDatumExtentPosition(DatumEnds.End0, view_Target, p0);
+                                    grid.SetDatumExtentPosition(DatumEnds.End1, view_Target, p1);
+
+
                                 }
                                 catch
                                 {
