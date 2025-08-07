@@ -16,6 +16,7 @@ using Azure;
 using System.Windows.Media;
 using Grid = Autodesk.Revit.DB.Grid;
 using System.Windows.Controls.Primitives;
+using Prism.Mvvm;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -105,6 +106,13 @@ namespace WpfControlLibrary202506.Commands
                             return;
                         }
 
+                        var grids = new FilteredElementCollector(doc, ViewSelected.Id)
+                            .OfCategory(BuiltInCategory.OST_Grids)
+                            .WhereElementIsNotElementType()
+                            .Cast<Grid>()
+                            .ToList();
+
+
                         //Get CropBox of Source View
                         BoundingBoxXYZ cropBox = ViewSelected.CropBox;
                         //Apply Crop Box
@@ -113,36 +121,27 @@ namespace WpfControlLibrary202506.Commands
                             view_Target.CropBox = cropBox;
                             view_Target.CropBoxActive = true;
                             view_Target.CropBoxVisible = true;
-                        }
 
-                        var grids = new FilteredElementCollector(doc, ViewSelected.Id)
-                            .OfClass(typeof(Grid))
-                            .Cast<Grid>();
-
-                        foreach (var grid in grids)
-                        {
-                            Curve sourceCurve = (Curve)grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
-
-                            foreach (var targetView in ViewTargets)
+                            foreach (Grid grid in grids)
                             {
-                                if (!grid.CanBeHidden(targetView))
-                                    continue;
-
-                                //// 1. Ensure visible
-                                //grid.Unhide(targetView);
-
-                                // 2. Make 2D extents active in target view
-                                grid.SetDatumExtentType(DatumEnds.End0, targetView, DatumExtentType.ViewSpecific);
-                                grid.SetDatumExtentType(DatumEnds.End1, targetView, DatumExtentType.ViewSpecific);
-
-                                // 3. Copy curve position
-                                try
+                                // Ensure grid is visible in target view
+                                if (!grid.IsHidden(ViewSelected))
                                 {
-                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, targetView, sourceCurve);
+                                    grid.ShowBubbleInView(DatumEnds.End0, view_Target);
+                                    grid.ShowBubbleInView(DatumEnds.End1, view_Target);
+
+                                    // Apply 2D extents
+                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+
                                 }
-                                catch { /* May throw if 2D extents are not available */ }
+
                             }
                         }
+
+
+
+
 
                         tran.Commit();
                     }
