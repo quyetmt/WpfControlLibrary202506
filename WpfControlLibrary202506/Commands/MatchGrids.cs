@@ -138,16 +138,12 @@ namespace WpfControlLibrary202506.Commands
                                     grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
                                     continue;
 
-                                var sourceCurve = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                 // Copy curve position
                                 try
                                 {
-                                    // Make sure 2D extents are active in target view
-                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
-                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
-
-                                    // Set the 2D curve in the target view (position and length)
-                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, (Curve)sourceCurve);
+                                    // Make sure extents are view-specific in target view
+                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.Model);
+                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.Model);
                                 }
                                 catch
                                 {
