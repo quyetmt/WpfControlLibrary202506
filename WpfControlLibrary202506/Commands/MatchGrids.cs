@@ -238,12 +238,12 @@ namespace WpfControlLibrary202506.Commands
                                     if (!grid.CanBeVisibleInView(view_Target))
                                         continue;
 
-                                    //// Get the level of the source view
-                                    //Level sourceLevel = doc.GetElement(ViewSelected.GenLevel.Id) as Level;
-                                    //// Match only same-level views
-                                    //Level target_Level = doc.GetElement(view_Target.GenLevel.Id) as Level;
-                                    //if (target_Level == null || target_Level.Id != sourceLevel.Id)
-                                    //    continue;
+                                    // Get the level of the source view
+                                    Level sourceLevel = doc.GetElement(ViewSelected.GenLevel.Id) as Level;
+                                    // Match only same-level views
+                                    Level target_Level = doc.GetElement(view_Target.GenLevel.Id) as Level;
+                                    if (target_Level == null || target_Level.Id != sourceLevel.Id)
+                                        continue;
 
                                     // Get 2D positions in source view
                                     DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
