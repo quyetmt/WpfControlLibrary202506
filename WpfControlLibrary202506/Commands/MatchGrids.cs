@@ -17,6 +17,7 @@ using System.Windows.Media;
 using Grid = Autodesk.Revit.DB.Grid;
 using System.Windows.Controls.Primitives;
 using Prism.Mvvm;
+using Transform = Autodesk.Revit.DB.Transform;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -131,13 +132,6 @@ namespace WpfControlLibrary202506.Commands
                             foreach (Level level in levels)
                             {
                                 if (!level.CanBeHidden(view_Target)) continue;
-
-                                //// Ensure grid is visible in target view
-                                //if (!grid.IsHidden(ViewSelected))
-                                //{
-                                //    grid.ShowBubbleInView(DatumEnds.End0, view_Target);
-                                //    grid.ShowBubbleInView(DatumEnds.End1, view_Target);
-                                //}
 
                                 // Check bubble visibility on both ends in source view
                                 bool bubbleEnd0 = level.IsBubbleVisibleInView(DatumEnds.End0, ViewSelected);
@@ -257,10 +251,32 @@ namespace WpfControlLibrary202506.Commands
                                     grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
                                     grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
-                                    // Get the curve (position and length) from view selected
-                                    Curve sourceCurve = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault();
-                                    // Set the 2D curve in the target view (position and length)
-                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
+                                    // Get curve in the source view
+                                    var sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                    if (sourceCurves == null || sourceCurves.Count == 0)
+                                        continue;
+
+                                    // For plan/elevation views, usually only 1 curve
+                                    Curve sourceCurve = sourceCurves[0];
+
+                                    if (view_Target.GenLevel == null)
+                                        continue;
+
+                                    // Get source level elevation
+                                    double sourceLevelElev = ViewSelected.GenLevel?.Elevation ?? 0;
+                                    double targetLevelElev = view_Target.GenLevel.Elevation;
+
+                                    // Shift the curve in Z by the difference between levels
+                                    Transform translation = Transform.CreateTranslation(new XYZ(0, 0, targetLevelElev - sourceLevelElev));
+                                    Curve translatedCurve = sourceCurve.CreateTransformed(translation);
+
+                                    // Apply the shifted curve
+                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, translatedCurve);
+
+                                    //// Get the curve (position and length) from view selected
+                                    //Curve sourceCurve = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault();
+                                    //// Set the 2D curve in the target view (position and length)
+                                    //grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
                                 }
                                 catch
                                 {
