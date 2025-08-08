@@ -106,6 +106,9 @@ namespace WpfControlLibrary202506.Commands
                             return;
                         }
 
+                        // Get the level of the source view
+                        Level sourceLevel = doc.GetElement(ViewSelected.GenLevel.Id) as Level;
+
                         var grids = new FilteredElementCollector(doc, ViewSelected.Id)
                             .OfCategory(BuiltInCategory.OST_Grids)
                             .WhereElementIsNotElementType()
@@ -165,6 +168,11 @@ namespace WpfControlLibrary202506.Commands
                                     grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
                                     continue;
 
+                                // Match only same-level views
+                                Level target_Level = doc.GetElement(view_Target.GenLevel.Id) as Level;
+                                if (target_Level == null || target_Level.Id != sourceLevel.Id)
+                                    continue;
+
                                 // Copy curve position
                                 try
                                 {
@@ -184,15 +192,9 @@ namespace WpfControlLibrary202506.Commands
                                     grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
                                     // Get the curve (position and length) from view selected
-                                    var sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                    Curve sourceCurve = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault();
                                     // Set the 2D curve in the target view (position and length)
-                                    if (sourceCurves != null && sourceCurves.Count > 0)
-                                    {
-                                        grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, (sourceCurves);
-                                    }
-
-
-                                    //grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
+                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
                                 }
                                 catch
                                 {
