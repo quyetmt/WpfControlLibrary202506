@@ -112,6 +112,12 @@ namespace WpfControlLibrary202506.Commands
                             .Cast<Grid>()
                             .ToList();
 
+                        var levels = new FilteredElementCollector(doc, ViewSelected.Id)
+                            .OfCategory(BuiltInCategory.OST_Levels)
+                            .WhereElementIsNotElementType()
+                            .Cast<Level>()
+                            .ToList();
+
 
                         //Get CropBox of Source View
                         BoundingBoxXYZ cropBox = ViewSelected.CropBox;
@@ -126,11 +132,32 @@ namespace WpfControlLibrary202506.Commands
                             {
                                 if (!grid.CanBeHidden(view_Target)) continue;
 
-                                // Ensure grid is visible in target view
-                                if (!grid.IsHidden(ViewSelected))
+                                //// Ensure grid is visible in target view
+                                //if (!grid.IsHidden(ViewSelected))
+                                //{
+                                //    grid.ShowBubbleInView(DatumEnds.End0, view_Target);
+                                //    grid.ShowBubbleInView(DatumEnds.End1, view_Target);
+                                //}
+
+                                // Check bubble visibility on both ends in source view
+                                bool bubbleEnd0 = grid.IsBubbleVisibleInView(DatumEnds.End0, ViewSelected);
+                                bool bubbleEnd1 = grid.IsBubbleVisibleInView(DatumEnds.End1, ViewSelected);
+
+                                // Find the same grid in target view (same ElementId)
+                                var targetGrid = doc.GetElement(grid.Id) as Grid;
+                                if (targetGrid != null)
                                 {
-                                    grid.ShowBubbleInView(DatumEnds.End0, view_Target);
-                                    grid.ShowBubbleInView(DatumEnds.End1, view_Target);
+                                    // Apply bubble visibility for End0
+                                    if (bubbleEnd0)
+                                        targetGrid.ShowBubbleInView(DatumEnds.End0, view_Target);
+                                    else
+                                        targetGrid.HideBubbleInView(DatumEnds.End0, view_Target);
+
+                                    // Apply bubble visibility for End1
+                                    if (bubbleEnd1)
+                                        targetGrid.ShowBubbleInView(DatumEnds.End1, view_Target);
+                                    else
+                                        targetGrid.HideBubbleInView(DatumEnds.End1, view_Target);
                                 }
 
                                 // Only proceed if the grid has 2D extents in the source view
@@ -157,16 +184,87 @@ namespace WpfControlLibrary202506.Commands
                                     grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
                                     // Get the curve (position and length) from view selected
-                                    Curve sourceCurve = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault();
+                                    var sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                     // Set the 2D curve in the target view (position and length)
-                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
+                                    if (sourceCurves != null && sourceCurves.Count > 0)
+                                    {
+                                        grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, (sourceCurves);
+                                    }
+
+
+                                    //grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
                                 }
                                 catch
                                 {
                                     // continue on any failure
                                     continue;
                                 }
+                            }
 
+                            foreach (Level level in levels)
+                            {
+                                if (!level.CanBeHidden(view_Target)) continue;
+
+                                //// Ensure grid is visible in target view
+                                //if (!level.IsHidden(ViewSelected))
+                                //{
+                                //    level.ShowBubbleInView(DatumEnds.End0, view_Target);
+                                //    level.ShowBubbleInView(DatumEnds.End1, view_Target);
+                                //}
+
+                                // Check bubble visibility on both ends in source view
+                                bool bubbleEnd0 = level.IsBubbleVisibleInView(DatumEnds.End0, ViewSelected);
+                                bool bubbleEnd1 = level.IsBubbleVisibleInView(DatumEnds.End1, ViewSelected);
+
+                                // Find the same grid in target view (same ElementId)
+                                var targetLevel = doc.GetElement(level.Id) as Level;
+                                if (targetLevel != null)
+                                {
+                                    // Apply bubble visibility for End0
+                                    if (bubbleEnd0)
+                                        targetLevel.ShowBubbleInView(DatumEnds.End0, view_Target);
+                                    else
+                                        targetLevel.HideBubbleInView(DatumEnds.End0, view_Target);
+
+                                    // Apply bubble visibility for End1
+                                    if (bubbleEnd1)
+                                        targetLevel.ShowBubbleInView(DatumEnds.End1, view_Target);
+                                    else
+                                        targetLevel.HideBubbleInView(DatumEnds.End1, view_Target);
+                                }
+
+                                // Only proceed if the grid has 2D extents in the source view
+                                if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                    level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                    continue;
+
+                                try
+                                {
+                                    if (!level.CanBeVisibleInView(view_Target))
+                                        continue;
+
+                                    // Get 2D positions in source view
+                                    DatumExtentType end0 = level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
+                                    DatumExtentType end1 = level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
+
+                                    // Make sure extents are view-specific in target view
+                                    level.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                    level.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+
+                                    // Apply positions from source to target
+                                    level.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
+                                    level.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
+
+                                    // Get the curve (position and length) from view selected
+                                    Curve sourceCurve = level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault();
+                                    // Set the 2D curve in the target view (position and length)
+                                    level.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
+                                }
+                                catch
+                                {
+                                    // continue on any failure
+                                    continue;
+                                }
                             }
                         }
 
