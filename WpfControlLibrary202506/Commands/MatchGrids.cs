@@ -138,7 +138,7 @@ namespace WpfControlLibrary202506.Commands
                                 bool bubbleEnd1 = level.IsBubbleVisibleInView(DatumEnds.End1, ViewSelected);
 
                                 // Find the same grid in target view (same ElementId)
-                                var targetLevel = doc.GetElement(level.Id) as Grid;
+                                var targetLevel = doc.GetElement(level.Id) as Level;
                                 if (targetLevel != null)
                                 {
                                     // Apply bubble visibility for End0
@@ -232,13 +232,6 @@ namespace WpfControlLibrary202506.Commands
                                     if (!grid.CanBeVisibleInView(view_Target))
                                         continue;
 
-                                    // Get the level of the source view
-                                    Level sourceLevel = doc.GetElement(ViewSelected.GenLevel.Id) as Level;
-                                    // Match only same-level views
-                                    Level target_Level = doc.GetElement(view_Target.GenLevel.Id) as Level;
-                                    if (target_Level == null || target_Level.Id != sourceLevel.Id)
-                                        continue;
-
                                     // Get 2D positions in source view
                                     DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
                                     DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
@@ -247,36 +240,19 @@ namespace WpfControlLibrary202506.Commands
                                     grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
                                     grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
-                                    // Apply positions from source to target
-                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
-                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
+                                    //// Apply positions from source to target
+                                    //grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
+                                    //grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
                                     // Get curve in the source view
                                     var sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                     if (sourceCurves == null || sourceCurves.Count == 0)
                                         continue;
+                                    Curve sourceCurve = sourceCurves.First();
 
-                                    // For plan/elevation views, usually only 1 curve
-                                    Curve sourceCurve = sourceCurves[0];
+                                    // Set the 2D curve in the target view (position and length)
+                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
 
-                                    if (view_Target.GenLevel == null)
-                                        continue;
-
-                                    // Get source level elevation
-                                    double sourceLevelElev = ViewSelected.GenLevel?.Elevation ?? 0;
-                                    double targetLevelElev = view_Target.GenLevel.Elevation;
-
-                                    // Shift the curve in Z by the difference between levels
-                                    Transform translation = Transform.CreateTranslation(new XYZ(0, 0, targetLevelElev - sourceLevelElev));
-                                    Curve translatedCurve = sourceCurve.CreateTransformed(translation);
-
-                                    // Apply the shifted curve
-                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, translatedCurve);
-
-                                    //// Get the curve (position and length) from view selected
-                                    //Curve sourceCurve = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault();
-                                    //// Set the 2D curve in the target view (position and length)
-                                    //grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
                                 }
                                 catch
                                 {
