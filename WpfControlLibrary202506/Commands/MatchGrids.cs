@@ -227,14 +227,14 @@ namespace WpfControlLibrary202506.Commands
                                     if (!grid.CanBeVisibleInView(view_Target))
                                         continue;
 
+                                    // Get 2D positions in source view
+                                    DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
+                                    DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
+
                                     // Only proceed if the grid has 2D extents in the source view
                                     if (grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
                                         grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
                                         continue;
-
-                                    // Get 2D positions in source view
-                                    DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
-                                    DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
 
                                     // Make sure extents are view-specific in target view
                                     grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
@@ -246,8 +246,7 @@ namespace WpfControlLibrary202506.Commands
 
                                     // Get curve in the source view
                                     var sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
-                                    if (sourceCurves == null || sourceCurves.Count == 0)
-                                        continue;
+                                    if (sourceCurves.Count == 0) continue;
                                     Curve sourceCurve = sourceCurves.FirstOrDefault();
 
                                     // Set the 2D curve in the target view (position and length)
