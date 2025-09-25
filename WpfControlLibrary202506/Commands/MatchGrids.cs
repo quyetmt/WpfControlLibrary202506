@@ -227,14 +227,20 @@ namespace WpfControlLibrary202506.Commands
                                     if (!grid.CanBeVisibleInView(view_Target))
                                         continue;
 
-                                    // Get 2D positions in source view
-                                    DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
-                                    DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
-
                                     // Only proceed if the grid has 2D extents in the source view
                                     if (grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
                                         grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
                                         continue;
+
+                                    // Make sure extents are view-specific in view selected
+                                    grid.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                    grid.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+
+                                    // Get 2D positions in view selected
+                                    DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
+                                    DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
+
+                                    if (end0 == null) continue;
 
                                     // Make sure extents are view-specific in target view
                                     grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
@@ -244,13 +250,23 @@ namespace WpfControlLibrary202506.Commands
                                     grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
                                     grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
-                                    // Get curve in the source view
-                                    var sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                    // Get curve in the view selected
+                                    IList<Curve> sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                     if (sourceCurves.Count == 0) continue;
                                     Curve sourceCurve = sourceCurves.FirstOrDefault();
 
-                                    // Set the 2D curve in the target view (position and length)
-                                    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
+                                    try
+                                    {
+                                        grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        TaskDialog.Show("Error", $"Grid {grid.Name}: {ex.Message}");
+                                    }
+
+                                    //// Set the 2D curve in the target view (position and length)
+                                    //grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
+
 
                                 }
                                 catch
