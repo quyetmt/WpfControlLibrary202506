@@ -221,58 +221,52 @@ namespace WpfControlLibrary202506.Commands
                                         targetGrid.HideBubbleInView(DatumEnds.End1, view_Target);
                                 }
 
-                                // Copy curve position
-                                try
+                                // Ensure grid can be visible in target view
+                                if (!grid.CanBeVisibleInView(view_Target))
+                                    continue;
+
+                                // Only proceed if the grid has 2D extents in the source view
+                                if (grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                    grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                    continue;
+
+                                // Make sure extents are view-specific in view selected
+                                grid.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                grid.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+
+                                //// Get 2D positions in view selected
+                                //DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
+                                //DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
+
+                                // Make sure extents are view-specific in target view
+                                grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+
+                                //// Apply positions from source to target
+                                //grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
+                                //grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
+
+                                // Get curve in the view selected
+                                IList<Curve> sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                if (sourceCurves == null || sourceCurves.Count == 0) continue;
+                                //Curve sourceCurve = sourceCurves.FirstOrDefault();
+                                foreach (Curve sourceCurve in sourceCurves)
                                 {
-                                    if (!grid.CanBeVisibleInView(view_Target))
-                                        continue;
-
-                                    // Only proceed if the grid has 2D extents in the source view
-                                    if (grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
-                                        grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
-                                        continue;
-
-                                    // Make sure extents are view-specific in view selected
-                                    grid.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
-                                    grid.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
-
-                                    // Get 2D positions in view selected
-                                    DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
-                                    DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
-
-                                    if (end0 == null) continue;
-
-                                    // Make sure extents are view-specific in target view
-                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
-                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
-
-                                    // Apply positions from source to target
-                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
-                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
-
-                                    // Get curve in the view selected
-                                    IList<Curve> sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
-                                    if (sourceCurves.Count == 0) continue;
-                                    Curve sourceCurve = sourceCurves.FirstOrDefault();
-
                                     try
                                     {
+                                        //XYZ p0 = sourceCurve.GetEndPoint(0);
+                                        //XYZ p1 = sourceCurve.GetEndPoint(1);
                                         grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
                                     }
+                                    //catch
+                                    //{
+                                    //    // continue on any failure
+                                    //    continue;
+                                    //}
                                     catch (Exception ex)
                                     {
-                                        TaskDialog.Show("Error", $"Grid {grid.Name}: {ex.Message}");
+                                        TaskDialog.Show("Warning", $"Grid {grid.Name}: {ex.Message}");
                                     }
-
-                                    //// Set the 2D curve in the target view (position and length)
-                                    //grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
-
-
-                                }
-                                catch
-                                {
-                                    // continue on any failure
-                                    continue;
                                 }
                             }
                         }
