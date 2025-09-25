@@ -230,17 +230,15 @@ namespace WpfControlLibrary202506.Commands
                                     grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
                                     continue;
 
-                                // Make sure extents are view-specific in view selected
+                                // Switch to 2D in both views
                                 grid.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
                                 grid.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+                                grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
                                 //// Get 2D positions in view selected
                                 //DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
                                 //DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
-
-                                // Make sure extents are view-specific in target view
-                                grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
-                                grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
                                 //// Apply positions from source to target
                                 //grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
@@ -258,15 +256,15 @@ namespace WpfControlLibrary202506.Commands
                                         //XYZ p1 = sourceCurve.GetEndPoint(1);
                                         grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
                                     }
-                                    //catch
-                                    //{
-                                    //    // continue on any failure
-                                    //    continue;
-                                    //}
-                                    catch (Exception ex)
+                                    catch
                                     {
-                                        TaskDialog.Show("Warning", $"Grid {grid.Name}: {ex.Message}");
+                                        // continue on any failure
+                                        continue;
                                     }
+                                    //catch (Exception ex)
+                                    //{
+                                    //    TaskDialog.Show("Warning", $"Grid {grid.Name}: {ex.Message}");
+                                    //}
                                 }
                             }
                         }
