@@ -18,6 +18,8 @@ using Grid = Autodesk.Revit.DB.Grid;
 using System.Windows.Controls.Primitives;
 using Prism.Mvvm;
 using Transform = Autodesk.Revit.DB.Transform;
+using System.Text.RegularExpressions;
+using System.Security.Cryptography;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -245,14 +247,97 @@ namespace WpfControlLibrary202506.Commands
                                         grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
                                         grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
-                                        // Get curve in the view selected
-                                        IList<Curve> sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
-                                        if (sourceCurves == null || sourceCurves.Count == 0) continue;
-                                        //Curve sourceCurve = sourceCurves.FirstOrDefault();
-
-                                        foreach (Curve sourceCurve in sourceCurves)
+                                        // Collect grids visible in view
+                                        FilteredElementCollector gridsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
+                                                                                .OfCategory(BuiltInCategory.OST_Grids)
+                                                                                .WhereElementIsNotElementType();
+                                        foreach (Element element in gridsMatchCollector)
                                         {
-                                            grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
+                                            ElementId gId = element.Id;
+                                            Grid gMatch = element as Grid;
+                                            if (gMatch.Id == grid.Id)
+                                            {
+
+                                                // Points from datum plane in grid template and destination grid
+                                                XYZ matchOrigin = GetPointInCurve(view_Target, gMatch);
+                                                XYZ originPoint = GetPointInCurve(ViewSelected, grid);
+
+                                                // Match grid guide line to view direction
+                                                XYZ viewDir = ViewSelected.ViewDirection;
+                                                XYZ dist;
+
+                                                if (viewDir.Z == 1 || viewDir.Z == -1)
+                                                    dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
+                                                else if (viewDir.Y == 1 || viewDir.Y == -1)
+                                                    dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
+                                                else
+                                                    dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
+
+                                                // Get curve in the view selected
+                                                IList<Curve> sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                                if (sourceCurves == null || sourceCurves.Count == 0) continue;
+                                                //Curve sourceCurve = sourceCurves.FirstOrDefault();
+
+                                                foreach (Curve curve in sourceCurves)
+                                                {
+                                                    // Move grid guide line to plane of the view
+                                                    Transform trans = Transform.CreateTranslation(dist);
+                                                    Curve transCurve = curve.CreateTransformed(trans);
+                                                    // Set grid line extensions in view
+                                                    gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
+                                                }
+
+                                                // Leader end 0 (left/bottom bubble)
+                                                try
+                                                {
+                                                    Leader leaderEnd0 = grid.GetLeader(DatumEnds.End0, ViewSelected);
+                                                    if (leaderEnd0 != null)
+                                                    {
+                                                        if (!view_Target.Id.Equals(ViewSelected.Id))
+                                                        {
+                                                            Leader leaderEnd0Match = gMatch.GetLeader(DatumEnds.End0, view_Target);
+                                                            if (leaderEnd0Match == null)
+                                                            {
+                                                                leaderEnd0Match = gMatch.AddLeader(DatumEnds.End0, view_Target);
+                                                            }
+                                                            else
+                                                            {
+                                                                XYZ elbowTemplate0 = leaderEnd0.Elbow;
+                                                                XYZ endTemplate0 = leaderEnd0.End;
+                                                                leaderEnd0Match.Elbow = new XYZ(elbowTemplate0.X, elbowTemplate0.Y, matchOrigin.Z);
+                                                                leaderEnd0Match.End = new XYZ(endTemplate0.X, endTemplate0.Y, matchOrigin.Z);
+
+                                                                gMatch.SetLeader(DatumEnds.End0, view_Target, leaderEnd0Match);
+                                                            }
+                                                        }
+                                                    }
+
+                                                    Leader leaderEnd1 = grid.GetLeader(DatumEnds.End1, ViewSelected);
+                                                    if (leaderEnd1 != null)
+                                                    {
+                                                        if (!view_Target.Id.Equals(ViewSelected.Id))
+                                                        {
+                                                            Leader leaderEnd1Match = gMatch.GetLeader(DatumEnds.End1, view_Target);
+                                                            if (leaderEnd1Match == null)
+                                                            {
+                                                                leaderEnd1Match = gMatch.AddLeader(DatumEnds.End1, view_Target);
+                                                            }
+                                                            else
+                                                            {
+                                                                XYZ elbowTemplate1 = leaderEnd1.Elbow;
+                                                                XYZ endTemplate1 = leaderEnd1.End;
+                                                                leaderEnd1Match.Elbow = new XYZ(elbowTemplate1.X, elbowTemplate1.Y, matchOrigin.Z);
+                                                                leaderEnd1Match.End = new XYZ(endTemplate1.X, endTemplate1.Y, matchOrigin.Z);
+
+                                                                gMatch.SetLeader(DatumEnds.End1, view_Target, leaderEnd1Match);
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                catch { }
+
+                                            }
+
                                         }
                                     }
                                     catch
@@ -275,6 +360,28 @@ namespace WpfControlLibrary202506.Commands
                     //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
                     break;
             }
+        }
+
+        private XYZ GetPointInCurve(View view, Grid grid)
+        {
+            Options optMatch = new Options { View = view };
+            GeometryElement geoEleMatch = grid.get_Geometry(optMatch);
+            XYZ point = new XYZ();
+            foreach (GeometryObject geoObj in geoEleMatch)
+            {
+                if (geoObj is Line)
+                {
+                    point = (geoObj as Line).Origin;
+                    break;
+                }
+                else if (geoObj is Arc)
+                {
+                    point = (geoObj as Arc).Center;
+                    break;
+                }
+            }
+
+            return point;
         }
 
         public string GetName() => "Modeless WPF RequestHandler";
