@@ -18,8 +18,6 @@ using Grid = Autodesk.Revit.DB.Grid;
 using System.Windows.Controls.Primitives;
 using Prism.Mvvm;
 using Transform = Autodesk.Revit.DB.Transform;
-using System.Security.Cryptography;
-using System.Text.RegularExpressions;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -247,36 +245,15 @@ namespace WpfControlLibrary202506.Commands
                                         grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
                                         grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
-                                        // Match grid guide line to view direction
-                                        XYZ viewDir = ViewSelected.ViewDirection;
-                                        XYZ dist;
-
-                                        // Points from datum plane in grid template and destination grid
-                                        XYZ matchOrigin = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault().GetEndPoint(0);
-                                        XYZ originPoint = grid.GetCurvesInView(DatumExtentType.ViewSpecific, view_Target).FirstOrDefault().GetEndPoint(0);
-
-                                        if (viewDir.Z == 1 || viewDir.Z == -1)
-                                            dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
-                                        else if (viewDir.Y == 1 || viewDir.Y == -1)
-                                            dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
-                                        else
-                                            dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
-
                                         // Get curve in the view selected
                                         IList<Curve> sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                         if (sourceCurves == null || sourceCurves.Count == 0) continue;
-                                        Curve sourceCurve = sourceCurves.FirstOrDefault();
+                                        //Curve sourceCurve = sourceCurves.FirstOrDefault();
 
-                                        // Move grid guide line to plane of the view
-                                        Transform trans = Transform.CreateTranslation(dist);
-                                        Curve transCurve = sourceCurve.CreateTransformed(trans);
-
-                                        grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
-
-                                        //foreach (Curve sourceCurve in sourceCurves)
-                                        //{
-                                        //    grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
-                                        //}
+                                        foreach (Curve sourceCurve in sourceCurves)
+                                        {
+                                            grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, sourceCurve);
+                                        }
                                     }
                                     catch
                                     {
