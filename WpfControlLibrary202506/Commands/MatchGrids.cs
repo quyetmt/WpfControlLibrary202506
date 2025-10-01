@@ -76,6 +76,9 @@ namespace WpfControlLibrary202506.Commands
         public View ViewSelected { get; set; }
         public List<View> ViewTargets { get; set; }
 
+        private FilteredElementCollector _gridsInViewTempCollector;
+        private ICollection<ElementId> _gridIds;
+
         public void Execute(UIApplication app)
         {
             UIDocument uidoc = app.ActiveUIDocument;
@@ -248,6 +251,16 @@ namespace WpfControlLibrary202506.Commands
                                         grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
                                         // Collect grids visible in view
+                                        _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                                                                                .OfCategory(BuiltInCategory.OST_Grids)
+                                                                                .WhereElementIsNotElementType();
+                                        // Grid Ids
+                                        _gridIds = _gridsInViewTempCollector.ToElementIds();
+
+                                        // List to store grid display settings
+                                        IEnumerable<GridSpecsInView> gridsTemplates = _gridsInViewTempCollector.Select(e => new GridSpecsInView((e as Grid), ViewSelected));
+
+                                        // Collect grids visible in view
                                         FilteredElementCollector gridsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
                                                                                 .OfCategory(BuiltInCategory.OST_Grids)
                                                                                 .WhereElementIsNotElementType();
@@ -255,12 +268,13 @@ namespace WpfControlLibrary202506.Commands
                                         {
                                             ElementId gId = element.Id;
                                             Grid gMatch = element as Grid;
-                                            if (gMatch.Id == grid.Id)
+                                            if (_gridIds.Contains(gId))
                                             {
+                                                GridSpecsInView gridSpecs = gridsTemplates.First(g => g.GridId == gId);
 
                                                 // Points from datum plane in grid template and destination grid
                                                 XYZ matchOrigin = GetPointInCurve(view_Target, gMatch);
-                                                XYZ originPoint = GetPointInCurve(ViewSelected, grid);
+                                                XYZ originPoint = GetPointInCurve(ViewSelected, gridSpecs.SelectedGrid);
 
                                                 // Match grid guide line to view direction
                                                 XYZ viewDir = ViewSelected.ViewDirection;
@@ -274,23 +288,29 @@ namespace WpfControlLibrary202506.Commands
                                                     dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
 
                                                 // Get curve in the view selected
-                                                IList<Curve> sourceCurves = grid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                                IList<Curve> sourceCurves = gridSpecs.SelectedGrid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                                 if (sourceCurves == null || sourceCurves.Count == 0) continue;
-                                                //Curve sourceCurve = sourceCurves.FirstOrDefault();
+                                                Curve curve = sourceCurves.FirstOrDefault();
 
-                                                foreach (Curve curve in sourceCurves)
-                                                {
-                                                    // Move grid guide line to plane of the view
-                                                    Transform trans = Transform.CreateTranslation(dist);
-                                                    Curve transCurve = curve.CreateTransformed(trans);
-                                                    // Set grid line extensions in view
-                                                    gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
-                                                }
+                                                // Move grid guide line to plane of the view
+                                                Transform trans = Transform.CreateTranslation(dist);
+                                                Curve transCurve = curve.CreateTransformed(trans);
+                                                // Set grid line extensions in view
+                                                gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
+
+                                                //foreach (Curve curve in sourceCurves)
+                                                //{
+                                                //    // Move grid guide line to plane of the view
+                                                //    Transform trans = Transform.CreateTranslation(dist);
+                                                //    Curve transCurve = curve.CreateTransformed(trans);
+                                                //    // Set grid line extensions in view
+                                                //    gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
+                                                //}
 
                                                 // Leader end 0 (left/bottom bubble)
                                                 try
                                                 {
-                                                    Leader leaderEnd0 = grid.GetLeader(DatumEnds.End0, ViewSelected);
+                                                    Leader leaderEnd0 = gridSpecs.SelectedGrid.GetLeader(DatumEnds.End0, ViewSelected);
                                                     if (leaderEnd0 != null)
                                                     {
                                                         if (!view_Target.Id.Equals(ViewSelected.Id))
@@ -312,7 +332,7 @@ namespace WpfControlLibrary202506.Commands
                                                         }
                                                     }
 
-                                                    Leader leaderEnd1 = grid.GetLeader(DatumEnds.End1, ViewSelected);
+                                                    Leader leaderEnd1 = gridSpecs.SelectedGrid.GetLeader(DatumEnds.End1, ViewSelected);
                                                     if (leaderEnd1 != null)
                                                     {
                                                         if (!view_Target.Id.Equals(ViewSelected.Id))
