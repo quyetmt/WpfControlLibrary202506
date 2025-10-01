@@ -78,6 +78,7 @@ namespace WpfControlLibrary202506.Commands
 
         private FilteredElementCollector _gridsInViewTempCollector;
         private ICollection<ElementId> _gridIds;
+        private View _selectedViewTemp;
 
         public void Execute(UIApplication app)
         {
@@ -250,6 +251,8 @@ namespace WpfControlLibrary202506.Commands
                                         grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
                                         grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
+                                        _selectedViewTemp = doc.GetElement(ViewSelected.Id) as View;
+
                                         // Collect grids visible in view
                                         _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
                                                                                 .OfCategory(BuiltInCategory.OST_Grids)
@@ -258,7 +261,7 @@ namespace WpfControlLibrary202506.Commands
                                         _gridIds = _gridsInViewTempCollector.ToElementIds();
 
                                         // List to store grid display settings
-                                        IEnumerable<GridSpecsInView> gridsTemplates = _gridsInViewTempCollector.Select(e => new GridSpecsInView((e as Grid), ViewSelected));
+                                        IEnumerable<GridSpecsInView> gridsTemplates = _gridsInViewTempCollector.Select(e => new GridSpecsInView((e as Grid), _selectedViewTemp));
 
                                         // Collect grids visible in view
                                         FilteredElementCollector gridsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
@@ -274,10 +277,10 @@ namespace WpfControlLibrary202506.Commands
 
                                                 // Points from datum plane in grid template and destination grid
                                                 XYZ matchOrigin = GetPointInCurve(view_Target, gMatch);
-                                                XYZ originPoint = GetPointInCurve(ViewSelected, gridSpecs.SelectedGrid);
+                                                XYZ originPoint = GetPointInCurve(_selectedViewTemp, gridSpecs.SelectedGrid);
 
                                                 // Match grid guide line to view direction
-                                                XYZ viewDir = ViewSelected.ViewDirection;
+                                                XYZ viewDir = _selectedViewTemp.ViewDirection;
                                                 XYZ dist;
 
                                                 if (viewDir.Z == 1 || viewDir.Z == -1)
