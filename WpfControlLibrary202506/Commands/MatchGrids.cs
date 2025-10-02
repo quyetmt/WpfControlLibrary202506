@@ -76,12 +76,6 @@ namespace WpfControlLibrary202506.Commands
         public View ViewSelected { get; set; }
         public List<View> ViewTargets { get; set; }
 
-        private FilteredElementCollector _gridsInViewTempCollector;
-        private ICollection<ElementId> _gridIds;
-        private FilteredElementCollector _levelsInViewTempCollector;
-        private ICollection<ElementId> _levelIds;
-        private View _selectedViewTemp;
-
         public void Execute(UIApplication app)
         {
             UIDocument uidoc = app.ActiveUIDocument;
@@ -121,11 +115,11 @@ namespace WpfControlLibrary202506.Commands
                             .ToList();
 
                         var levels = new FilteredElementCollector(doc, ViewSelected.Id)
-                            .OfCategory(BuiltInCategory.OST_Levels)
-                            .WhereElementIsNotElementType()
+                            .OfClass(typeof(Level))
                             .Cast<Level>()
                             .ToList();
 
+                        View _selectedViewTemp = doc.GetElement(ViewSelected.Id) as View;
 
                         //Get CropBox of Source View
                         BoundingBoxXYZ cropBox = ViewSelected.CropBox;
@@ -186,14 +180,12 @@ namespace WpfControlLibrary202506.Commands
                                         grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
                                         grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
-                                        _selectedViewTemp = doc.GetElement(ViewSelected.Id) as View;
-
                                         // Collect grids visible in view
-                                        _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                                        FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
                                                                                 .OfCategory(BuiltInCategory.OST_Grids)
                                                                                 .WhereElementIsNotElementType();
                                         // Grid Ids
-                                        _gridIds = _gridsInViewTempCollector.ToElementIds();
+                                        ICollection<ElementId> _gridIds = _gridsInViewTempCollector.ToElementIds();
 
                                         // List to store grid display settings
                                         IEnumerable<GridSpecsInView> gridsTemplates = _gridsInViewTempCollector.Select(e => new GridSpecsInView((e as Grid), _selectedViewTemp));
@@ -306,8 +298,6 @@ namespace WpfControlLibrary202506.Commands
                                     //    TaskDialog.Show("Warning", $"Grid {grid.Name}: {ex.Message}");
                                     //}
                                 }
-
-
                             }
 
                             foreach (Level level in levels)
@@ -338,7 +328,7 @@ namespace WpfControlLibrary202506.Commands
                                 // Copy curve position
                                 try
                                 {
-                                    // Ensure level can be visible in target view
+                                    // Ensure grid can be visible in target view
                                     if (!level.CanBeVisibleInView(view_Target))
                                         continue;
 
@@ -361,14 +351,12 @@ namespace WpfControlLibrary202506.Commands
                                     level.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
                                     level.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
-                                    _selectedViewTemp = doc.GetElement(ViewSelected.Id) as View;
-
                                     // Collect levels visible in view
-                                    _levelsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                                    FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
                                                                             .OfCategory(BuiltInCategory.OST_Levels)
                                                                             .WhereElementIsNotElementType();
                                     // Level Ids
-                                    _levelIds = _levelsInViewTempCollector.ToElementIds();
+                                    ICollection<ElementId> _levelIds = _levelsInViewTempCollector.ToElementIds();
 
                                     // List to store level display settings
                                     IEnumerable<LevelSpecsInView> levelsTemplates = _levelsInViewTempCollector.Select(e => new LevelSpecsInView((e as Level), _selectedViewTemp));
@@ -377,10 +365,10 @@ namespace WpfControlLibrary202506.Commands
                                     FilteredElementCollector levelsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
                                                                             .OfCategory(BuiltInCategory.OST_Levels)
                                                                             .WhereElementIsNotElementType();
-                                    foreach (Element elementLevel in levelsMatchCollector)
+                                    foreach (Element element in levelsMatchCollector)
                                     {
-                                        ElementId lId = elementLevel.Id;
-                                        Level lMatch = elementLevel as Level;
+                                        ElementId lId = element.Id;
+                                        Level lMatch = element as Level;
                                         if (_levelIds.Contains(lId))
                                         {
                                             LevelSpecsInView levelSpecs = levelsTemplates.First(g => g.LevelId == lId);
@@ -468,6 +456,8 @@ namespace WpfControlLibrary202506.Commands
                                     continue;
                                 }
                             }
+
+
                         }
 
                         tran.Commit();
@@ -509,6 +499,11 @@ namespace WpfControlLibrary202506.Commands
                 if (geoObj is Line)
                 {
                     point = (geoObj as Line).Origin;
+                    break;
+                }
+                else if (geoObj is Arc)
+                {
+                    point = (geoObj as Arc).Center;
                     break;
                 }
             }
