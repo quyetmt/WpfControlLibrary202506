@@ -130,7 +130,7 @@ namespace WpfControlLibrary202506.Commands
                             view_Target.CropBoxActive = true;
                             view_Target.CropBoxVisible = true;
 
-                            foreach (Grid grid in grids)
+                            foreach (DatumPlane grid in grids)
                             {
                                 if (!grid.CanBeHidden(view_Target)) continue;
 
@@ -300,7 +300,7 @@ namespace WpfControlLibrary202506.Commands
                                 }
                             }
 
-                            foreach (Level level in levels)
+                            foreach (DatumPlane level in levels)
                             {
                                 if (!level.CanBeHidden(view_Target)) continue;
 
