@@ -20,6 +20,7 @@ using Prism.Mvvm;
 using Transform = Autodesk.Revit.DB.Transform;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
+using System.Diagnostics;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -328,7 +329,7 @@ namespace WpfControlLibrary202506.Commands
                                 // Copy curve position
                                 try
                                 {
-                                    // Ensure grid can be visible in target view
+                                    // Ensure level can be visible in target view
                                     if (!level.CanBeVisibleInView(view_Target))
                                         continue;
 
@@ -350,6 +351,12 @@ namespace WpfControlLibrary202506.Commands
                                     // Apply positions from source to target
                                     level.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
                                     level.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
+
+                                    //// Get curve in the view selected
+                                    //IList<Curve> sourceCurves = level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                    //if (sourceCurves == null || sourceCurves.Count == 0) continue;
+                                    //Curve curve = sourceCurves.FirstOrDefault();
+                                    //level.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, curve);
 
                                     // Collect levels visible in view
                                     FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
@@ -389,64 +396,60 @@ namespace WpfControlLibrary202506.Commands
                                                 dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
 
                                             // Get curve in the view selected
-                                            IList<Curve> sourceCurves = levelSpecs.SelectedLevel.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                            IList<Curve> sourceCurves = lMatch.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                             if (sourceCurves == null || sourceCurves.Count == 0) continue;
                                             Curve curve = sourceCurves.FirstOrDefault();
 
                                             // Move grid guide line to plane of the view
                                             Transform trans = Transform.CreateTranslation(dist);
                                             Curve transCurve = curve.CreateTransformed(trans);
-                                            // Set grid line extensions in view
+                                            //Set grid line extensions in view
                                             lMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
 
                                             // Leader end 0 (left/bottom bubble)
-                                            try
+                                            Leader leaderEnd0 = levelSpecs.SelectedLevel.GetLeader(DatumEnds.End0, ViewSelected);
+                                            if (leaderEnd0 != null)
                                             {
-                                                Leader leaderEnd0 = levelSpecs.SelectedLevel.GetLeader(DatumEnds.End0, ViewSelected);
-                                                if (leaderEnd0 != null)
+                                                if (!view_Target.Id.Equals(ViewSelected.Id))
                                                 {
-                                                    if (!view_Target.Id.Equals(ViewSelected.Id))
+                                                    Leader leaderEnd0Match = lMatch.GetLeader(DatumEnds.End0, view_Target);
+                                                    if (leaderEnd0Match == null)
                                                     {
-                                                        Leader leaderEnd0Match = lMatch.GetLeader(DatumEnds.End0, view_Target);
-                                                        if (leaderEnd0Match == null)
-                                                        {
-                                                            leaderEnd0Match = lMatch.AddLeader(DatumEnds.End0, view_Target);
-                                                        }
-                                                        else
-                                                        {
-                                                            XYZ elbowTemplate0 = leaderEnd0.Elbow;
-                                                            XYZ endTemplate0 = leaderEnd0.End;
-                                                            leaderEnd0Match.Elbow = new XYZ(elbowTemplate0.X, elbowTemplate0.Y, matchOrigin.Z);
-                                                            leaderEnd0Match.End = new XYZ(endTemplate0.X, endTemplate0.Y, matchOrigin.Z);
-
-                                                            lMatch.SetLeader(DatumEnds.End0, view_Target, leaderEnd0Match);
-                                                        }
+                                                        leaderEnd0Match = lMatch.AddLeader(DatumEnds.End0, view_Target);
                                                     }
-                                                }
-
-                                                Leader leaderEnd1 = levelSpecs.SelectedLevel.GetLeader(DatumEnds.End1, ViewSelected);
-                                                if (leaderEnd1 != null)
-                                                {
-                                                    if (!view_Target.Id.Equals(ViewSelected.Id))
+                                                    else
                                                     {
-                                                        Leader leaderEnd1Match = lMatch.GetLeader(DatumEnds.End1, view_Target);
-                                                        if (leaderEnd1Match == null)
-                                                        {
-                                                            leaderEnd1Match = lMatch.AddLeader(DatumEnds.End1, view_Target);
-                                                        }
-                                                        else
-                                                        {
-                                                            XYZ elbowTemplate1 = leaderEnd1.Elbow;
-                                                            XYZ endTemplate1 = leaderEnd1.End;
-                                                            leaderEnd1Match.Elbow = new XYZ(elbowTemplate1.X, elbowTemplate1.Y, matchOrigin.Z);
-                                                            leaderEnd1Match.End = new XYZ(endTemplate1.X, endTemplate1.Y, matchOrigin.Z);
+                                                        XYZ elbowTemplate0 = leaderEnd0.Elbow;
+                                                        XYZ endTemplate0 = leaderEnd0.End;
+                                                        leaderEnd0Match.Elbow = new XYZ(elbowTemplate0.X, elbowTemplate0.Y, matchOrigin.Z);
+                                                        leaderEnd0Match.End = new XYZ(endTemplate0.X, endTemplate0.Y, matchOrigin.Z);
 
-                                                            lMatch.SetLeader(DatumEnds.End1, view_Target, leaderEnd1Match);
-                                                        }
+                                                        lMatch.SetLeader(DatumEnds.End0, view_Target, leaderEnd0Match);
                                                     }
                                                 }
                                             }
-                                            catch { }
+
+                                            Leader leaderEnd1 = levelSpecs.SelectedLevel.GetLeader(DatumEnds.End1, ViewSelected);
+                                            if (leaderEnd1 != null)
+                                            {
+                                                if (!view_Target.Id.Equals(ViewSelected.Id))
+                                                {
+                                                    Leader leaderEnd1Match = lMatch.GetLeader(DatumEnds.End1, view_Target);
+                                                    if (leaderEnd1Match == null)
+                                                    {
+                                                        leaderEnd1Match = lMatch.AddLeader(DatumEnds.End1, view_Target);
+                                                    }
+                                                    else
+                                                    {
+                                                        XYZ elbowTemplate1 = leaderEnd1.Elbow;
+                                                        XYZ endTemplate1 = leaderEnd1.End;
+                                                        leaderEnd1Match.Elbow = new XYZ(elbowTemplate1.X, elbowTemplate1.Y, matchOrigin.Z);
+                                                        leaderEnd1Match.End = new XYZ(endTemplate1.X, endTemplate1.Y, matchOrigin.Z);
+
+                                                        lMatch.SetLeader(DatumEnds.End1, view_Target, leaderEnd1Match);
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
