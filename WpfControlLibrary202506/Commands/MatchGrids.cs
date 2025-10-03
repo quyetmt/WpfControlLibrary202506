@@ -293,12 +293,26 @@ namespace WpfControlLibrary202506.Commands
                                     {
                                         XYZ sourceLeader0 = transCurve.GetEndPoint(0);
                                         level.AddLeader(DatumEnds.End0, view_Target);
+
+                                        Leader leaderEndMatch = level.GetLeader(DatumEnds.End0, ViewSelected);
+                                        XYZ endTemplate = leaderEndMatch.End;
+                                        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+
+                                        // Apply the same endpoint
+                                        level.SetLeader(DatumEnds.End0, view_Target, leaderEndMatch);
                                     }
 
                                     if (level.GetLeader(DatumEnds.End1, ViewSelected) != level.GetLeader(DatumEnds.End1, view_Target))
                                     {
-                                        XYZ sourceLeader0 = transCurve.GetEndPoint(1);
+                                        XYZ sourceLeader1 = transCurve.GetEndPoint(1);
                                         level.AddLeader(DatumEnds.End1, view_Target);
+
+                                        Leader leaderEndMatch = level.GetLeader(DatumEnds.End1, ViewSelected);
+                                        XYZ endTemplate = leaderEndMatch.End;
+                                        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+
+                                        // Apply the same endpoint
+                                        level.SetLeader(DatumEnds.End1, view_Target, leaderEndMatch);
                                     }
                                 }
                                 catch
