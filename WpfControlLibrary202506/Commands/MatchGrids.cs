@@ -288,49 +288,44 @@ namespace WpfControlLibrary202506.Commands
                                     else
                                         targetLevel.HideBubbleInView(DatumEnds.End1, view_Target);
                                 }
-                            }
 
-                            // Collect levels visible in view
-                            FilteredElementCollector levelsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
-                                                                    .OfCategory(BuiltInCategory.OST_Levels)
-                                                                    .WhereElementIsNotElementType();
-                            foreach (Element elementLevel in levelsMatchCollector)
-                            {
-                                ElementId lId = elementLevel.Id;
-                                Level lMatch = elementLevel as Level;
-                                if (_levelIds.Contains(lId))
+                                // Copy curve position
+                                try
                                 {
-                                    LevelSpecsInView levelSpecs = levelsTemplates.First(g => g.LevelId == lId);
+                                    // Ensure level can be visible in target view
+                                    if (!level.CanBeVisibleInView(view_Target))
+                                        continue;
 
-                                    // Points from datum plane in grid template and destination grid
-                                    XYZ matchOrigin = GetPointInCurveLevel(view_Target, lMatch);
-                                    XYZ originPoint = GetPointInCurveLevel(_selectedViewTemp, levelSpecs.SelectedLevel);
+                                    // Only proceed if the grid has 2D extents in the source view
+                                    if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                        level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                        continue;
 
-                                    // Match grid guide line to view direction
-                                    XYZ viewDir = _selectedViewTemp.ViewDirection;
-                                    XYZ dist;
+                                    //Switch to 2D in both views
+                                    level.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                    level.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+                                    level.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                    level.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
-                                    if (viewDir.X == 1 || viewDir.X == -1)
-                                        dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
-                                    else if (viewDir.Y == 1 || viewDir.Y == -1)
-                                        dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
-                                    else
-                                        dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
+                                    // Get 2D positions in view selected
+                                    DatumExtentType end0 = level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
+                                    DatumExtentType end1 = level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
+
+                                    // Apply positions from source to target
+                                    level.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
+                                    level.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
                                     // Get curve in the view selected
-                                    IList<Curve> sourceCurves = levelSpecs.SelectedLevel.GetCurvesInView(DatumExtentType.ViewSpecific, _selectedViewTemp);
+                                    IList<Curve> sourceCurves = level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                     if (sourceCurves == null || sourceCurves.Count == 0) continue;
                                     Curve curve = sourceCurves.FirstOrDefault();
+                                    level.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, curve);
 
-                                    // Move grid guide line to plane of the view
-                                    Transform trans = Transform.CreateTranslation(dist);
-                                    Curve transCurve = curve.CreateTransformed(trans);
-                                    // Set grid line extensions in view
-                                    lMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, curve);
-
-                                    // Match start and end leader 
-                                    MatchLevelLeader(levelSpecs, view_Target, lMatch, matchOrigin, DatumEnds.End0);
-                                    MatchLevelLeader(levelSpecs, view_Target, lMatch, matchOrigin, DatumEnds.End1);
+                                }
+                                catch
+                                {
+                                    // continue on any failure
+                                    continue;
                                 }
                             }
                         }
