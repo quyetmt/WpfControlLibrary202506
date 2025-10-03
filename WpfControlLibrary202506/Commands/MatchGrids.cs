@@ -241,22 +241,14 @@ namespace WpfControlLibrary202506.Commands
                                     // Get curve in the view selected
                                     IList<Curve> sourceCurves = levelSpecs.SelectedLevel.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                     if (sourceCurves == null || sourceCurves.Count == 0) continue;
-                                    //Curve curve = sourceCurves.FirstOrDefault();
+                                    Curve curve = sourceCurves.FirstOrDefault();
 
-                                    //// Move grid guide line to plane of the view
-                                    //Transform trans = Transform.CreateTranslation(dist);
-                                    //Curve transCurve = curve.CreateTransformed(trans);
-                                    //// Set grid line extensions in view
-                                    //gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
+                                    // Move grid guide line to plane of the view
+                                    Transform trans = Transform.CreateTranslation(dist);
+                                    Curve transCurve = curve.CreateTransformed(trans);
+                                    // Set grid line extensions in view
+                                    lMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
 
-                                    foreach (Curve curve in sourceCurves)
-                                    {
-                                        // Move grid guide line to plane of the view
-                                        Transform trans = Transform.CreateTranslation(dist);
-                                        Curve transCurve = curve.CreateTransformed(trans);
-                                        // Set grid line extensions in view
-                                        lMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
-                                    }
 
                                     // Match start and end bubble
                                     MatchLevelBubble(levelSpecs, view_Target, lMatch, DatumEnds.End0);
@@ -412,16 +404,8 @@ namespace WpfControlLibrary202506.Commands
             XYZ point = new XYZ();
             foreach (GeometryObject geoObj in geoEleMatch)
             {
-                if (geoObj is Line)
-                {
-                    point = (geoObj as Line).Origin;
-                    break;
-                }
-                else if (geoObj is Arc)
-                {
-                    point = (geoObj as Arc).Center;
-                    break;
-                }
+                point = (geoObj as Line).Origin;
+                break;
             }
 
             return point;
