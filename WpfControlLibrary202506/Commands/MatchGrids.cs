@@ -141,118 +141,64 @@ namespace WpfControlLibrary202506.Commands
                             view_Target.CropBoxActive = true;
                             view_Target.CropBoxVisible = true;
 
-                            foreach (DatumPlane grid in grids)
+                            // Collect grids visible in view
+                            FilteredElementCollector gridsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
+                                                                    .OfCategory(BuiltInCategory.OST_Grids)
+                                                                    .WhereElementIsNotElementType();
+                            foreach (Element element in gridsMatchCollector)
                             {
-                                if (!grid.CanBeHidden(view_Target)) continue;
-
-                                // Check bubble visibility on both ends in source view
-                                bool bubbleEnd0 = grid.IsBubbleVisibleInView(DatumEnds.End0, ViewSelected);
-                                bool bubbleEnd1 = grid.IsBubbleVisibleInView(DatumEnds.End1, ViewSelected);
-
-                                // Find the same grid in target view (same ElementId)
-                                var targetGrid = doc.GetElement(grid.Id) as Grid;
-                                if (targetGrid != null)
+                                ElementId gId = element.Id;
+                                Grid gMatch = element as Grid;
+                                if (_gridIds.Contains(gId))
                                 {
-                                    // Apply bubble visibility for End0
-                                    if (bubbleEnd0)
-                                        targetGrid.ShowBubbleInView(DatumEnds.End0, view_Target);
+                                    GridSpecsInView gridSpecs = gridsTemplates.First(g => g.GridId == gId);
+
+                                    // Points from datum plane in grid template and destination grid
+                                    XYZ matchOrigin = GetPointInCurve(view_Target, gMatch);
+                                    XYZ originPoint = GetPointInCurve(_selectedViewTemp, gridSpecs.SelectedGrid);
+
+                                    // Match grid guide line to view direction
+                                    XYZ viewDir = _selectedViewTemp.ViewDirection;
+                                    XYZ dist;
+
+                                    if (viewDir.Z == 1 || viewDir.Z == -1)
+                                        dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
+                                    else if (viewDir.Y == 1 || viewDir.Y == -1)
+                                        dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
                                     else
-                                        targetGrid.HideBubbleInView(DatumEnds.End0, view_Target);
+                                        dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
 
-                                    // Apply bubble visibility for End1
-                                    if (bubbleEnd1)
-                                        targetGrid.ShowBubbleInView(DatumEnds.End1, view_Target);
-                                    else
-                                        targetGrid.HideBubbleInView(DatumEnds.End1, view_Target);
+                                    // Get curve in the view selected
+                                    IList<Curve> sourceCurves = gridSpecs.SelectedGrid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                    if (sourceCurves == null || sourceCurves.Count == 0) continue;
+                                    //Curve curve = sourceCurves.FirstOrDefault();
 
-                                    // Copy curve position
-                                    try
+                                    //// Move grid guide line to plane of the view
+                                    //Transform trans = Transform.CreateTranslation(dist);
+                                    //Curve transCurve = curve.CreateTransformed(trans);
+                                    //// Set grid line extensions in view
+                                    //gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
+
+                                    foreach (Curve curve in sourceCurves)
                                     {
-                                        // Ensure grid can be visible in target view
-                                        if (!grid.CanBeVisibleInView(view_Target))
-                                            continue;
-
-                                        // Only proceed if the grid has 2D extents in the source view
-                                        if (grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
-                                            grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
-                                            continue;
-
-                                        //Switch to 2D in both views
-                                        grid.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
-                                        grid.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
-                                        grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
-                                        grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
-
-                                        // Get 2D positions in view selected
-                                        DatumExtentType end0 = grid.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
-                                        DatumExtentType end1 = grid.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
-
-                                        // Apply positions from source to target
-                                        grid.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
-                                        grid.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
+                                        // Move grid guide line to plane of the view
+                                        Transform trans = Transform.CreateTranslation(dist);
+                                        Curve transCurve = curve.CreateTransformed(trans);
+                                        // Set grid line extensions in view
+                                        gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
                                     }
-                                    catch
-                                    {
-                                        // continue on any failure
-                                        continue;
-                                    }
-                                    //catch (Exception ex)
-                                    //{
-                                    //    TaskDialog.Show("Warning", $"Grid {grid.Name}: {ex.Message}");
-                                    //}
-                                }
 
-                                // Collect grids visible in view
-                                FilteredElementCollector gridsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
-                                                                        .OfCategory(BuiltInCategory.OST_Grids)
-                                                                        .WhereElementIsNotElementType();
-                                foreach (Element element in gridsMatchCollector)
-                                {
-                                    ElementId gId = element.Id;
-                                    Grid gMatch = element as Grid;
-                                    if (_gridIds.Contains(gId))
-                                    {
-                                        GridSpecsInView gridSpecs = gridsTemplates.First(g => g.GridId == gId);
+                                    // Match start and end bubble
+                                    MatchGridBubble(gridSpecs, view_Target, gMatch, DatumEnds.End0);
+                                    MatchGridBubble(gridSpecs, view_Target, gMatch, DatumEnds.End1);
 
-                                        // Points from datum plane in grid template and destination grid
-                                        XYZ matchOrigin = GetPointInCurve(view_Target, gMatch);
-                                        XYZ originPoint = GetPointInCurve(_selectedViewTemp, gridSpecs.SelectedGrid);
+                                    // Match start and end leader 
+                                    MatchGridLeader(gridSpecs, view_Target, gMatch, matchOrigin, DatumEnds.End0);
+                                    MatchGridLeader(gridSpecs, view_Target, gMatch, matchOrigin, DatumEnds.End1);
 
-                                        // Match grid guide line to view direction
-                                        XYZ viewDir = _selectedViewTemp.ViewDirection;
-                                        XYZ dist;
-
-                                        if (viewDir.Z == 1 || viewDir.Z == -1)
-                                            dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
-                                        else if (viewDir.Y == 1 || viewDir.Y == -1)
-                                            dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
-                                        else
-                                            dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
-
-                                        // Get curve in the view selected
-                                        IList<Curve> sourceCurves = gridSpecs.SelectedGrid.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
-                                        if (sourceCurves == null || sourceCurves.Count == 0) continue;
-                                        //Curve curve = sourceCurves.FirstOrDefault();
-
-                                        //// Move grid guide line to plane of the view
-                                        //Transform trans = Transform.CreateTranslation(dist);
-                                        //Curve transCurve = curve.CreateTransformed(trans);
-                                        //// Set grid line extensions in view
-                                        //gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
-
-                                        foreach (Curve curve in sourceCurves)
-                                        {
-                                            // Move grid guide line to plane of the view
-                                            Transform trans = Transform.CreateTranslation(dist);
-                                            Curve transCurve = curve.CreateTransformed(trans);
-                                            // Set grid line extensions in view
-                                            gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
-                                        }
-
-                                        // Match 2D extension
-                                        MatchGrid2DExtents(gridSpecs, view_Target, gMatch, DatumEnds.End0);
-                                        MatchGrid2DExtents(gridSpecs, view_Target, gMatch, DatumEnds.End1);
-                                    }
+                                    // Match 2D extension
+                                    MatchGrid2DExtents(gridSpecs, view_Target, gMatch, DatumEnds.End0);
+                                    MatchGrid2DExtents(gridSpecs, view_Target, gMatch, DatumEnds.End1);
                                 }
                             }
 
@@ -422,6 +368,26 @@ namespace WpfControlLibrary202506.Commands
                     }
                     //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
                     break;
+            }
+        }
+
+        private void MatchGridBubble(GridSpecsInView gridSpecs, View vMatch, Grid gridToMatch, DatumEnds datumEnds)
+        {
+            bool hasBubble;
+            bool hasBubbleGridToMatch = gridToMatch.IsBubbleVisibleInView(datumEnds, vMatch);
+
+            if (datumEnds == DatumEnds.End0)
+                hasBubble = gridSpecs.StartBubble;
+            else
+                hasBubble = gridSpecs.EndBubble;
+
+            if (hasBubble && !hasBubbleGridToMatch)
+            {
+                gridToMatch.ShowBubbleInView(datumEnds, vMatch);
+            }
+            else if (!hasBubble && hasBubbleGridToMatch)
+            {
+                gridToMatch.HideBubbleInView(datumEnds, vMatch);
             }
         }
 
