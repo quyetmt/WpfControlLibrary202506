@@ -296,7 +296,7 @@ namespace WpfControlLibrary202506.Commands
 
                                         Leader leaderEndMatch = level.GetLeader(DatumEnds.End0, ViewSelected);
                                         XYZ endTemplate = leaderEndMatch.End;
-                                        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+                                        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, originPoint.Z);
 
                                         // Apply the same endpoint
                                         level.SetLeader(DatumEnds.End0, view_Target, leaderEndMatch);
@@ -309,7 +309,7 @@ namespace WpfControlLibrary202506.Commands
 
                                         Leader leaderEndMatch = level.GetLeader(DatumEnds.End1, ViewSelected);
                                         XYZ endTemplate = leaderEndMatch.End;
-                                        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+                                        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, originPoint.Z);
 
                                         // Apply the same endpoint
                                         level.SetLeader(DatumEnds.End1, view_Target, leaderEndMatch);
