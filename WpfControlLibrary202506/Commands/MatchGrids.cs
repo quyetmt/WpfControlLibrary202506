@@ -288,6 +288,18 @@ namespace WpfControlLibrary202506.Commands
                                     Curve transCurve = curve.CreateTransformed(trans);
                                     // Set level line extensions in view
                                     level.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
+
+                                    if(level.GetLeader(DatumEnds.End0, ViewSelected) != level.GetLeader(DatumEnds.End0, view_Target))
+                                    {
+                                        XYZ sourceLeader0 = transCurve.GetEndPoint(0);
+                                        level.AddLeader(DatumEnds.End0, view_Target);
+                                    }
+
+                                    if (level.GetLeader(DatumEnds.End1, ViewSelected) != level.GetLeader(DatumEnds.End1, view_Target))
+                                    {
+                                        XYZ sourceLeader0 = transCurve.GetEndPoint(1);
+                                        level.AddLeader(DatumEnds.End1, view_Target);
+                                    }
                                 }
                                 catch
                                 {
