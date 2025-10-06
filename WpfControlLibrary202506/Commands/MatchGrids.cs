@@ -291,28 +291,33 @@ namespace WpfControlLibrary202506.Commands
 
                                     if(level.GetLeader(DatumEnds.End0, ViewSelected) != level.GetLeader(DatumEnds.End0, view_Target))
                                     {
-                                        XYZ sourceLeader0 = transCurve.GetEndPoint(0);
                                         level.AddLeader(DatumEnds.End0, view_Target);
 
-                                        Leader leaderEndMatch = level.GetLeader(DatumEnds.End0, ViewSelected);
-                                        XYZ endTemplate = leaderEndMatch.End;
-                                        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, originPoint.Z);
+                                        //// Get the leader from source
+                                        //Leader leader = level.GetLeader(DatumEnds.End0, ViewSelected);
+                                        //// Adjust the elbow position to match the elevation of the target view
+                                        //leader = CalculateLeader(leader, DatumEnds.End0);
+
+                                        XYZ sourceLeader0 = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).GetEndPoint(0);
+                                        Leader leader = level.GetLeader(DatumEnds.End0, ViewSelected);
+                                        leader.Elbow = new XYZ(sourceLeader0.X, sourceLeader0.Y, sourceLeader0.Z);
 
                                         // Apply the same endpoint
-                                        level.SetLeader(DatumEnds.End0, view_Target, leaderEndMatch);
+                                        level.SetLeader(DatumEnds.End0, view_Target, leader);
                                     }
+
 
                                     if (level.GetLeader(DatumEnds.End1, ViewSelected) != level.GetLeader(DatumEnds.End1, view_Target))
                                     {
-                                        XYZ sourceLeader1 = transCurve.GetEndPoint(1);
+
                                         level.AddLeader(DatumEnds.End1, view_Target);
 
-                                        Leader leaderEndMatch = level.GetLeader(DatumEnds.End1, ViewSelected);
-                                        XYZ endTemplate = leaderEndMatch.End;
-                                        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, originPoint.Z);
+                                        XYZ sourceLeader1 = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).GetEndPoint(1);
+                                        Leader leader = level.GetLeader(DatumEnds.End1, ViewSelected);
+                                        leader.Elbow = new XYZ(sourceLeader1.X, sourceLeader1.Y, sourceLeader1.Z);
 
                                         // Apply the same endpoint
-                                        level.SetLeader(DatumEnds.End1, view_Target, leaderEndMatch);
+                                        level.SetLeader(DatumEnds.End1, view_Target, leader);
                                     }
                                 }
                                 catch
@@ -386,6 +391,22 @@ namespace WpfControlLibrary202506.Commands
                     gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
                 }
             }
+        }
+
+        private Leader CalculateLeader(Leader leader, DatumEnds datumEnds)
+        {
+            XYZ end = leader.End;
+            XYZ anchor = leader.Anchor;
+            XYZ elbow = null;
+            if (datumEnds == DatumEnds.End0)
+                elbow = new XYZ(leader.Anchor.X + (leader.End.X - leader.Anchor.X) / 2,
+                   leader.Anchor.Y + (leader.End.Y - leader.Anchor.Y) / 2,
+                   leader.Anchor.Z + (leader.End.Z - leader.Anchor.Z) / 2);
+            else
+                elbow = new XYZ(leader.Anchor.X, leader.Anchor.Y, leader.Anchor.Z);
+
+            leader.Elbow = elbow;
+            return leader;
         }
 
         private XYZ GetPointInCurve(View view, Grid grid)
