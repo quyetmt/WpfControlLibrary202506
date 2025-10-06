@@ -280,7 +280,7 @@ namespace WpfControlLibrary202506.Commands
                                         dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
 
                                     // Get curve in the view selected
-                                    IList<Curve> sourceCurves = level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                    IList<Curve> sourceCurves = level.GetCurvesInView(DatumExtentType.ViewSpecific, _selectedViewTemp);
                                     if (sourceCurves == null || sourceCurves.Count == 0) continue;
                                     Curve curve = sourceCurves.FirstOrDefault();
 
@@ -290,27 +290,36 @@ namespace WpfControlLibrary202506.Commands
                                     // Set level line extensions in view
                                     level.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
 
-                                    if(level.GetLeader(DatumEnds.End0, ViewSelected) != level.GetLeader(DatumEnds.End0, view_Target))
+                                    if(level.GetLeader(DatumEnds.End0, _selectedViewTemp) != level.GetLeader(DatumEnds.End0, view_Target))
                                     {
                                         level.AddLeader(DatumEnds.End0, view_Target);
 
-                                        Leader leader0 = level.GetLeader(DatumEnds.End0, ViewSelected);
-                                        leader0 = CalculateLeader(leader0, DatumEnds.End0);
+                                        if (level.GetLeader(DatumEnds.End0, _selectedViewTemp) != null)
+                                        {
+                                            Leader leader0 = level.GetLeader(DatumEnds.End0, _selectedViewTemp);
+                                            //leader0 = CalculateLeader(leader0, DatumEnds.End0);
+                                            leader0.Elbow = new XYZ(leader0.Elbow.X, leader0.Elbow.Y, originPoint.Z);
 
-                                        // Apply the same endpoint
-                                        level.SetLeader(DatumEnds.End0, view_Target, leader0);
+                                            // Apply the same endpoint
+                                            level.SetLeader(DatumEnds.End0, view_Target, leader0);
+                                        }
                                     }
 
 
-                                    if (level.GetLeader(DatumEnds.End1, ViewSelected) != level.GetLeader(DatumEnds.End1, view_Target))
+                                    if (level.GetLeader(DatumEnds.End1, _selectedViewTemp) != level.GetLeader(DatumEnds.End1, view_Target))
                                     {
 
                                         level.AddLeader(DatumEnds.End1, view_Target);
 
-                                        Leader leader1 = level.GetLeader(DatumEnds.End1, ViewSelected);
-                                        leader1 = CalculateLeader(leader1, DatumEnds.End1);
-                                        // Apply the same endpoint
-                                        level.SetLeader(DatumEnds.End1, view_Target, leader1);
+                                        if (level.GetLeader(DatumEnds.End1, _selectedViewTemp) != null)
+                                        {
+                                            Leader leader1 = level.GetLeader(DatumEnds.End1, _selectedViewTemp);
+                                            //leader1 = CalculateLeader(leader1, DatumEnds.End1);
+                                            leader1.Elbow = new XYZ(leader1.Elbow.X, leader1.Elbow.Y, originPoint.Z);
+
+                                            // Apply the same endpoint
+                                            level.SetLeader(DatumEnds.End1, view_Target, leader1);
+                                        }
                                     }
                                 }
                                 catch
@@ -395,7 +404,7 @@ namespace WpfControlLibrary202506.Commands
                 elbow = new XYZ(leader.Anchor.X + (leader.End.X - leader.Anchor.X) / 2,
                    leader.Anchor.Y + (leader.End.Y - leader.Anchor.Y) / 2,
                    leader.Anchor.Z + (leader.End.Z - leader.Anchor.Z) / 2);
-            else
+            else if(datumEnds == DatumEnds.End1)
                 elbow = new XYZ(leader.Anchor.X, leader.Anchor.Y, leader.Anchor.Z);
 
             leader.Elbow = elbow;
