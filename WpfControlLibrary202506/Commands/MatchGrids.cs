@@ -308,7 +308,6 @@ namespace WpfControlLibrary202506.Commands
 
                                     if (level.GetLeader(DatumEnds.End1, _selectedViewTemp) != level.GetLeader(DatumEnds.End1, view_Target))
                                     {
-
                                         level.AddLeader(DatumEnds.End1, view_Target);
 
                                         if (level.GetLeader(DatumEnds.End1, _selectedViewTemp) != null)
