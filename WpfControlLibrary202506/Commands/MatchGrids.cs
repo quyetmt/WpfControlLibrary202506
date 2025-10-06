@@ -294,8 +294,8 @@ namespace WpfControlLibrary202506.Commands
                                     {
                                         level.AddLeader(DatumEnds.End0, view_Target);
 
-                                        XYZ sourceLeader0 = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).GetEndPoint(1);
-                                        Leader leader0 = level.GetLeader(DatumEnds.End1, ViewSelected);
+                                        XYZ sourceLeader0 = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).GetEndPoint(0);
+                                        Leader leader0 = level.GetLeader(DatumEnds.End0, ViewSelected);
                                         leader0.Elbow = new XYZ(sourceLeader0.X, sourceLeader0.Y, sourceLeader0.Z);
 
                                         // Apply the same endpoint
