@@ -21,6 +21,7 @@ using Transform = Autodesk.Revit.DB.Transform;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 using System.Diagnostics;
+using System.Reflection.Emit;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -289,35 +290,30 @@ namespace WpfControlLibrary202506.Commands
                                     // Set level line extensions in view
                                     level.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
 
-                                    if(level.GetLeader(DatumEnds.End0, ViewSelected) != level.GetLeader(DatumEnds.End0, view_Target))
+                                    if(level.GetLeader(DatumEnds.End0, _selectedViewTemp) != level.GetLeader(DatumEnds.End0, view_Target))
                                     {
                                         level.AddLeader(DatumEnds.End0, view_Target);
 
-                                        //// Get the leader from source
-                                        //Leader leader = level.GetLeader(DatumEnds.End0, ViewSelected);
-                                        //// Adjust the elbow position to match the elevation of the target view
-                                        //leader = CalculateLeader(leader, DatumEnds.End0);
-
-                                        XYZ sourceLeader0 = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).GetEndPoint(0);
-                                        Leader leader = level.GetLeader(DatumEnds.End0, ViewSelected);
-                                        leader.Elbow = new XYZ(sourceLeader0.X, sourceLeader0.Y, sourceLeader0.Z);
+                                        XYZ sourceLeader0 = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).GetEndPoint(1);
+                                        Leader leader0 = level.GetLeader(DatumEnds.End1, ViewSelected);
+                                        leader0.Elbow = new XYZ(sourceLeader0.X, sourceLeader0.Y, sourceLeader0.Z);
 
                                         // Apply the same endpoint
-                                        level.SetLeader(DatumEnds.End0, view_Target, leader);
+                                        level.SetLeader(DatumEnds.End0, view_Target, leader0);
                                     }
 
 
-                                    if (level.GetLeader(DatumEnds.End1, ViewSelected) != level.GetLeader(DatumEnds.End1, view_Target))
+                                    if (level.GetLeader(DatumEnds.End1, _selectedViewTemp) != level.GetLeader(DatumEnds.End1, view_Target))
                                     {
 
                                         level.AddLeader(DatumEnds.End1, view_Target);
 
                                         XYZ sourceLeader1 = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).GetEndPoint(1);
-                                        Leader leader = level.GetLeader(DatumEnds.End1, ViewSelected);
-                                        leader.Elbow = new XYZ(sourceLeader1.X, sourceLeader1.Y, sourceLeader1.Z);
+                                        Leader leader1 = level.GetLeader(DatumEnds.End1, ViewSelected);
+                                        leader1.Elbow = new XYZ(sourceLeader1.X, sourceLeader1.Y, sourceLeader1.Z);
 
                                         // Apply the same endpoint
-                                        level.SetLeader(DatumEnds.End1, view_Target, leader);
+                                        level.SetLeader(DatumEnds.End1, view_Target, leader1);
                                     }
                                 }
                                 catch
