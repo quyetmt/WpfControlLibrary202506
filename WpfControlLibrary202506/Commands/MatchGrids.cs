@@ -297,8 +297,8 @@ namespace WpfControlLibrary202506.Commands
                                         if (level.GetLeader(DatumEnds.End0, _selectedViewTemp) != null)
                                         {
                                             Leader leader0 = level.GetLeader(DatumEnds.End0, _selectedViewTemp);
-                                            //leader0 = CalculateLeader(leader0, DatumEnds.End0);
                                             leader0.Elbow = new XYZ(leader0.Elbow.X, leader0.Elbow.Y, originPoint.Z);
+                                            leader0.End = new XYZ(leader0.End.X, leader0.End.Y, originPoint.Z);
 
                                             // Apply the same endpoint
                                             level.SetLeader(DatumEnds.End0, view_Target, leader0);
@@ -314,8 +314,8 @@ namespace WpfControlLibrary202506.Commands
                                         if (level.GetLeader(DatumEnds.End1, _selectedViewTemp) != null)
                                         {
                                             Leader leader1 = level.GetLeader(DatumEnds.End1, _selectedViewTemp);
-                                            //leader1 = CalculateLeader(leader1, DatumEnds.End1);
                                             leader1.Elbow = new XYZ(leader1.Elbow.X, leader1.Elbow.Y, originPoint.Z);
+                                            leader1.End = new XYZ(leader1.End.X, leader1.End.Y, originPoint.Z);
 
                                             // Apply the same endpoint
                                             level.SetLeader(DatumEnds.End1, view_Target, leader1);
