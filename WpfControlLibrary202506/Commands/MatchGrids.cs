@@ -370,27 +370,47 @@ namespace WpfControlLibrary202506.Commands
         private void MatchGridLeader(GridSpecsInView gridSpecs, View vMatch, Grid gridToMatch, XYZ matchOrigin, DatumEnds datumEnds)
         {
             Leader leaderEnd;
+            Leader leaderEndMatch = gridToMatch.GetLeader(datumEnds, vMatch);
             if (datumEnds == DatumEnds.End0)
                 leaderEnd = gridSpecs.LeaderStart;
             else
                 leaderEnd = gridSpecs.LeaderEnd;
 
-            if (leaderEnd != null)
-            {
-                Leader leaderEndMatch = gridToMatch.GetLeader(datumEnds, vMatch);
-                if (leaderEndMatch == null)
-                {
-                    leaderEndMatch = gridToMatch.AddLeader(datumEnds, vMatch);
-                }
-                else
-                {
-                    XYZ elbowTemplate = leaderEnd.Elbow;
-                    XYZ endTemplate = leaderEnd.End;
-                    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
-                    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+            //if (leaderEnd != null)
+            //{
+            //    if (leaderEndMatch == null)
+            //    {
+            //        leaderEndMatch = gridToMatch.AddLeader(datumEnds, vMatch);
+            //    }
+            //    else
+            //    {
+            //        XYZ elbowTemplate = leaderEnd.Elbow;
+            //        XYZ endTemplate = leaderEnd.End;
+            //        leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
+            //        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
 
-                    gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
-                }
+            //        gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
+            //    }
+            //}
+
+            if (leaderEnd != null & leaderEndMatch != null)
+            {
+                XYZ elbowTemplate = leaderEnd.Elbow;
+                XYZ endTemplate = leaderEnd.End;
+                leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
+                leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+
+                gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
+            }
+            if (leaderEnd != null & leaderEndMatch == null)
+            {
+                leaderEndMatch = gridToMatch.AddLeader(datumEnds, vMatch);
+                XYZ elbowTemplate = leaderEnd.Elbow;
+                XYZ endTemplate = leaderEnd.End;
+                leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
+                leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+
+                gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
             }
         }
 
