@@ -11,13 +11,13 @@ namespace WpfControlLibrary202506.Commands
     {
         public bool StartBubble { get; }
         public bool EndBubble { get; }
-        public Grid SelectedGrid { get; }
+        public DatumPlane SelectedGrid { get; }
         public ElementId GridId { get; }
         public IList<Curve> ListCurve { get; }
         public Leader LeaderStart { get; }
         public Leader LeaderEnd { get; }
 
-        public GridSpecsInView(Grid grid, View view)
+        public GridSpecsInView(DatumPlane grid, View view)
         {
             GridId = grid.Id;
             ListCurve = grid.GetCurvesInView(DatumExtentType.ViewSpecific, view);
