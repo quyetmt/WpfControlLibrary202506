@@ -164,6 +164,17 @@ namespace WpfControlLibrary202506.Commands
                                 {
                                     GridSpecsInView gridSpecs = gridsTemplates.First(g => g.GridId == gId);
 
+                                    // Only proceed if the grid has 2D extents in the source view
+                                    if (gridSpecs.SelectedGrid.GetDatumExtentTypeInView(DatumEnds.End0, _selectedViewTemp) != DatumExtentType.ViewSpecific ||
+                                        gridSpecs.SelectedGrid.GetDatumExtentTypeInView(DatumEnds.End1, _selectedViewTemp) != DatumExtentType.ViewSpecific)
+                                        continue;
+
+                                    //Switch to 2D in both views
+                                    gridSpecs.SelectedGrid.SetDatumExtentType(DatumEnds.End0, _selectedViewTemp, DatumExtentType.ViewSpecific);
+                                    gridSpecs.SelectedGrid.SetDatumExtentType(DatumEnds.End1, _selectedViewTemp, DatumExtentType.ViewSpecific);
+                                    gMatch.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                    gMatch.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+
                                     // Points from datum plane in grid template and destination grid
                                     XYZ matchOrigin = GetPointInCurve(view_Target, gMatch);
                                     XYZ originPoint = GetPointInCurve(_selectedViewTemp, gridSpecs.SelectedGrid);
@@ -370,48 +381,54 @@ namespace WpfControlLibrary202506.Commands
         private void MatchGridLeader(GridSpecsInView gridSpecs, View vMatch, Grid gridToMatch, XYZ matchOrigin, DatumEnds datumEnds)
         {
             Leader leaderEnd;
-            Leader leaderEndMatch = gridToMatch.GetLeader(datumEnds, vMatch);
+
             if (datumEnds == DatumEnds.End0)
                 leaderEnd = gridSpecs.LeaderStart;
             else
                 leaderEnd = gridSpecs.LeaderEnd;
 
-            //if (leaderEnd != null)
+            Leader leaderEndMatch = gridToMatch.GetLeader(datumEnds, vMatch);
+
+            if (leaderEnd != null)
+            {
+                XYZ elbowTemplate = leaderEnd.Elbow;
+                XYZ endTemplate = leaderEnd.End;
+
+                if (leaderEndMatch == null)
+                {
+                    leaderEndMatch = gridToMatch.AddLeader(datumEnds, vMatch);
+
+                    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
+                    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+                    gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
+                }
+                else
+                {
+                    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
+                    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+                    gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
+                }
+            }
+
+            //if (leaderEnd != null & leaderEndMatch != null)
             //{
-            //    if (leaderEndMatch == null)
-            //    {
-            //        leaderEndMatch = gridToMatch.AddLeader(datumEnds, vMatch);
-            //    }
-            //    else
-            //    {
-            //        XYZ elbowTemplate = leaderEnd.Elbow;
-            //        XYZ endTemplate = leaderEnd.End;
-            //        leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
-            //        leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+            //    XYZ elbowTemplate = leaderEnd.Elbow;
+            //    XYZ endTemplate = leaderEnd.End;
+            //    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
+            //    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
 
-            //        gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
-            //    }
+            //    gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
             //}
+            //if (leaderEnd != null & leaderEndMatch == null)
+            //{
+            //    leaderEndMatch = gridToMatch.AddLeader(datumEnds, vMatch);
+            //    XYZ elbowTemplate = leaderEnd.Elbow;
+            //    XYZ endTemplate = leaderEnd.End;
+            //    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
+            //    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
 
-            if (leaderEnd != null & leaderEndMatch != null)
-            {
-                XYZ elbowTemplate = leaderEnd.Elbow;
-                XYZ endTemplate = leaderEnd.End;
-                leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
-                leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
-
-                gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
-            }
-            if (leaderEnd != null & leaderEndMatch == null)
-            {
-                leaderEndMatch = gridToMatch.AddLeader(datumEnds, vMatch);
-                XYZ elbowTemplate = leaderEnd.Elbow;
-                XYZ endTemplate = leaderEnd.End;
-                leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
-                leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
-
-                gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
-            }
+            //    gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
+            //}
         }
 
         private Leader CalculateLeader(Leader leader, DatumEnds datumEnds)
