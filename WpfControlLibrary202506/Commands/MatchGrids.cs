@@ -124,7 +124,7 @@ namespace WpfControlLibrary202506.Commands
                         View _selectedViewTemp = doc.GetElement(ViewSelected.Id) as View;
 
                         // Collect grids visible in view
-                        FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                        FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, _selectedViewTemp.Id)
                                                                 .OfCategory(BuiltInCategory.OST_Grids)
                                                                 .WhereElementIsNotElementType();
                         // Grid Ids
@@ -134,14 +134,14 @@ namespace WpfControlLibrary202506.Commands
                         IEnumerable<GridSpecsInView> gridsTemplates = _gridsInViewTempCollector.Select(e => new GridSpecsInView((e as Grid), _selectedViewTemp));
 
                         // Collect levels visible in view
-                        FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                        FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, _selectedViewTemp.Id)
                                                                 .OfCategory(BuiltInCategory.OST_Levels)
                                                                 .WhereElementIsNotElementType();
                         // Level Ids
-                        ICollection<ElementId> _levelIds = _gridsInViewTempCollector.ToElementIds();
+                        ICollection<ElementId> _levelIds = _levelsInViewTempCollector.ToElementIds();
 
                         // List to store level display settings
-                        IEnumerable<LevelSpecsInView> levelsTemplates = _gridsInViewTempCollector.Select(e => new LevelSpecsInView((e as Level), _selectedViewTemp));
+                        IEnumerable<LevelSpecsInView> levelsTemplates = _levelsInViewTempCollector.Select(e => new LevelSpecsInView((e as Level), _selectedViewTemp));
 
                         //Get CropBox of Source View
                         BoundingBoxXYZ cropBox = ViewSelected.CropBox;
@@ -224,6 +224,78 @@ namespace WpfControlLibrary202506.Commands
                                 }
                             }
 
+                            //// Copy levels
+                            //FilteredElementCollector levelsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
+                            //                                        .OfCategory(BuiltInCategory.OST_Levels)
+                            //                                        .WhereElementIsNotElementType();
+                            //foreach (Element element in levelsMatchCollector)
+                            //{
+                            //    ElementId lId = element.Id;
+                            //    Level lMatch = element as Level;
+                            //    if (_levelIds.Contains(lId))
+                            //    {
+                            //        LevelSpecsInView levelSpecs = levelsTemplates.First(g => g.LevelId == lId);
+
+                            //        //// Only proceed if the grid has 2D extents in the source view
+                            //        //if (gridSpecs.SelectedGrid.GetDatumExtentTypeInView(DatumEnds.End0, _selectedViewTemp) != DatumExtentType.ViewSpecific ||
+                            //        //    gridSpecs.SelectedGrid.GetDatumExtentTypeInView(DatumEnds.End1, _selectedViewTemp) != DatumExtentType.ViewSpecific)
+                            //        //    continue;
+
+                            //        ////Switch to 2D in both views
+                            //        //gridSpecs.SelectedGrid.SetDatumExtentType(DatumEnds.End0, _selectedViewTemp, DatumExtentType.ViewSpecific);
+                            //        //gridSpecs.SelectedGrid.SetDatumExtentType(DatumEnds.End1, _selectedViewTemp, DatumExtentType.ViewSpecific);
+                            //        //gMatch.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                            //        //gMatch.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+
+                            //        // Points from datum plane in grid template and destination grid
+                            //        XYZ matchOrigin = GetPointInCurveLevel(view_Target, lMatch);
+                            //        XYZ originPoint = GetPointInCurveLevel(_selectedViewTemp, levelSpecs.SelectedLevel);
+
+                            //        // Match grid guide line to view direction
+                            //        XYZ viewDir = _selectedViewTemp.ViewDirection;
+                            //        XYZ dist;
+
+                            //        if (viewDir.Z == 1 || viewDir.Z == -1)
+                            //            dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
+                            //        else if (viewDir.Y == 1 || viewDir.Y == -1)
+                            //            dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
+                            //        else
+                            //            dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
+
+                            //        // Get curve in the view selected
+                            //        IList<Curve> sourceCurves = levelSpecs.SelectedLevel.GetCurvesInView(DatumExtentType.ViewSpecific, _selectedViewTemp);
+                            //        if (sourceCurves == null || sourceCurves.Count == 0) continue;
+                            //        //Curve curve = sourceCurves.FirstOrDefault();
+
+                            //        //// Move grid guide line to plane of the view
+                            //        //Transform trans = Transform.CreateTranslation(dist);
+                            //        //Curve transCurve = curve.CreateTransformed(trans);
+                            //        //// Set grid line extensions in view
+                            //        //gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
+
+                            //        foreach (Curve curve in sourceCurves)
+                            //        {
+                            //            // Move grid guide line to plane of the view
+                            //            Transform trans = Transform.CreateTranslation(dist);
+                            //            Curve transCurve = curve.CreateTransformed(trans);
+                            //            // Set grid line extensions in view
+                            //            lMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
+                            //        }
+
+                            //        // Match start and end bubble
+                            //        MatchLevelBubble(levelSpecs, view_Target, lMatch, DatumEnds.End0);
+                            //        MatchLevelBubble(levelSpecs, view_Target, lMatch, DatumEnds.End1);
+
+                            //        // Match start and end leader 
+                            //        MatchLevelLeader(levelSpecs, view_Target, lMatch, matchOrigin, DatumEnds.End0);
+                            //        MatchLevelLeader(levelSpecs, view_Target, lMatch, matchOrigin, DatumEnds.End1);
+
+                            //        // Match 2D extension
+                            //        MatchLevel2DExtents(levelSpecs, view_Target, lMatch, DatumEnds.End0);
+                            //        MatchLevel2DExtents(levelSpecs, view_Target, lMatch, DatumEnds.End1);
+                            //    }
+                            //}
+
                             foreach (Level level in levels)
                             {
                                 if (!level.CanBeHidden(view_Target)) continue;
@@ -277,7 +349,7 @@ namespace WpfControlLibrary202506.Commands
 
                                     // Points from datum plane in level template and destination level
                                     XYZ matchOrigin = (level.GetCurvesInView(DatumExtentType.ViewSpecific, view_Target).FirstOrDefault() as Line).Origin;
-                                    XYZ originPoint = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).Origin;
+                                    XYZ originPoint = (level.GetCurvesInView(DatumExtentType.ViewSpecific, _selectedViewTemp).FirstOrDefault() as Line).Origin;
 
                                     // Match grid guide line to view direction
                                     XYZ viewDir = _selectedViewTemp.ViewDirection;
@@ -301,7 +373,7 @@ namespace WpfControlLibrary202506.Commands
                                     // Set level line extensions in view
                                     level.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
 
-                                    if(level.GetLeader(DatumEnds.End0, _selectedViewTemp) != level.GetLeader(DatumEnds.End0, view_Target))
+                                    if (level.GetLeader(DatumEnds.End0, _selectedViewTemp) != level.GetLeader(DatumEnds.End0, view_Target))
                                     {
                                         level.AddLeader(DatumEnds.End0, view_Target);
 
@@ -366,6 +438,25 @@ namespace WpfControlLibrary202506.Commands
                 gridToMatch.HideBubbleInView(datumEnds, vMatch);
             }
         }
+        private void MatchLevelBubble(LevelSpecsInView levelSpecs, View vMatch, Level levelToMatch, DatumEnds datumEnds)
+        {
+            bool hasBubble;
+            bool hasBubbleGridToMatch = levelToMatch.IsBubbleVisibleInView(datumEnds, vMatch);
+
+            if (datumEnds == DatumEnds.End0)
+                hasBubble = levelSpecs.StartBubble;
+            else
+                hasBubble = levelSpecs.EndBubble;
+
+            if (hasBubble && !hasBubbleGridToMatch)
+            {
+                levelToMatch.ShowBubbleInView(datumEnds, vMatch);
+            }
+            else if (!hasBubble && hasBubbleGridToMatch)
+            {
+                levelToMatch.HideBubbleInView(datumEnds, vMatch);
+            }
+        }
 
         private void MatchGrid2DExtents(GridSpecsInView gridSpecs, View vMatch, Grid gridToMatch, DatumEnds datumEnds)
         {
@@ -387,10 +478,9 @@ namespace WpfControlLibrary202506.Commands
             else
                 leaderEnd = gridSpecs.LeaderEnd;
 
-            Leader leaderEndMatch = gridToMatch.GetLeader(datumEnds, vMatch);
-
             if (leaderEnd != null)
             {
+                Leader leaderEndMatch = gridToMatch.GetLeader(datumEnds, vMatch);
                 XYZ elbowTemplate = leaderEnd.Elbow;
                 XYZ endTemplate = leaderEnd.End;
 
@@ -409,26 +499,38 @@ namespace WpfControlLibrary202506.Commands
                     gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
                 }
             }
+        }
+        private void MatchLevelLeader(LevelSpecsInView levelSpecs, View vMatch, Level levelToMatch, XYZ matchOrigin, DatumEnds datumEnds)
+        {
+            Leader leaderEnd;
 
-            //if (leaderEnd != null & leaderEndMatch != null)
-            //{
-            //    XYZ elbowTemplate = leaderEnd.Elbow;
-            //    XYZ endTemplate = leaderEnd.End;
-            //    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
-            //    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+            if (datumEnds == DatumEnds.End0)
+                leaderEnd = levelSpecs.LeaderStart;
+            else
+                leaderEnd = levelSpecs.LeaderEnd;
 
-            //    gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
-            //}
-            //if (leaderEnd != null & leaderEndMatch == null)
-            //{
-            //    leaderEndMatch = gridToMatch.AddLeader(datumEnds, vMatch);
-            //    XYZ elbowTemplate = leaderEnd.Elbow;
-            //    XYZ endTemplate = leaderEnd.End;
-            //    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
-            //    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+            Leader leaderEndMatch = levelToMatch.GetLeader(datumEnds, vMatch);
 
-            //    gridToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
-            //}
+            if (leaderEnd != null)
+            {
+                XYZ elbowTemplate = leaderEnd.Elbow;
+                XYZ endTemplate = leaderEnd.End;
+
+                if (leaderEndMatch == null)
+                {
+                    leaderEndMatch = levelToMatch.AddLeader(datumEnds, vMatch);
+
+                    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
+                    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+                    levelToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
+                }
+                else
+                {
+                    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
+                    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+                    levelToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
+                }
+            }
         }
 
         private Leader CalculateLeader(Leader leader, DatumEnds datumEnds)
@@ -465,7 +567,26 @@ namespace WpfControlLibrary202506.Commands
                     break;
                 }
             }
-
+            return point;
+        }
+        private XYZ GetPointInCurveLevel(View view, Level level)
+        {
+            Options optMatch = new Options { View = view };
+            GeometryElement geoEleMatch = level.get_Geometry(optMatch);
+            XYZ point = new XYZ();
+            foreach (GeometryObject geoObj in geoEleMatch)
+            {
+                if (geoObj is Line)
+                {
+                    point = (geoObj as Line).Origin;
+                    break;
+                }
+                else if (geoObj is Arc)
+                {
+                    point = (geoObj as Arc).Center;
+                    break;
+                }
+            }
             return point;
         }
 
