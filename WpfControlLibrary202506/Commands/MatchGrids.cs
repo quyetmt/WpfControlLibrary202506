@@ -410,14 +410,20 @@ namespace WpfControlLibrary202506.Commands
                 {
                     leaderEndMatch = datumPlaneToMatch.AddLeader(datumEnds, vMatch);
 
+                    //leaderEndMatch = CalculateLeader(leaderEnd, DatumEnds.End0);
+
                     leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
                     leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+
                     datumPlaneToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
                 }
                 else
                 {
+                    //leaderEndMatch = CalculateLeader(leaderEnd, DatumEnds.End1);
+
                     leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
                     leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+
                     datumPlaneToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
                 }
             }
@@ -432,7 +438,7 @@ namespace WpfControlLibrary202506.Commands
                 elbow = new XYZ(leader.Anchor.X + (leader.End.X - leader.Anchor.X) / 2,
                    leader.Anchor.Y + (leader.End.Y - leader.Anchor.Y) / 2,
                    leader.Anchor.Z + (leader.End.Z - leader.Anchor.Z) / 2);
-            else if(datumEnds == DatumEnds.End1)
+            else
                 elbow = new XYZ(leader.Anchor.X, leader.Anchor.Y, leader.Anchor.Z);
 
             leader.Elbow = elbow;
