@@ -270,7 +270,6 @@
     <Compile Include="Applications\qmt.cs" />
     <Compile Include="Commands\Class2.cs" />
     <Compile Include="Commands\DatumPlaneSpecsInView.cs" />
-    <Compile Include="Commands\LevelSpecsInView.cs" />
     <Compile Include="Commands\MatchGrids.cs" />
     <Compile Include="Commands\ModelessCommand.cs" />
     <Compile Include="Filters\CategoryFilter.cs" />

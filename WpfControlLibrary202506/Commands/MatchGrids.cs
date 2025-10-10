@@ -111,36 +111,36 @@ namespace WpfControlLibrary202506.Commands
                             return;
                         }
 
-                        //var grids = new FilteredElementCollector(doc, ViewSelected.Id)
-                        //    .OfClass(typeof(Grid))
-                        //    .Cast<Grid>()
-                        //    .ToList();
+                        var grids = new FilteredElementCollector(doc, ViewSelected.Id)
+                            .OfClass(typeof(Grid))
+                            .Cast<Grid>()
+                            .ToList();
 
-                        //var levels = new FilteredElementCollector(doc, ViewSelected.Id)
-                        //    .OfClass(typeof(Level))
-                        //    .Cast<Level>()
-                        //    .ToList();
+                        var levels = new FilteredElementCollector(doc, ViewSelected.Id)
+                            .OfClass(typeof(Level))
+                            .Cast<Level>()
+                            .ToList();
 
-                        View _selectedViewTemp = doc.GetElement(ViewSelected.Id) as View;
+                        //View _selectedViewTemp = doc.GetElement(ViewSelected.Id) as View;
 
                         //Get CropBox of Source View
                         BoundingBoxXYZ cropBox = ViewSelected.CropBox;
                         //Apply Crop Box
-                        foreach (var view_Target in ViewTargets)
+                        foreach (View view_Target in ViewTargets)
                         {
                             view_Target.CropBox = cropBox;
                             view_Target.CropBoxActive = true;
                             view_Target.CropBoxVisible = true;
 
                             // Collect grids visible in view
-                            FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, _selectedViewTemp.Id)
+                            FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
                                                                     .OfCategory(BuiltInCategory.OST_Grids)
                                                                     .WhereElementIsNotElementType();
                             // Grid Ids
                             ICollection<ElementId> _gridIds = _gridsInViewTempCollector.ToElementIds();
 
                             // List to store grid display settings
-                            IEnumerable<DatumPlaneSpecsInView> gridsTemplates = _gridsInViewTempCollector.Select(e => new DatumPlaneSpecsInView((e as DatumPlane), _selectedViewTemp));
+                            IEnumerable<DatumPlaneSpecsInView> gridsTemplates = _gridsInViewTempCollector.Select(e => new DatumPlaneSpecsInView((e as DatumPlane), ViewSelected));
 
                             // Collect grids visible in view
                             FilteredElementCollector gridsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
@@ -156,22 +156,22 @@ namespace WpfControlLibrary202506.Commands
                                     DatumPlaneSpecsInView gridSpecs = gridsTemplates.First(g => g.DatumPlaneId == gId);
 
                                     // Only proceed if the grid has 2D extents in the source view
-                                    if (gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End0, _selectedViewTemp) != DatumExtentType.ViewSpecific ||
-                                        gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End1, _selectedViewTemp) != DatumExtentType.ViewSpecific)
+                                    if (gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                        gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
                                         continue;
 
                                     //Switch to 2D in both views
-                                    gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End0, _selectedViewTemp, DatumExtentType.ViewSpecific);
-                                    gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End1, _selectedViewTemp, DatumExtentType.ViewSpecific);
+                                    gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                    gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
                                     gMatch.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
                                     gMatch.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
                                     // Points from datum plane in grid template and destination grid
                                     XYZ matchOrigin = GetPointInCurve(view_Target, gMatch);
-                                    XYZ originPoint = GetPointInCurve(_selectedViewTemp, gridSpecs.SelectedDatumPlane);
+                                    XYZ originPoint = GetPointInCurve(ViewSelected, gridSpecs.SelectedDatumPlane);
 
                                     // Match grid guide line to view direction
-                                    XYZ viewDir = _selectedViewTemp.ViewDirection;
+                                    XYZ viewDir = ViewSelected.ViewDirection;
                                     XYZ dist;
 
                                     if (viewDir.Z == 1 || viewDir.Z == -1)
@@ -182,7 +182,7 @@ namespace WpfControlLibrary202506.Commands
                                         dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
 
                                     // Get curve in the view selected
-                                    IList<Curve> sourceCurves = gridSpecs.SelectedDatumPlane.GetCurvesInView(DatumExtentType.ViewSpecific, _selectedViewTemp);
+                                    IList<Curve> sourceCurves = gridSpecs.SelectedDatumPlane.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                     if (sourceCurves == null || sourceCurves.Count == 0) continue;
                                     //Curve curve = sourceCurves.FirstOrDefault();
 
@@ -215,33 +215,28 @@ namespace WpfControlLibrary202506.Commands
                                 }
                             }
 
-                            // Collect levels visible in view
-                            FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, _selectedViewTemp.Id)
-                                                                    .OfCategory(BuiltInCategory.OST_Levels)
-                                                                    .WhereElementIsNotElementType();
-                            // Level Ids
-                            ICollection<ElementId> _levelIds = _levelsInViewTempCollector.ToElementIds();
+                            //// Collect levels visible in view
+                            //FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, _selectedViewTemp.Id)
+                            //                                        .OfCategory(BuiltInCategory.OST_Levels)
+                            //                                        .WhereElementIsNotElementType();
+                            //// Level Ids
+                            //ICollection<ElementId> _levelIds = _levelsInViewTempCollector.ToElementIds();
 
-                            // List to store level display settings
-                            IEnumerable<DatumPlaneSpecsInView> levelsTemplates = _levelsInViewTempCollector.Select(e => new DatumPlaneSpecsInView((e as Level), _selectedViewTemp));
+                            //// List to store level display settings
+                            //IEnumerable<DatumPlaneSpecsInView> levelsTemplates = _levelsInViewTempCollector.Select(e => new DatumPlaneSpecsInView((e as Level), _selectedViewTemp));
 
-                            // Collect grids visible in view
-                            FilteredElementCollector levelsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
-                                                                    .OfCategory(BuiltInCategory.OST_Levels)
-                                                                    .WhereElementIsNotElementType();
-
-                            var levels = new FilteredElementCollector(doc, _selectedViewTemp.Id)
-                                .OfClass(typeof(Level))
-                                .Cast<Level>()
-                                .ToList();
+                            //// Collect grids visible in view
+                            //FilteredElementCollector levelsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
+                            //                                        .OfCategory(BuiltInCategory.OST_Levels)
+                            //                                        .WhereElementIsNotElementType();
 
                             foreach (Level level in levels)
                             {
                                 if (!level.CanBeHidden(view_Target)) continue;
 
                                 // Check bubble visibility on both ends in source view
-                                bool bubbleEnd0 = level.IsBubbleVisibleInView(DatumEnds.End0, _selectedViewTemp);
-                                bool bubbleEnd1 = level.IsBubbleVisibleInView(DatumEnds.End1, _selectedViewTemp);
+                                bool bubbleEnd0 = level.IsBubbleVisibleInView(DatumEnds.End0, ViewSelected);
+                                bool bubbleEnd1 = level.IsBubbleVisibleInView(DatumEnds.End1, ViewSelected);
 
                                 // Find the same grid in target view (same ElementId)
                                 Level targetLevel = doc.GetElement(level.Id) as Level;
@@ -267,20 +262,20 @@ namespace WpfControlLibrary202506.Commands
                                     if (!level.CanBeVisibleInView(view_Target))
                                         continue;
 
-                                    // Only proceed if the grid has 2D extents in the source view
-                                    if (level.GetDatumExtentTypeInView(DatumEnds.End0, _selectedViewTemp) != DatumExtentType.ViewSpecific ||
-                                        level.GetDatumExtentTypeInView(DatumEnds.End1, _selectedViewTemp) != DatumExtentType.ViewSpecific)
-                                        continue;
+                                    //// Only proceed if the grid has 2D extents in the source view
+                                    //if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                    //    level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                    //    continue;
 
                                     //Switch to 2D in both views
-                                    level.SetDatumExtentType(DatumEnds.End0, _selectedViewTemp, DatumExtentType.ViewSpecific);
-                                    level.SetDatumExtentType(DatumEnds.End1, _selectedViewTemp, DatumExtentType.ViewSpecific);
+                                    level.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                    level.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
                                     level.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
                                     level.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
                                     // Get 2D positions in view selected
-                                    DatumExtentType end0 = level.GetDatumExtentTypeInView(DatumEnds.End0, _selectedViewTemp);
-                                    DatumExtentType end1 = level.GetDatumExtentTypeInView(DatumEnds.End1, _selectedViewTemp);
+                                    DatumExtentType end0 = level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
+                                    DatumExtentType end1 = level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
 
                                     // Apply positions from source to target
                                     level.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
@@ -288,10 +283,10 @@ namespace WpfControlLibrary202506.Commands
 
                                     // Points from datum plane in level template and destination level
                                     XYZ matchOrigin = (level.GetCurvesInView(DatumExtentType.ViewSpecific, view_Target).FirstOrDefault() as Line).Origin;
-                                    XYZ originPoint = (level.GetCurvesInView(DatumExtentType.ViewSpecific, _selectedViewTemp).FirstOrDefault() as Line).Origin;
+                                    XYZ originPoint = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).Origin;
 
                                     // Match grid guide line to view direction
-                                    XYZ viewDir = _selectedViewTemp.ViewDirection;
+                                    XYZ viewDir = ViewSelected.ViewDirection;
                                     XYZ dist;
 
                                     if (viewDir.X == 1 || viewDir.X == -1)
@@ -302,7 +297,7 @@ namespace WpfControlLibrary202506.Commands
                                         dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
 
                                     // Get curve in the view selected
-                                    IList<Curve> sourceCurves = level.GetCurvesInView(DatumExtentType.ViewSpecific, _selectedViewTemp);
+                                    IList<Curve> sourceCurves = level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                     if (sourceCurves == null || sourceCurves.Count == 0) continue;
                                     Curve curve = sourceCurves.FirstOrDefault();
 
@@ -312,13 +307,13 @@ namespace WpfControlLibrary202506.Commands
                                     // Set level line extensions in view
                                     level.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
 
-                                    if (level.GetLeader(DatumEnds.End0, _selectedViewTemp) != level.GetLeader(DatumEnds.End0, view_Target))
+                                    if (level.GetLeader(DatumEnds.End0, ViewSelected) != level.GetLeader(DatumEnds.End0, view_Target))
                                     {
                                         level.AddLeader(DatumEnds.End0, view_Target);
 
-                                        if (level.GetLeader(DatumEnds.End0, _selectedViewTemp) != null)
+                                        if (level.GetLeader(DatumEnds.End0, ViewSelected) != null)
                                         {
-                                            Leader leader0 = level.GetLeader(DatumEnds.End0, _selectedViewTemp);
+                                            Leader leader0 = level.GetLeader(DatumEnds.End0, ViewSelected);
                                             leader0.Elbow = new XYZ(leader0.Elbow.X, leader0.Elbow.Y, originPoint.Z);
                                             leader0.End = new XYZ(leader0.End.X, leader0.End.Y, originPoint.Z);
 
@@ -328,13 +323,13 @@ namespace WpfControlLibrary202506.Commands
                                     }
 
 
-                                    if (level.GetLeader(DatumEnds.End1, _selectedViewTemp) != level.GetLeader(DatumEnds.End1, view_Target))
+                                    if (level.GetLeader(DatumEnds.End1, ViewSelected) != level.GetLeader(DatumEnds.End1, view_Target))
                                     {
                                         level.AddLeader(DatumEnds.End1, view_Target);
 
-                                        if (level.GetLeader(DatumEnds.End1, _selectedViewTemp) != null)
+                                        if (level.GetLeader(DatumEnds.End1, ViewSelected) != null)
                                         {
-                                            Leader leader1 = level.GetLeader(DatumEnds.End1, _selectedViewTemp);
+                                            Leader leader1 = level.GetLeader(DatumEnds.End1, ViewSelected);
                                             leader1.Elbow = new XYZ(leader1.Elbow.X, leader1.Elbow.Y, originPoint.Z);
                                             leader1.End = new XYZ(leader1.End.X, leader1.End.Y, originPoint.Z);
 
