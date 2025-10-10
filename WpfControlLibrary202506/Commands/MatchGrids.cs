@@ -481,6 +481,18 @@ namespace WpfControlLibrary202506.Commands
             if (leaderEnd != null)
             {
                 Leader leaderEndMatch = gridToMatch.GetLeader(datumEnds, vMatch);
+
+                //if (datumEnds == DatumEnds.End0)
+                //{
+                //    leaderEnd.Elbow = new XYZ(leaderEnd.Anchor.X + (leaderEnd.End.X - leaderEnd.Anchor.X) / 2,
+                //        leaderEnd.Anchor.Y + (leaderEnd.End.Y - leaderEnd.Anchor.Y) / 2,
+                //        leaderEnd.Anchor.Z + (leaderEnd.End.Z - leaderEnd.Anchor.Z) / 2);
+                //}
+                //else
+                //{
+                //    leaderEnd.Elbow = new XYZ(leaderEnd.Anchor.X, leaderEnd.Anchor.Y, leaderEnd.Anchor.Z);
+                //}
+
                 XYZ elbowTemplate = leaderEnd.Elbow;
                 XYZ endTemplate = leaderEnd.End;
 
