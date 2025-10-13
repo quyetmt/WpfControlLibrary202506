@@ -210,3 +210,30 @@
 //        continue;
 //    }
 //}
+
+//using Autodesk.Revit.DB;
+
+//if (gridSpecs.SelectedDatumPlane.GetLeader(DatumEnds.End0, ViewSelected) != gridSpecs.SelectedDatumPlane.GetLeader(DatumEnds.End0, view_Target))
+//{
+//    gridSpecs.SelectedDatumPlane.AddLeader(DatumEnds.End0, view_Target);
+//    if (gridSpecs.SelectedDatumPlane.GetLeader(DatumEnds.End0, ViewSelected) != null)
+//    {
+//        Leader leader0 = gridSpecs.SelectedDatumPlane.GetLeader(DatumEnds.End0, ViewSelected);
+//        leader0.Elbow = new XYZ(leader0.Elbow.X, leader0.Elbow.Y, matchOrigin.Z);
+//        leader0.End = new XYZ(leader0.End.X, leader0.End.Y, matchOrigin.Z);
+//        // Apply the same endpoint
+//        gMatch.SetLeader(DatumEnds.End0, view_Target, leader0);
+//    }
+//}
+//if (gridSpecs.SelectedDatumPlane.GetLeader(DatumEnds.End1, ViewSelected) != gridSpecs.SelectedDatumPlane.GetLeader(DatumEnds.End1, view_Target))
+//{
+//    gridSpecs.SelectedDatumPlane.AddLeader(DatumEnds.End1, view_Target);
+//    if (gridSpecs.SelectedDatumPlane.GetLeader(DatumEnds.End1, ViewSelected) != null)
+//    {
+//        Leader leader1 = gridSpecs.SelectedDatumPlane.GetLeader(DatumEnds.End1, ViewSelected);
+//        leader1.Elbow = new XYZ(leader1.Elbow.X, leader1.Elbow.Y, matchOrigin.Z);
+//        leader1.End = new XYZ(leader1.End.X, leader1.End.Y, matchOrigin.Z);
+//        // Apply the same endpoint
+//        gMatch.SetLeader(DatumEnds.End1, view_Target, leader1);
+//    }
+//}
