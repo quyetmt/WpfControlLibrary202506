@@ -215,20 +215,20 @@ namespace WpfControlLibrary202506.Commands
                                 }
                             }
 
-                            //// Collect levels visible in view
-                            //FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, _selectedViewTemp.Id)
-                            //                                        .OfCategory(BuiltInCategory.OST_Levels)
-                            //                                        .WhereElementIsNotElementType();
-                            //// Level Ids
-                            //ICollection<ElementId> _levelIds = _levelsInViewTempCollector.ToElementIds();
+                            // Collect levels visible in view
+                            FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                                                                    .OfCategory(BuiltInCategory.OST_Levels)
+                                                                    .WhereElementIsNotElementType();
+                            // Level Ids
+                            ICollection<ElementId> _levelIds = _levelsInViewTempCollector.ToElementIds();
 
-                            //// List to store level display settings
-                            //IEnumerable<DatumPlaneSpecsInView> levelsTemplates = _levelsInViewTempCollector.Select(e => new DatumPlaneSpecsInView((e as Level), _selectedViewTemp));
+                            // List to store level display settings
+                            IEnumerable<DatumPlaneSpecsInView> levelsTemplates = _levelsInViewTempCollector.Select(e => new DatumPlaneSpecsInView((e as Level), ViewSelected));
 
-                            //// Collect grids visible in view
-                            //FilteredElementCollector levelsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
-                            //                                        .OfCategory(BuiltInCategory.OST_Levels)
-                            //                                        .WhereElementIsNotElementType();
+                            // Collect grids visible in view
+                            FilteredElementCollector levelsMatchCollector = new FilteredElementCollector(doc, view_Target.Id)
+                                                                    .OfCategory(BuiltInCategory.OST_Levels)
+                                                                    .WhereElementIsNotElementType();
 
                             foreach (Level level in levels)
                             {
@@ -262,24 +262,16 @@ namespace WpfControlLibrary202506.Commands
                                     if (!level.CanBeVisibleInView(view_Target))
                                         continue;
 
-                                    //// Only proceed if the grid has 2D extents in the source view
-                                    //if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
-                                    //    level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
-                                    //    continue;
+                                    // Only proceed if the grid has 2D extents in the source view
+                                    if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                        level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                        continue;
 
                                     //Switch to 2D in both views
                                     level.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
                                     level.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
                                     level.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
                                     level.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
-
-                                    // Get 2D positions in view selected
-                                    DatumExtentType end0 = level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected);
-                                    DatumExtentType end1 = level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected);
-
-                                    // Apply positions from source to target
-                                    level.SetDatumExtentType(DatumEnds.End0, view_Target, end0);
-                                    level.SetDatumExtentType(DatumEnds.End1, view_Target, end1);
 
                                     // Points from datum plane in level template and destination level
                                     XYZ matchOrigin = (level.GetCurvesInView(DatumExtentType.ViewSpecific, view_Target).FirstOrDefault() as Line).Origin;
@@ -307,36 +299,17 @@ namespace WpfControlLibrary202506.Commands
                                     // Set level line extensions in view
                                     level.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
 
-                                    if (level.GetLeader(DatumEnds.End0, ViewSelected) != level.GetLeader(DatumEnds.End0, view_Target))
-                                    {
-                                        level.AddLeader(DatumEnds.End0, view_Target);
+                                    // Match start and end bubble
+                                    MatchDatumPlaneBubble(new DatumPlaneSpecsInView(level, ViewSelected), view_Target, level, DatumEnds.End0);
+                                    MatchDatumPlaneBubble(new DatumPlaneSpecsInView(level, ViewSelected), view_Target, level, DatumEnds.End1);
 
-                                        if (level.GetLeader(DatumEnds.End0, ViewSelected) != null)
-                                        {
-                                            Leader leader0 = level.GetLeader(DatumEnds.End0, ViewSelected);
-                                            leader0.Elbow = new XYZ(leader0.Elbow.X, leader0.Elbow.Y, originPoint.Z);
-                                            leader0.End = new XYZ(leader0.End.X, leader0.End.Y, originPoint.Z);
+                                    // Match start and end leader
+                                    MatchDatumPlaneLeader(new DatumPlaneSpecsInView(level, ViewSelected), view_Target, level, matchOrigin, DatumEnds.End0);
+                                    MatchDatumPlaneLeader(new DatumPlaneSpecsInView(level, ViewSelected), view_Target, level, matchOrigin, DatumEnds.End1);
 
-                                            // Apply the same endpoint
-                                            level.SetLeader(DatumEnds.End0, view_Target, leader0);
-                                        }
-                                    }
-
-
-                                    if (level.GetLeader(DatumEnds.End1, ViewSelected) != level.GetLeader(DatumEnds.End1, view_Target))
-                                    {
-                                        level.AddLeader(DatumEnds.End1, view_Target);
-
-                                        if (level.GetLeader(DatumEnds.End1, ViewSelected) != null)
-                                        {
-                                            Leader leader1 = level.GetLeader(DatumEnds.End1, ViewSelected);
-                                            leader1.Elbow = new XYZ(leader1.Elbow.X, leader1.Elbow.Y, originPoint.Z);
-                                            leader1.End = new XYZ(leader1.End.X, leader1.End.Y, originPoint.Z);
-
-                                            // Apply the same endpoint
-                                            level.SetLeader(DatumEnds.End1, view_Target, leader1);
-                                        }
-                                    }
+                                    // Match 2D extension
+                                    MatchDatumPlane2DExtents(new DatumPlaneSpecsInView(level, ViewSelected), view_Target, level, DatumEnds.End0);
+                                    MatchDatumPlane2DExtents(new DatumPlaneSpecsInView(level, ViewSelected), view_Target, level, DatumEnds.End1);
                                 }
                                 catch
                                 {
