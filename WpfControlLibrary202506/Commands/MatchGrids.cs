@@ -390,29 +390,45 @@ namespace WpfControlLibrary202506.Commands
             {
                 leaderEnd = datumPlaneSpecs.LeaderEnd;
             }
-
-            if (leaderEnd != null)
+            if (vMatch.ViewType.ToString().Contains("Elevation") || vMatch.ViewType.ToString().Contains("Section"))
             {
-                Leader leaderEndMatch = datumPlaneToMatch.GetLeader(datumEnds, vMatch);
-
-                XYZ elbowTemplate = leaderEnd.Elbow;
-                XYZ endTemplate = leaderEnd.End;
-
-                if (leaderEndMatch == null)
+                if (leaderEnd != null)
                 {
-                    leaderEndMatch = datumPlaneToMatch.AddLeader(datumEnds, vMatch);
+                    Leader leaderEndMatch = datumPlaneToMatch.GetLeader(datumEnds, vMatch);
 
-                    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
-                    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+                    if (leaderEndMatch == null)
+                    {
+                        leaderEndMatch = datumPlaneToMatch.AddLeader(datumEnds, vMatch);
 
+                        leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, leaderEnd.Elbow.Z);
+                        leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, leaderEnd.End.Z);
+                    }
+                    else
+                    {
+                        leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, leaderEnd.Elbow.Z);
+                        leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, leaderEnd.End.Z);
+                    }
                     datumPlaneToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
-
                 }
-                else
+            }
+            else
+            {
+                if (leaderEnd != null)
                 {
-                    leaderEndMatch.Elbow = new XYZ(elbowTemplate.X, elbowTemplate.Y, matchOrigin.Z);
-                    leaderEndMatch.End = new XYZ(endTemplate.X, endTemplate.Y, matchOrigin.Z);
+                    Leader leaderEndMatch = datumPlaneToMatch.GetLeader(datumEnds, vMatch);
 
+                    if (leaderEndMatch == null)
+                    {
+                        leaderEndMatch = datumPlaneToMatch.AddLeader(datumEnds, vMatch);
+
+                        leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, matchOrigin.Z);
+                        leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, matchOrigin.Z);
+                    }
+                    else
+                    {
+                        leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, matchOrigin.Z);
+                        leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, matchOrigin.Z);
+                    }
                     datumPlaneToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
                 }
             }
