@@ -229,8 +229,6 @@ namespace WpfControlLibrary202506.Commands
                                         level.HideBubbleInView(DatumEnds.End1, view_Target);
                                 }
 
-
-
                                 // Points from datum plane in level template and destination level
                                 XYZ matchOrigin = (level.GetCurvesInView(DatumExtentType.ViewSpecific, view_Target).FirstOrDefault() as Line).Origin;
                                 XYZ originPoint = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).Origin;
@@ -239,19 +237,20 @@ namespace WpfControlLibrary202506.Commands
                                 XYZ viewDir = ViewSelected.ViewDirection;
                                 XYZ dist;
 
-                                if (viewDir.X == 1 || viewDir.X == -1)
-                                    dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
+                                if (viewDir.Z == 1 || viewDir.Z == -1)
+                                    dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
                                 else if (viewDir.Y == 1 || viewDir.Y == -1)
                                     dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
                                 else
-                                    dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
-                                // Only proceed if there is a curve in the source view
-                                if (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected) == null ||
-                                    level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).Count == 0)
+                                    dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
+
+                                // Only proceed if the grid has 2D extents in the source view
+                                if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                    level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
                                     continue;
                                 //Switch to 2D in both views
-                                levelSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
-                                levelSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+                                level.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                level.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
                                 level.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
                                 level.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
@@ -259,7 +258,7 @@ namespace WpfControlLibrary202506.Commands
                                 try
                                 {
                                     // Get curve in the view selected
-                                    IList<Curve> sourceCurves = level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                    IList<Curve> sourceCurves = levelSpecs.SelectedDatumPlane.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                     if (sourceCurves == null || sourceCurves.Count == 0) continue;
                                     Curve curve = sourceCurves.FirstOrDefault();
 
@@ -324,6 +323,7 @@ namespace WpfControlLibrary202506.Commands
         private void MatchDatumPlaneLeader(DatumPlaneSpecsInView datumPlaneSpecs, View vMatch, DatumPlane datumPlaneToMatch, XYZ matchOrigin, DatumEnds datumEnds)
         {
             Leader leaderEnd;
+            Leader leaderEndMatch = datumPlaneToMatch.GetLeader(datumEnds, vMatch);
 
             if (datumEnds == DatumEnds.End0)
             {
@@ -333,47 +333,48 @@ namespace WpfControlLibrary202506.Commands
             {
                 leaderEnd = datumPlaneSpecs.LeaderEnd;
             }
-            if (vMatch.ViewType.ToString().Contains("Elevation") || vMatch.ViewType.ToString().Contains("Section"))
+
+            try
             {
                 if (leaderEnd != null)
                 {
-                    Leader leaderEndMatch = datumPlaneToMatch.GetLeader(datumEnds, vMatch);
-
-                    if (leaderEndMatch == null)
+                    if (vMatch.ViewType.ToString().Contains("Elevation") || vMatch.ViewType.ToString().Contains("Section"))
                     {
-                        leaderEndMatch = datumPlaneToMatch.AddLeader(datumEnds, vMatch);
+                        if (leaderEndMatch == null)
+                        {
+                            leaderEndMatch = datumPlaneToMatch.AddLeader(datumEnds, vMatch);
 
-                        leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, leaderEnd.Elbow.Z);
-                        leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, leaderEnd.End.Z);
+                            leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, leaderEnd.Elbow.Z);
+                            leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, leaderEnd.End.Z);
+                        }
+                        else
+                        {
+                            leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, leaderEnd.Elbow.Z);
+                            leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, leaderEnd.End.Z);
+                        }
+                        datumPlaneToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
                     }
                     else
                     {
-                        leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, leaderEnd.Elbow.Z);
-                        leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, leaderEnd.End.Z);
+                        if (leaderEndMatch == null)
+                        {
+                            leaderEndMatch = datumPlaneToMatch.AddLeader(datumEnds, vMatch);
+
+                            leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, matchOrigin.Z);
+                            leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, matchOrigin.Z);
+                        }
+                        else
+                        {
+                            leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, matchOrigin.Z);
+                            leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, matchOrigin.Z);
+                        }
+                        datumPlaneToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
                     }
-                    datumPlaneToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
                 }
             }
-            else
+            catch
             {
-                if (leaderEnd != null)
-                {
-                    Leader leaderEndMatch = datumPlaneToMatch.GetLeader(datumEnds, vMatch);
-
-                    if (leaderEndMatch == null)
-                    {
-                        leaderEndMatch = datumPlaneToMatch.AddLeader(datumEnds, vMatch);
-
-                        leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, matchOrigin.Z);
-                        leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, matchOrigin.Z);
-                    }
-                    else
-                    {
-                        leaderEndMatch.Elbow = new XYZ(leaderEnd.Elbow.X, leaderEnd.Elbow.Y, matchOrigin.Z);
-                        leaderEndMatch.End = new XYZ(leaderEnd.End.X, leaderEnd.End.Y, matchOrigin.Z);
-                    }
-                    datumPlaneToMatch.SetLeader(datumEnds, vMatch, leaderEndMatch);
-                }
+                leaderEnd = null;
             }
         }
 
