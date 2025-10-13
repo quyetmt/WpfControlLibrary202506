@@ -77,6 +77,7 @@ namespace WpfControlLibrary202506.Commands
         public ExternalCommandData CommandData { get; set; } //Not change
         public View ViewSelected { get; set; }
         public List<View> ViewTargets { get; set; }
+        public bool CopyDimensions { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -285,6 +286,58 @@ namespace WpfControlLibrary202506.Commands
                                     // continue on any failure
                                     continue;
                                 }
+                            }
+                        }
+                        if (CopyDimensions)
+                        {
+                            // Collect grids visible in view
+                            FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                                                                    .OfCategory(BuiltInCategory.OST_Grids)
+                                                                    .WhereElementIsNotElementType();
+                            // Grid Ids
+                            List<ElementId> _gridIds = (List<ElementId>)_gridsInViewTempCollector.ToElementIds();
+                            // Collect dimensions in selected view
+                            FilteredElementCollector dimensionsCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                                                                    .OfCategory(BuiltInCategory.OST_Dimensions)
+                                                                    .WhereElementIsNotElementType();
+
+                            // Dimensions to copy
+                            List<ElementId> dimsToCopy = new List<ElementId>();
+
+                            // Check dimensions only take grids as references 
+                            foreach (Element element in dimensionsCollector)
+                            {
+                                Dimension d = element as Dimension;
+                                ReferenceArray dReferences = d.References;
+                                bool gridDim = true;
+
+                                foreach (Reference dRef in dReferences)
+                                {
+                                    ElementId dRefId = dRef.ElementId;
+
+                                    if (!_gridIds.Contains(dRefId))
+                                    {
+                                        gridDim = false;
+                                        break;
+                                    }
+                                }
+
+                                if (gridDim)
+                                {
+                                    dimsToCopy.Add(d.Id);
+                                }
+                            }
+
+                            // Copy dimensions
+                            if (dimsToCopy.Count > 0)
+                            {
+                                CopyPasteOptions cp = new CopyPasteOptions();
+
+                                foreach (View view_Target in ViewTargets)
+                                {
+                                    ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, null, cp);
+                                }
+
                             }
                         }
                         tran.Commit();

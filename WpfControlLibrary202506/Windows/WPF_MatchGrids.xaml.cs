@@ -75,11 +75,13 @@ namespace WpfControlLibrary202506.Windows
             _targetViewCollection = CollectionViewSource.GetDefaultView(list_targetView);
             dataGrid_ViewTarget.ItemsSource = _targetViewCollection;
 
+            checkCopyDims.IsChecked = false;
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
             _handler.Request_MatchGrids.Make(RequestId_MatchGrids.MatchGrids);//change
+            _handler.CopyDimensions = checkCopyDims.IsChecked == true;
             _externalEvent.Raise();
         }
 
@@ -149,6 +151,11 @@ namespace WpfControlLibrary202506.Windows
                 return view != null && view.Name.ToLower().Contains(searchText);
             };
             _targetViewCollection.Refresh();
+        }
+
+        private void CheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

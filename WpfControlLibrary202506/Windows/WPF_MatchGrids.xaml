@@ -122,6 +122,14 @@
                 />
 
         </StackPanel>
+        <CheckBox x:Name="checkCopyDims" 
+            Content="Copy Dimensions of Level and Grid" 
+            HorizontalAlignment="Left" 
+            VerticalAlignment="Bottom"
+            Margin="5,0,0,5" 
+            Width="250" Height="25"
+            VerticalContentAlignment="Center" Checked="CheckBox_Checked"
+            />
 
     </Grid>
 </Window>
