@@ -304,7 +304,7 @@ namespace WpfControlLibrary202506.Commands
                                                         .OfCategory(BuiltInCategory.OST_Dimensions)
                                                         .WhereElementIsNotElementType();
                                 // Dimensions to copy
-                                List<ElementId> dimsToCopy = new List<ElementId>();
+                                ICollection<ElementId> dimsToCopy = new List<ElementId>();
 
                                 //List<Dimension> sourceDims = new FilteredElementCollector(doc, ViewSelected.Id)
                                 //    .OfClass(typeof(Dimension))
@@ -337,7 +337,6 @@ namespace WpfControlLibrary202506.Commands
                                 if (dimsToCopy.Count > 0)
                                 {
                                     CopyPasteOptions cp = new CopyPasteOptions();
-                                    var transform = Transform.Identity;
                                     foreach (View view_Target in ViewTargets)
                                     {
                                         ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, null, cp);
