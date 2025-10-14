@@ -299,17 +299,21 @@ namespace WpfControlLibrary202506.Commands
                                                         .WhereElementIsNotElementType();
                                 // Grid Ids
                                 ICollection<ElementId> _gridIds = _gridsInViewTempCollector.ToElementIds();
+
+                                // Collect levels visible in view
+                                FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                                                        .OfCategory(BuiltInCategory.OST_Levels)
+                                                        .WhereElementIsNotElementType();
+                                // Level Ids
+                                ICollection<ElementId> _levelIds = _levelsInViewTempCollector.ToElementIds();
+
                                 // Collect dimensions in selected view
                                 FilteredElementCollector dimensionsCollector = new FilteredElementCollector(doc, ViewSelected.Id)
                                                         .OfCategory(BuiltInCategory.OST_Dimensions)
                                                         .WhereElementIsNotElementType();
-                                // Dimensions to copy
-                                ICollection<ElementId> dimsToCopy = new List<ElementId>();
 
-                                //List<Dimension> sourceDims = new FilteredElementCollector(doc, ViewSelected.Id)
-                                //    .OfClass(typeof(Dimension))
-                                //    .Cast<Dimension>()
-                                //    .ToList();
+                                // Dimensions to copy
+                                List<ElementId> dimsToCopy = new List<ElementId>();
 
                                 // Check dimensions only take grids as references 
                                 foreach (Element element in dimensionsCollector)
@@ -318,6 +322,7 @@ namespace WpfControlLibrary202506.Commands
                                     if (!d.CanBeHidden(ViewSelected)) continue;
                                     ReferenceArray dReferences = d.References;
                                     bool gridDim = true;
+                                    bool levelDim = true;
                                     foreach (Reference dRef in dReferences)
                                     {
                                         if (dRef == null) continue;
@@ -327,8 +332,13 @@ namespace WpfControlLibrary202506.Commands
                                             gridDim = false;
                                             break;
                                         }
+                                        if (!_levelIds.Contains(dRefId))
+                                        {
+                                            levelDim = false;
+                                            break;
+                                        }
                                     }
-                                    if (gridDim)
+                                    if (gridDim || levelDim)
                                     {
                                         dimsToCopy.Add(d.Id);
                                     }
