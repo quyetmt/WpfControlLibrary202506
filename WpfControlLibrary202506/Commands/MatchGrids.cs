@@ -298,7 +298,7 @@ namespace WpfControlLibrary202506.Commands
                                                         .OfCategory(BuiltInCategory.OST_Grids)
                                                         .WhereElementIsNotElementType();
                                 // Grid Ids
-                                ICollection<ElementId> _gridIds = (ICollection<ElementId>)_gridsInViewTempCollector.ToElementIds();
+                                ICollection<ElementId> _gridIds = _gridsInViewTempCollector.ToElementIds();
                                 // Collect dimensions in selected view
                                 FilteredElementCollector dimensionsCollector = new FilteredElementCollector(doc, ViewSelected.Id)
                                                         .OfCategory(BuiltInCategory.OST_Dimensions)
@@ -315,29 +315,29 @@ namespace WpfControlLibrary202506.Commands
                                 foreach (Element element in dimensionsCollector)
                                 {
                                     Dimension d = element as Dimension;
+                                    if (!d.CanBeHidden(ViewSelected)) continue;
                                     ReferenceArray dReferences = d.References;
                                     bool gridDim = true;
-                                    if (!element.CanBeHidden(ViewSelected) && (element.Category == null || ViewSelected.CanCategoryBeHidden(element.Category.Id) == false) && (element.CanBeHidden(ViewSelected) == false))
+                                    foreach (Reference dRef in dReferences)
                                     {
-                                        foreach (Reference dRef in dReferences)
+                                        if (dRef == null) continue;
+                                        ElementId dRefId = dRef.ElementId;
+                                        if (!_gridIds.Contains(dRefId))
                                         {
-                                            ElementId dRefId = dRef.ElementId;
-                                            if (!_gridIds.Contains(dRefId))
-                                            {
-                                                gridDim = false;
-                                                break;
-                                            }
+                                            gridDim = false;
+                                            break;
                                         }
-                                        if (gridDim)
-                                        {
-                                            dimsToCopy.Add(d.Id);
-                                        }
+                                    }
+                                    if (gridDim)
+                                    {
+                                        dimsToCopy.Add(d.Id);
                                     }
                                 }
                                 // Copy dimensions
                                 if (dimsToCopy.Count > 0)
                                 {
                                     CopyPasteOptions cp = new CopyPasteOptions();
+                                    var transform = Transform.Identity;
                                     foreach (View view_Target in ViewTargets)
                                     {
                                         ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, null, cp);
