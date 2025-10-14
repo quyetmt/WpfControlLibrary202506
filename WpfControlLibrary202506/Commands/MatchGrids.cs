@@ -288,58 +288,69 @@ namespace WpfControlLibrary202506.Commands
                                 }
                             }
                         }
-                        if (CopyDimensions)
+
+                        try
                         {
-                            // Collect grids visible in view
-                            FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
-                                                                    .OfCategory(BuiltInCategory.OST_Grids)
-                                                                    .WhereElementIsNotElementType();
-                            // Grid Ids
-                            List<ElementId> _gridIds = (List<ElementId>)_gridsInViewTempCollector.ToElementIds();
-                            // Collect dimensions in selected view
-                            FilteredElementCollector dimensionsCollector = new FilteredElementCollector(doc, ViewSelected.Id)
-                                                                    .OfCategory(BuiltInCategory.OST_Dimensions)
-                                                                    .WhereElementIsNotElementType();
-
-                            // Dimensions to copy
-                            List<ElementId> dimsToCopy = new List<ElementId>();
-
-                            // Check dimensions only take grids as references 
-                            foreach (Element element in dimensionsCollector)
+                            if (CopyDimensions)
                             {
-                                Dimension d = element as Dimension;
-                                ReferenceArray dReferences = d.References;
-                                bool gridDim = true;
+                                // Collect grids visible in view
+                                FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                                                                        .OfCategory(BuiltInCategory.OST_Grids)
+                                                                        .WhereElementIsNotElementType();
+                                // Grid Ids
+                                ICollection<ElementId> _gridIds = (ICollection<ElementId>)_gridsInViewTempCollector.ToElementIds();
+                                // Collect dimensions in selected view
+                                FilteredElementCollector dimensionsCollector = new FilteredElementCollector(doc, ViewSelected.Id)
+                                                                        .OfCategory(BuiltInCategory.OST_Dimensions)
+                                                                        .WhereElementIsNotElementType();
 
-                                foreach (Reference dRef in dReferences)
+                                // Dimensions to copy
+                                List<ElementId> dimsToCopy = new List<ElementId>();
+
+                                // Check dimensions only take grids as references 
+                                foreach (Element element in dimensionsCollector)
                                 {
-                                    ElementId dRefId = dRef.ElementId;
+                                    Dimension d = element as Dimension;
+                                    ReferenceArray dReferences = d.References;
+                                    bool gridDim = true;
 
-                                    if (!_gridIds.Contains(dRefId))
+                                    foreach (Reference dRef in dReferences)
                                     {
-                                        gridDim = false;
-                                        break;
+                                        ElementId dRefId = dRef.ElementId;
+
+                                        if (!_gridIds.Contains(dRefId))
+                                        {
+                                            gridDim = false;
+                                            break;
+                                        }
+                                    }
+
+                                    if (gridDim)
+                                    {
+                                        dimsToCopy.Add(d.Id);
                                     }
                                 }
 
-                                if (gridDim)
+                                // Copy dimensions
+                                if (dimsToCopy.Count > 0)
                                 {
-                                    dimsToCopy.Add(d.Id);
-                                }
-                            }
+                                    CopyPasteOptions cp = new CopyPasteOptions();
 
-                            // Copy dimensions
-                            if (dimsToCopy.Count > 0)
-                            {
-                                CopyPasteOptions cp = new CopyPasteOptions();
+                                    foreach (View view_Target in ViewTargets)
+                                    {
+                                        ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, null, cp);
+                                    }
 
-                                foreach (View view_Target in ViewTargets)
-                                {
-                                    ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, null, cp);
                                 }
 
+                                //TaskDialog.Show("Modeless", ViewSelected.Name.ToString() + " Dims copied");
                             }
                         }
+                        catch
+                        {
+                            TaskDialog.Show("Error", "Failed to copy dimensions.");
+                        }
+
                         tran.Commit();
                     }
                     //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");

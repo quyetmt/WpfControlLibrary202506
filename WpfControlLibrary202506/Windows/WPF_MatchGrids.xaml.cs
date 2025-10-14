@@ -81,7 +81,7 @@ namespace WpfControlLibrary202506.Windows
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
             _handler.Request_MatchGrids.Make(RequestId_MatchGrids.MatchGrids);//change
-            _handler.CopyDimensions = checkCopyDims.IsChecked == true;
+            _handler.CopyDimensions = (bool)checkCopyDims.IsChecked;
             _externalEvent.Raise();
         }
 
@@ -155,7 +155,8 @@ namespace WpfControlLibrary202506.Windows
 
         private void CheckBox_Checked(object sender, RoutedEventArgs e)
         {
-
+            //_handler.CopyDimensions = (bool)checkCopyDims.IsChecked;
+            //_externalEvent.Raise();
         }
     }
 }
