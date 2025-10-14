@@ -295,17 +295,21 @@ namespace WpfControlLibrary202506.Commands
                             {
                                 // Collect grids visible in view
                                 FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
-                                                                        .OfCategory(BuiltInCategory.OST_Grids)
-                                                                        .WhereElementIsNotElementType();
+                                                        .OfCategory(BuiltInCategory.OST_Grids)
+                                                        .WhereElementIsNotElementType();
                                 // Grid Ids
                                 ICollection<ElementId> _gridIds = (ICollection<ElementId>)_gridsInViewTempCollector.ToElementIds();
                                 // Collect dimensions in selected view
                                 FilteredElementCollector dimensionsCollector = new FilteredElementCollector(doc, ViewSelected.Id)
-                                                                        .OfCategory(BuiltInCategory.OST_Dimensions)
-                                                                        .WhereElementIsNotElementType();
-
+                                                        .OfCategory(BuiltInCategory.OST_Dimensions)
+                                                        .WhereElementIsNotElementType();
                                 // Dimensions to copy
                                 List<ElementId> dimsToCopy = new List<ElementId>();
+
+                                //List<Dimension> sourceDims = new FilteredElementCollector(doc, ViewSelected.Id)
+                                //    .OfClass(typeof(Dimension))
+                                //    .Cast<Dimension>()
+                                //    .ToList();
 
                                 // Check dimensions only take grids as references 
                                 foreach (Element element in dimensionsCollector)
@@ -313,37 +317,34 @@ namespace WpfControlLibrary202506.Commands
                                     Dimension d = element as Dimension;
                                     ReferenceArray dReferences = d.References;
                                     bool gridDim = true;
-
-                                    foreach (Reference dRef in dReferences)
+                                    if (!element.CanBeHidden(ViewSelected) && (element.Category == null || ViewSelected.CanCategoryBeHidden(element.Category.Id) == false) && (element.CanBeHidden(ViewSelected) == false))
                                     {
-                                        ElementId dRefId = dRef.ElementId;
-
-                                        if (!_gridIds.Contains(dRefId))
+                                        foreach (Reference dRef in dReferences)
                                         {
-                                            gridDim = false;
-                                            break;
+                                            ElementId dRefId = dRef.ElementId;
+                                            if (!_gridIds.Contains(dRefId))
+                                            {
+                                                gridDim = false;
+                                                break;
+                                            }
+                                        }
+                                        if (gridDim)
+                                        {
+                                            dimsToCopy.Add(d.Id);
                                         }
                                     }
-
-                                    if (gridDim)
-                                    {
-                                        dimsToCopy.Add(d.Id);
-                                    }
                                 }
-
                                 // Copy dimensions
                                 if (dimsToCopy.Count > 0)
                                 {
                                     CopyPasteOptions cp = new CopyPasteOptions();
-
                                     foreach (View view_Target in ViewTargets)
                                     {
                                         ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, null, cp);
                                     }
-
                                 }
 
-                                //TaskDialog.Show("Modeless", ViewSelected.Name.ToString() + " Dims copied");
+                                //TaskDialog.Show("Modeless", ViewSelected.Name.ToString() + dimsToCopy.Count.ToString());
                             }
                         }
                         catch
