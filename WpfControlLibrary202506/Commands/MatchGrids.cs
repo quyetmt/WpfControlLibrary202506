@@ -313,7 +313,7 @@ namespace WpfControlLibrary202506.Commands
                                                         .WhereElementIsNotElementType();
 
                                 // Dimensions to copy
-                                List<ElementId> dimsToCopy = new List<ElementId>();
+                                ICollection<ElementId> dimsToCopy = new List<ElementId>();
 
                                 // Check dimensions only take grids as references 
                                 foreach (Element element in dimensionsCollector)
@@ -321,8 +321,9 @@ namespace WpfControlLibrary202506.Commands
                                     Dimension d = element as Dimension;
                                     if (!d.CanBeHidden(ViewSelected)) continue;
                                     ReferenceArray dReferences = d.References;
+                                    if (dReferences.Size == 0) continue;
+
                                     bool gridDim = true;
-                                    bool levelDim = true;
                                     foreach (Reference dRef in dReferences)
                                     {
                                         if (dRef == null) continue;
@@ -332,13 +333,24 @@ namespace WpfControlLibrary202506.Commands
                                             gridDim = false;
                                             break;
                                         }
+                                    }
+                                    if (gridDim)
+                                    {
+                                        dimsToCopy.Add(d.Id);
+                                    }
+
+                                    bool levelDim = true;
+                                    foreach (Reference dRef in dReferences)
+                                    {
+                                        if (dRef == null) continue;
+                                        ElementId dRefId = dRef.ElementId;
                                         if (!_levelIds.Contains(dRefId))
                                         {
                                             levelDim = false;
                                             break;
                                         }
                                     }
-                                    if (gridDim || levelDim)
+                                    if (levelDim)
                                     {
                                         dimsToCopy.Add(d.Id);
                                     }
@@ -347,9 +359,11 @@ namespace WpfControlLibrary202506.Commands
                                 if (dimsToCopy.Count > 0)
                                 {
                                     CopyPasteOptions cp = new CopyPasteOptions();
+
                                     foreach (View view_Target in ViewTargets)
                                     {
-                                        ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, null, cp);
+                                        Transform transform = GetTransformBetweenViews(ViewSelected, view_Target);
+                                        ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, transform, cp);
                                     }
                                 }
 
@@ -366,6 +380,112 @@ namespace WpfControlLibrary202506.Commands
                     //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
                     break;
             }
+        }
+
+        private Transform GetTransformBetweenViews(View sourceView, View targetView)
+        {
+            Transform sourceCS = Transform.Identity;
+            sourceCS.Origin = sourceView.Origin;
+            sourceCS.BasisX = sourceView.RightDirection;
+            sourceCS.BasisY = sourceView.UpDirection;
+            sourceCS.BasisZ = sourceView.ViewDirection;
+
+            Transform targetCS = Transform.Identity;
+            targetCS.Origin = targetView.Origin;
+            targetCS.BasisX = targetView.RightDirection;
+            targetCS.BasisY = targetView.UpDirection;
+            targetCS.BasisZ = targetView.ViewDirection;
+
+            return targetCS.Inverse.Multiply(sourceCS);
+        }
+
+        private List<Dimension> GetDimensionsInView(Document doc, View view)
+        {
+            return new FilteredElementCollector(doc, view.Id)
+                .OfClass(typeof(Dimension))
+                .Cast<Dimension>()
+                .ToList();
+        }
+
+        private void CopyDimensionsToView(Document doc, View sourceView, View targetView)
+        {
+            List<Dimension> dims = GetDimensionsInView(doc, sourceView);
+            Transform tf = GetTransformBetweenViews(sourceView, targetView);
+
+            using (Transaction t = new Transaction(doc, $"Copy Dimensions to {targetView.Name}"))
+            {
+                t.Start();
+
+                int count = 0;
+
+                foreach (Dimension dim in dims)
+                {
+                    // Transform the dimension line
+                    if (!(dim.Curve is Line line)) continue;
+
+                    Line targetLine = Line.CreateBound(
+                        tf.OfPoint(line.GetEndPoint(0)),
+                        tf.OfPoint(line.GetEndPoint(1))
+                    );
+
+                    // Build reference array from referenced elements
+                    ReferenceArray refArray = new ReferenceArray();
+                    foreach (Reference r in dim.References)
+                    {
+                        Element e = doc.GetElement(r.ElementId);
+                        if (e == null) continue;
+
+                        // Get a valid reference in the target view
+                        Reference newRef = GetReferenceForView(e, targetView);
+                        if (newRef != null)
+                            refArray.Append(newRef);
+                    }
+
+                    // Skip if fewer than 2 references
+                    if (refArray.Size < 2)
+                        continue;
+
+                    Dimension newDim = doc.Create.NewDimension(targetView, targetLine, refArray);
+
+                    // Copy dimension style if valid
+                    if (dim.DimensionType != null && dim.DimensionType.IsValidType(targetView.Id))
+                        newDim.DimensionType = dim.DimensionType;
+
+                    count++;
+                }
+                t.Commit();
+                TaskDialog.Show("Copy Dimensions", $"Copied {count} dimensions to {targetView.Name}");
+            }
+        }
+
+        private Reference GetReferenceForView(Element elem, View targetView)
+        {
+            Options opt = new Options
+            {
+                View = targetView,
+                ComputeReferences = true
+            };
+
+            GeometryElement geom = elem.get_Geometry(opt);
+            if (geom == null) return null;
+
+            foreach (GeometryObject obj in geom)
+            {
+                if (obj is GeometryInstance gi)
+                {
+                    foreach (GeometryObject sub in gi.GetInstanceGeometry())
+                    {
+                        if (sub is Face f && f.Reference != null)
+                            return f.Reference;
+                    }
+                }
+                else if (obj is Face f && f.Reference != null)
+                {
+                    return f.Reference;
+                }
+            }
+
+            return null;
         }
 
         private void MatchDatumPlaneBubble(DatumPlaneSpecsInView datumPlaneSpecs, View vMatch, DatumPlane datumPlaneToMatch, DatumEnds datumEnds)
