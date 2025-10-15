@@ -135,7 +135,19 @@ namespace WpfControlLibrary202506.Commands
 
                             foreach (Grid grid in grids)
                             {
+                                if (!grid.CanBeHidden(view_Target)) continue;
+
                                 DatumPlaneSpecsInView gridSpecs = new DatumPlaneSpecsInView(grid, ViewSelected);
+
+                                //// Only proceed if the grid has 2D extents in the source view
+                                //if (gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                //    gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                //    continue;
+                                //Switch to 2D in both views
+                                gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+                                grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
                                 // Points from datum plane in grid template and destination grid
                                 XYZ matchOrigin = GetPointInCurve(view_Target, grid);
@@ -162,16 +174,6 @@ namespace WpfControlLibrary202506.Commands
                                 //Curve transCurve = curve.CreateTransformed(trans);
                                 //// Set grid line extensions in view
                                 //gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
-
-                                // Only proceed if the grid has 2D extents in the source view
-                                if (gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
-                                    gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
-                                    continue;
-                                //Switch to 2D in both views
-                                gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
-                                gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
-                                grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
-                                grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
                                 try
                                 {
@@ -207,6 +209,16 @@ namespace WpfControlLibrary202506.Commands
                             foreach (Level level in levels)
                             {
                                 if (!level.CanBeHidden(view_Target)) continue;
+
+                                //// Only proceed if the grid has 2D extents in the source view
+                                //if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                //    level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                //    continue;
+                                //Switch to 2D in both views
+                                level.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                level.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+                                level.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                level.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
                                 DatumPlaneSpecsInView levelSpecs = new DatumPlaneSpecsInView(level, ViewSelected);
 
@@ -244,16 +256,6 @@ namespace WpfControlLibrary202506.Commands
                                     dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
                                 else
                                     dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
-
-                                // Only proceed if the grid has 2D extents in the source view
-                                if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
-                                    level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
-                                    continue;
-                                //Switch to 2D in both views
-                                level.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
-                                level.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
-                                level.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
-                                level.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
                                 // Copy curve position
                                 try
