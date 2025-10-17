@@ -135,48 +135,48 @@ namespace WpfControlLibrary202506.Commands
 
                             foreach (Grid grid in grids)
                             {
-                                if (!grid.CanBeHidden(view_Target)) continue;
-
-                                DatumPlaneSpecsInView gridSpecs = new DatumPlaneSpecsInView(grid, ViewSelected);
-
-                                //// Only proceed if the grid has 2D extents in the source view
-                                //if (gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
-                                //    gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
-                                //    continue;
-                                //Switch to 2D in both views
-                                gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
-                                gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
-                                grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
-                                grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
-
-                                // Points from datum plane in grid template and destination grid
-                                XYZ matchOrigin = GetPointInCurve(view_Target, grid);
-                                XYZ originPoint = GetPointInCurve(ViewSelected, gridSpecs.SelectedDatumPlane);
-
-                                // Match grid guide line to view direction
-                                XYZ viewDir = ViewSelected.ViewDirection;
-                                XYZ dist;
-
-                                if (viewDir.Z == 1 || viewDir.Z == -1)
-                                    dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
-                                else if (viewDir.Y == 1 || viewDir.Y == -1)
-                                    dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
-                                else
-                                    dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
-
-                                // Get curve in the view selected
-                                IList<Curve> sourceCurves = gridSpecs.SelectedDatumPlane.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
-                                if (sourceCurves == null || sourceCurves.Count == 0) continue;
-                                //Curve curve = sourceCurves.FirstOrDefault();
-
-                                //// Move grid guide line to plane of the view
-                                //Transform trans = Transform.CreateTranslation(dist);
-                                //Curve transCurve = curve.CreateTransformed(trans);
-                                //// Set grid line extensions in view
-                                //gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
-
                                 try
                                 {
+                                    if (!grid.CanBeHidden(view_Target)) continue;
+
+                                    DatumPlaneSpecsInView gridSpecs = new DatumPlaneSpecsInView(grid, ViewSelected);
+
+                                    //// Only proceed if the grid has 2D extents in the source view
+                                    //if (gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                    //    gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                    //    continue;
+                                    //Switch to 2D in both views
+                                    gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                    gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+
+                                    // Points from datum plane in grid template and destination grid
+                                    XYZ matchOrigin = GetPointInCurve(view_Target, grid);
+                                    XYZ originPoint = GetPointInCurve(ViewSelected, gridSpecs.SelectedDatumPlane);
+
+                                    // Match grid guide line to view direction
+                                    XYZ viewDir = ViewSelected.ViewDirection;
+                                    XYZ dist;
+
+                                    if (viewDir.Z == 1 || viewDir.Z == -1)
+                                        dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
+                                    else if (viewDir.Y == 1 || viewDir.Y == -1)
+                                        dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
+                                    else
+                                        dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
+
+                                    // Get curve in the view selected
+                                    IList<Curve> sourceCurves = gridSpecs.SelectedDatumPlane.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
+                                    if (sourceCurves == null || sourceCurves.Count == 0) continue;
+                                    //Curve curve = sourceCurves.FirstOrDefault();
+
+                                    //// Move grid guide line to plane of the view
+                                    //Transform trans = Transform.CreateTranslation(dist);
+                                    //Curve transCurve = curve.CreateTransformed(trans);
+                                    //// Set grid line extensions in view
+                                    //gMatch.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
+
                                     // Set curve in target view
                                     foreach (Curve curve in sourceCurves)
                                     {
@@ -242,24 +242,24 @@ namespace WpfControlLibrary202506.Commands
                                         level.HideBubbleInView(DatumEnds.End1, view_Target);
                                 }
 
-                                // Points from datum plane in level template and destination level
-                                XYZ matchOrigin = (level.GetCurvesInView(DatumExtentType.ViewSpecific, view_Target).FirstOrDefault() as Line).Origin;
-                                XYZ originPoint = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).Origin;
-
-                                // Match grid guide line to view direction
-                                XYZ viewDir = ViewSelected.ViewDirection;
-                                XYZ dist;
-
-                                if (viewDir.Z == 1 || viewDir.Z == -1)
-                                    dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
-                                else if (viewDir.Y == 1 || viewDir.Y == -1)
-                                    dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
-                                else
-                                    dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
-
                                 // Copy curve position
                                 try
                                 {
+                                    // Points from datum plane in level template and destination level
+                                    XYZ matchOrigin = (level.GetCurvesInView(DatumExtentType.ViewSpecific, view_Target).FirstOrDefault() as Line).Origin;
+                                    XYZ originPoint = (level.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected).FirstOrDefault() as Line).Origin;
+
+                                    // Match grid guide line to view direction
+                                    XYZ viewDir = ViewSelected.ViewDirection;
+                                    XYZ dist;
+
+                                    if (viewDir.Z == 1 || viewDir.Z == -1)
+                                        dist = new XYZ(0, 0, matchOrigin.Z - originPoint.Z);
+                                    else if (viewDir.Y == 1 || viewDir.Y == -1)
+                                        dist = new XYZ(0, matchOrigin.Y - originPoint.Y, 0);
+                                    else
+                                        dist = new XYZ(matchOrigin.X - originPoint.X, 0, 0);
+
                                     // Get curve in the view selected
                                     IList<Curve> sourceCurves = levelSpecs.SelectedDatumPlane.GetCurvesInView(DatumExtentType.ViewSpecific, ViewSelected);
                                     if (sourceCurves == null || sourceCurves.Count == 0) continue;
