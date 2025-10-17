@@ -106,32 +106,33 @@
         </StackPanel>
 
         <StackPanel
-            VerticalAlignment="Bottom"
+            VerticalAlignment="Top"
             HorizontalAlignment="Right"
             Orientation="Vertical"
-            Margin="10,10,10,75"
+            Margin="10,70,10,10"
             Width="365"
             >
             <Label
                 Content="Change Offset at"
-                Margin="0,0,0,0"
-                Height="25"
+                HorizontalAlignment="Right"
+                Margin="0,0,213,0"
+                Height="30"
                 />
 
-            <CheckBox
+            <CheckBox x:Name="checkBox_Top"
                 Content="Top"
                 HorizontalAlignment="Right"
-                Margin="0,-25,160,0"
+                Margin="0,-30,160,0"
                 Height="25"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" Checked="checkBox_Top_Checked"
                 />
 
-            <CheckBox
+            <CheckBox x:Name="checkBox_Bot"
                 Content="Bottom"
                 HorizontalAlignment="Right"
-                Margin="0,-25,0,0"
+                Margin="0,-30,0,0"
                 Height="25"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" Checked="checkBox_Bot_Checked"
                 />
             
 

@@ -38,6 +38,9 @@ namespace WpfControlLibrary202506.Windows
             IntPtr revitHandle = commandData.Application.MainWindowHandle;
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
+
+            checkBox_Top.IsChecked = true;
+            checkBox_Bot.IsChecked = true;
         }
 
         private void Button_Click_Cancel(object sender, RoutedEventArgs e)
@@ -46,6 +49,16 @@ namespace WpfControlLibrary202506.Windows
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void checkBox_Top_Checked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void checkBox_Bot_Checked(object sender, RoutedEventArgs e)
         {
 
         }
