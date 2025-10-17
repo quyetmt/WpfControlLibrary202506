@@ -29,15 +29,18 @@ namespace WpfControlLibrary202506.Applications
             string nametab = "qmtran_ARC";
             string namepanel1 = "ARC drawing";
             string namepanel_MatchGrids = "Layout Drawing";
+            string namepanel_Model = "Modeling";
             application.CreateRibbonTab(nametab);
 
             //Creating the bitimages
             BitmapSource bt1image = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MoveTextDimensions-32.png"));
             BitmapSource bitimage_MatchGrids = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MatchGrid_30.png"));
+            BitmapSource bitimage_ChangeTopBotWalls = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MatchGrid_30.png"));
 
             //Creating panel name is "App Created by Quyet"
             RibbonPanel panel1 = application.CreateRibbonPanel(nametab, namepanel1);
             RibbonPanel panel_MatchGrids = application.CreateRibbonPanel(nametab,namepanel_MatchGrids);
+            RibbonPanel panel_ChangeTopBotWalls = application.CreateRibbonPanel(nametab, namepanel_Model);
 
             //Creating button
             PushButtonData button1 = new PushButtonData("btnButton1", "Change" + Environment.NewLine + "Annotation", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModelessCommand");
@@ -46,13 +49,19 @@ namespace WpfControlLibrary202506.Applications
             //Add icon for button
             button1.LargeImage = bt1image;
 
-
             //Creating button
             PushButtonData button_MatchGrids = new PushButtonData("button_MatchGrids", "Match Grids", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.MatchGrids");
             button_MatchGrids.ToolTip = "Match grids display from one view to all other view selected views.";
             button_MatchGrids.LongDescription = "Please select Views in Project Browser.";
             //Add icon for button
             button_MatchGrids.LargeImage = bitimage_MatchGrids;
+
+            //Creating button
+            PushButtonData button_ChangeTopBotWalls = new PushButtonData("button_MatchGrids", "Match Grids", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ChangeTopBotWalls");
+            button_ChangeTopBotWalls.ToolTip = "Change Top & Bottom of Walls follow level Floors.";
+            button_ChangeTopBotWalls.LongDescription = "Please select Walls in Model.";
+            //Add icon for button
+            button_ChangeTopBotWalls.LargeImage = bitimage_ChangeTopBotWalls;
 
             //Add button to panel
             PushButton btn1 = panel1.AddItem(button1) as PushButton;
@@ -66,6 +75,9 @@ namespace WpfControlLibrary202506.Applications
             PushButton btn_Matchgrids = panel_MatchGrids.AddItem(button_MatchGrids) as PushButton;
             //Creating line vertical between two button
             //panel_MatchGrids.AddSeparator();
+
+            //Add button to panel
+            PushButton btn_ChangeTopBotWalls = panel_ChangeTopBotWalls.AddItem(button_ChangeTopBotWalls) as PushButton;
 
             return Result.Succeeded;
         }
