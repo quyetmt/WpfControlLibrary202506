@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:WpfControlLibrary202506.Windows"
              mc:Ignorable="d" 
         Title="Change Annotation" Height="187.5" Width="400"
-        MinWidth="400" MinHeight="187.5"
+        MinWidth="400" MinHeight="200"
         WindowStartupLocation="CenterScreen"
         FontWeight="Bold" Foreground="Blue"
         >
@@ -28,12 +28,6 @@
                 Content="2. Walls  :"
                 Margin="0,0,0,0"
                 FontWeight="Bold" Foreground="Green"
-                Height="30"
-                />
-
-            <Label
-                Content="    Change Offset at"
-                Margin="0,0,0,0"
                 Height="30"
                 />
 
@@ -116,21 +110,30 @@
             HorizontalAlignment="Right"
             Orientation="Vertical"
             Margin="10,10,10,75"
-            Width="200"
+            Width="365"
             >
+            <Label
+                Content="Change Offset at"
+                Margin="0,0,0,0"
+                Height="25"
+                />
+
             <CheckBox
                 Content="Top"
-                Margin="0,0,0,0"
+                HorizontalAlignment="Right"
+                Margin="0,-25,160,0"
                 Height="25"
                 VerticalContentAlignment="Center"
                 />
 
             <CheckBox
                 Content="Bottom"
-                Margin="100,-25,0,0"
+                HorizontalAlignment="Right"
+                Margin="0,-25,0,0"
                 Height="25"
                 VerticalContentAlignment="Center"
                 />
+            
 
         </StackPanel>
     </Grid>
