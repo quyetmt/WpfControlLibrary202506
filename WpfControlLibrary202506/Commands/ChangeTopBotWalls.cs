@@ -67,7 +67,6 @@ namespace WpfControlLibrary202506.Commands
     {
         public Request_ChangeTopBotWalls Request_ChangeTopBotWalls { get; set; } = new Request_ChangeTopBotWalls();
         public ExternalCommandData CommandData { get; set; } //Not change
-        public List<View> ViewTargets { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -88,11 +87,10 @@ namespace WpfControlLibrary202506.Commands
 
                         tran.Commit();
                     }
-                    //TaskDialog.Show("Modeless", "Revit is ready to run unhide framing tags.");
+
                     break;
             }
         }
-
 
         public string GetName() => "Modeless WPF RequestHandler";
     }

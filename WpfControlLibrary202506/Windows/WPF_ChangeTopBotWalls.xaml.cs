@@ -29,6 +29,25 @@ namespace WpfControlLibrary202506.Windows
         public WPF_ChangeTopBotWalls(ExternalEvent externalEvent, RequestHandler_ChangeTopBotWalls handler_ChangeTopBotWalls, ExternalCommandData commandData, List<View> list_View)
         {
             InitializeComponent();
+            _externalEvent = externalEvent;
+            _handler = handler_ChangeTopBotWalls;
+            _handler.CommandData = commandData;
+
+            //Show form under Revit
+            WindowInteropHelper helper = new WindowInteropHelper(this);
+            IntPtr revitHandle = commandData.Application.MainWindowHandle;
+            helper.Owner = revitHandle;
+            ShowInTaskbar = true;
+        }
+
+        private void Button_Click_Cancel(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        private void Button_Click_Apply(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

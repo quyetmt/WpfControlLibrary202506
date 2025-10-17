@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfControlLibrary202506.Windows"
              mc:Ignorable="d" 
-        Title="Change Annotation" Height="187.5" Width="400"
+        Title="Change Annotation" Height="200" Width="400"
         MinWidth="400" MinHeight="200"
         WindowStartupLocation="CenterScreen"
         FontWeight="Bold" Foreground="Blue"
@@ -55,7 +55,7 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Right"
                 Width="50" Height="25"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" Click="Button_Click_Apply"
                 />
             <Button
                 Content="Cancel" 
@@ -63,7 +63,7 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Right"
                 Width="50" Height="25"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" Click="Button_Click_Cancel"
                 />
 
         </StackPanel>
