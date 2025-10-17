@@ -57,7 +57,7 @@ namespace WpfControlLibrary202506.Applications
             button_MatchGrids.LargeImage = bitimage_MatchGrids;
 
             //Creating button
-            PushButtonData button_ChangeTopBotWalls = new PushButtonData("button_MatchGrids", "Match Grids", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ChangeTopBotWalls");
+            PushButtonData button_ChangeTopBotWalls = new PushButtonData("button_MatchGrids", "Change" + Environment.NewLine + "Top & Bot Walls", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ChangeTopBotWalls");
             button_ChangeTopBotWalls.ToolTip = "Change Top & Bottom of Walls follow level Floors.";
             button_ChangeTopBotWalls.LongDescription = "Please select Walls in Model.";
             //Add icon for button
