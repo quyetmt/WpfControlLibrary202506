@@ -31,22 +31,20 @@ namespace WpfControlLibrary202506.Commands
             View activeView = uidoc.ActiveView;
 
             // Load views
-            var views = new FilteredElementCollector(doc)
-                .OfClass(typeof(View))
-                .Cast<View>()
-                .Where(v => !v.IsTemplate)
-                .OrderBy(v => v.ViewType.ToString()) //Sort by View Type and then sort by Name
-                .ThenBy(v => v.Name)
-                .ToList();
-            List<View> list_View = new List<View>();
-            foreach (var view in views)
-            {
-                if (view.ViewType.ToString().Contains("Plan") || view.ViewType.ToString().Contains("Elevation") || view.ViewType.ToString().Contains("Section"))
-                {
-                    list_View.Add(view);
-                }
-            }
+            FilteredElementCollector collector = new FilteredElementCollector(doc)
+                .OfClass(typeof(Wall))
+                .WhereElementIsNotElementType();
 
+            WorksetTable table = doc.GetWorksetTable();
+            List<Workset> list_WsWall = new List<Workset>();
+
+            foreach (Wall wall in collector)
+            {
+                string wallName = wall.Name;
+                int wsIdInt = wall.get_Parameter(BuiltInParameter.ELEM_PARTITION_PARAM).AsInteger();
+                Workset ws = table.GetWorkset(new WorksetId(wsIdInt));
+                list_WsWall.Add(ws);
+            }
 
             if (wpf_ChangeTopBotWalls != null && wpf_ChangeTopBotWalls.IsVisible)
             {
@@ -56,7 +54,7 @@ namespace WpfControlLibrary202506.Commands
 
             handler_ChangeTopBotWalls = new RequestHandler_ChangeTopBotWalls();
             externalEvent = ExternalEvent.Create(handler_ChangeTopBotWalls);
-            wpf_ChangeTopBotWalls = new WPF_ChangeTopBotWalls(externalEvent, handler_ChangeTopBotWalls, commandData, list_View);
+            wpf_ChangeTopBotWalls = new WPF_ChangeTopBotWalls(externalEvent, handler_ChangeTopBotWalls, commandData, list_WsWall);
             wpf_ChangeTopBotWalls.Show();
 
             return Result.Succeeded;
@@ -67,6 +65,7 @@ namespace WpfControlLibrary202506.Commands
     {
         public Request_ChangeTopBotWalls Request_ChangeTopBotWalls { get; set; } = new Request_ChangeTopBotWalls();
         public ExternalCommandData CommandData { get; set; } //Not change
+        public Workset SelectedWorksetWall { get; set; }
 
         public void Execute(UIApplication app)
         {

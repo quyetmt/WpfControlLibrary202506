@@ -86,7 +86,7 @@
                 Margin="70,-30,0,0"
                 VerticalAlignment="Center"
                 HorizontalAlignment="Right"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" SelectionChanged="WorksetFloorsCombo_SelectionChanged"
                 />
             <Label
                 Content="Workset"
@@ -100,7 +100,7 @@
                 Margin="70,-30,0,0"
                 VerticalAlignment="Center"
                 HorizontalAlignment="Right"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" SelectionChanged="WorksetWallsCombo_SelectionChanged"
                 />
 
         </StackPanel>
