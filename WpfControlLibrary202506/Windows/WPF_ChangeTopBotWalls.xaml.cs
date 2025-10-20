@@ -26,7 +26,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_ChangeTopBotWalls _handler;
-        public WPF_ChangeTopBotWalls(ExternalEvent externalEvent, RequestHandler_ChangeTopBotWalls handler_ChangeTopBotWalls, ExternalCommandData commandData, List<Workset> list_WsWall)
+        public WPF_ChangeTopBotWalls(ExternalEvent externalEvent, RequestHandler_ChangeTopBotWalls handler_ChangeTopBotWalls, ExternalCommandData commandData, List<Workset> workset_Floors, List<Workset> workset_Walls)
         {
             InitializeComponent();
             _externalEvent = externalEvent;
@@ -42,7 +42,11 @@ namespace WpfControlLibrary202506.Windows
             checkBox_Top.IsChecked = true;
             checkBox_Bot.IsChecked = true;
 
-            WorksetWallsCombo.ItemsSource = list_WsWall;
+            WorksetFloorsCombo.ItemsSource = workset_Floors;
+            WorksetFloorsCombo.DisplayMemberPath = "Name";
+            WorksetFloorsCombo.SelectedIndex = 0;
+
+            WorksetWallsCombo.ItemsSource = workset_Walls;
             WorksetWallsCombo.DisplayMemberPath = "Name";
             WorksetWallsCombo.SelectedIndex = 0;
         }
@@ -69,7 +73,9 @@ namespace WpfControlLibrary202506.Windows
 
         private void WorksetFloorsCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-
+            var cbb = WorksetFloorsCombo.SelectedItem;
+            _handler.SelectedWorksetFloor = (Workset)cbb;
+            _externalEvent.Raise();
         }
 
         private void WorksetWallsCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)

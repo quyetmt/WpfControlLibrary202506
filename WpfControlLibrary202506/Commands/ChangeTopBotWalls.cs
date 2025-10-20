@@ -1,19 +1,20 @@
-﻿using System;
-using System.IO;
-using System.Windows;
-using System.Windows.Controls;
+﻿using Autodesk.Revit.Attributes;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using Autodesk.Revit.UI.Selection;
+using Azure;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Autodesk.Revit.UI;
-using Autodesk.Revit.DB;
-using WpfControlLibrary202506.Windows;
-using Autodesk.Revit.UI.Selection;
-using Autodesk.Revit.Attributes;
-using WpfControlLibrary202506.Filters;
-using Azure;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
+using WpfControlLibrary202506.Filters;
+using WpfControlLibrary202506.Windows;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -30,21 +31,62 @@ namespace WpfControlLibrary202506.Commands
             Document doc = uidoc.Document;
             View activeView = uidoc.ActiveView;
 
-            // Load views
-            FilteredElementCollector collector = new FilteredElementCollector(doc)
+            // Get all workset used for walls
+            // Collect all walls in the document
+            FilteredElementCollector wallCollector = new FilteredElementCollector(doc)
                 .OfClass(typeof(Wall))
                 .WhereElementIsNotElementType();
 
-            WorksetTable table = doc.GetWorksetTable();
-            List<Workset> list_WsWall = new List<Workset>();
-
-            foreach (Wall wall in collector)
+            WorksetTable wsTable = doc.GetWorksetTable();
+            // HashSet to store unique workset IDs
+            HashSet<int> uniqueWorksetIds = new HashSet<int>();
+            foreach (Wall wall in wallCollector)
             {
-                string wallName = wall.Name;
-                int wsIdInt = wall.get_Parameter(BuiltInParameter.ELEM_PARTITION_PARAM).AsInteger();
-                Workset ws = table.GetWorkset(new WorksetId(wsIdInt));
-                list_WsWall.Add(ws);
+                Parameter wsParam = wall.get_Parameter(BuiltInParameter.ELEM_PARTITION_PARAM);
+                if (wsParam == null) continue;
+
+                int wsIdInt = wsParam.AsInteger();
+                if (!uniqueWorksetIds.Contains(wsIdInt))
+                {
+                    uniqueWorksetIds.Add(wsIdInt);
+                }
             }
+            // Convert to Workset list
+            List<Workset> workset_Walls = new List<Workset>();
+            foreach (int wsId in uniqueWorksetIds)
+            {
+                Workset ws = wsTable.GetWorkset(new WorksetId(wsId));
+                if (ws != null)
+                    workset_Walls.Add(ws);
+            }
+            workset_Walls = workset_Walls.OrderBy(ws => ws.Name).ToList();
+
+            // Get all workset used for floors
+            // Collect all floors in the document
+            FilteredElementCollector floorCollector = new FilteredElementCollector(doc)
+                .OfClass(typeof(Floor))
+                .WhereElementIsNotElementType();
+
+            foreach (Floor floor in floorCollector)
+            {
+                Parameter wsParam = floor.get_Parameter(BuiltInParameter.ELEM_PARTITION_PARAM);
+                if (wsParam == null) continue;
+
+                int wsIdInt = wsParam.AsInteger();
+                if (!uniqueWorksetIds.Contains(wsIdInt))
+                {
+                    uniqueWorksetIds.Add(wsIdInt);
+                }
+            }
+            // Convert to Workset list
+            List<Workset> workset_Floors = new List<Workset>();
+            foreach (int wsId in uniqueWorksetIds)
+            {
+                Workset ws = wsTable.GetWorkset(new WorksetId(wsId));
+                if (ws != null)
+                    workset_Floors.Add(ws);
+            }
+            workset_Floors = workset_Floors.OrderBy(ws => ws.Name).ToList();
 
             if (wpf_ChangeTopBotWalls != null && wpf_ChangeTopBotWalls.IsVisible)
             {
@@ -54,7 +96,7 @@ namespace WpfControlLibrary202506.Commands
 
             handler_ChangeTopBotWalls = new RequestHandler_ChangeTopBotWalls();
             externalEvent = ExternalEvent.Create(handler_ChangeTopBotWalls);
-            wpf_ChangeTopBotWalls = new WPF_ChangeTopBotWalls(externalEvent, handler_ChangeTopBotWalls, commandData, list_WsWall);
+            wpf_ChangeTopBotWalls = new WPF_ChangeTopBotWalls(externalEvent, handler_ChangeTopBotWalls, commandData, workset_Floors, workset_Walls);
             wpf_ChangeTopBotWalls.Show();
 
             return Result.Succeeded;
@@ -65,6 +107,7 @@ namespace WpfControlLibrary202506.Commands
     {
         public Request_ChangeTopBotWalls Request_ChangeTopBotWalls { get; set; } = new Request_ChangeTopBotWalls();
         public ExternalCommandData CommandData { get; set; } //Not change
+        public Workset SelectedWorksetFloor { get; set; }
         public Workset SelectedWorksetWall { get; set; }
 
         public void Execute(UIApplication app)
