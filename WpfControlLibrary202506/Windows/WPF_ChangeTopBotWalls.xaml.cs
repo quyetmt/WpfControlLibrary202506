@@ -61,19 +61,21 @@ namespace WpfControlLibrary202506.Windows
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
             _handler.Request_ChangeTopBotWalls.Make(RequestId_ChangeTopBotWalls.ChangeTopBotWalls);
+            _handler.checkBox_Top = (bool)checkBox_Top.IsChecked;
+            _handler.checkBox_Bot = (bool)checkBox_Bot.IsChecked;
             _externalEvent.Raise();
         }
 
         private void checkBox_Top_Checked(object sender, RoutedEventArgs e)
         {
-            _handler.checkBox_Top = (bool)checkBox_Top.IsChecked;
-            _externalEvent.Raise();
+            //_handler.checkBox_Top = (bool)checkBox_Top.IsChecked;
+            //_externalEvent.Raise();
         }
 
         private void checkBox_Bot_Checked(object sender, RoutedEventArgs e)
         {
-            _handler.checkBox_Bot = (bool)checkBox_Bot.IsChecked;
-            _externalEvent.Raise();
+            //_handler.checkBox_Bot = (bool)checkBox_Bot.IsChecked;
+            //_externalEvent.Raise();
         }
 
         private void WorksetFloorsCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)

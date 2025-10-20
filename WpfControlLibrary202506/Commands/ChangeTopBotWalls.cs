@@ -150,7 +150,14 @@ namespace WpfControlLibrary202506.Commands
 
                         foreach (var wall in ListWalls_Selected)
                         {
-                            TaskDialog.Show("Modeless", wall.Name.ToString());
+                            if (checkBox_Top)
+                            {
+                                TaskDialog.Show("Modeless", wall.Name.ToString() + "Top");
+                            }
+                            if (checkBox_Bot)
+                            {
+                                TaskDialog.Show("Modeless", wall.Name.ToString() + "Bot");
+                            }
                         }
 
                         tran.Commit();
