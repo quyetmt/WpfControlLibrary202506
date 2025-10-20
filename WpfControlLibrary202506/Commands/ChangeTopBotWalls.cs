@@ -5,6 +5,7 @@ using Autodesk.Revit.UI.Selection;
 using Azure;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -129,7 +130,7 @@ namespace WpfControlLibrary202506.Commands
                         tran.Start();
 
                         //Get Element by PickObject follow Category
-                        IList<Reference> pickWalls = uidoc.Selection.PickObjects(ObjectType.Element, new CategoryFilter(BuiltInCategory.OST_Walls), "Pick Walls");
+                        IList<Reference> pickWalls = uidoc.Selection.PickObjects(ObjectType.Element, new ArchitecturalWallFilter(doc, SelectedWorksetWall.Name.ToString()), "Pick Walls");
                         List<Element> list_Walls = pickWalls
                             .Select(r => doc.GetElement(r.ElementId))
                             .Where(e => e != null)
@@ -148,7 +149,7 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-                        foreach (var wall in ListWalls_Selected)
+                        foreach (Wall wall in ListWalls_Selected)
                         {
                             if (checkBox_Top)
                             {
