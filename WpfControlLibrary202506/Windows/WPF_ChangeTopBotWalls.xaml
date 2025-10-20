@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfControlLibrary202506.Windows"
              mc:Ignorable="d" 
-        Title="Change Annotation" Height="210" Width="400"
+        Title="Change Top-Bottom Walls" Height="210" Width="400"
         MinWidth="400" MinHeight="210"
         WindowStartupLocation="CenterScreen"
         FontWeight="Bold" Foreground="Blue"
