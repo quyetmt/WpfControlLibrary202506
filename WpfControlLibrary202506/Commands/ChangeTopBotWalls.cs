@@ -130,11 +130,11 @@ namespace WpfControlLibrary202506.Commands
 
                         //Get Element by PickObject follow Category
                         IList<Reference> pickWalls = uidoc.Selection.PickObjects(ObjectType.Element, new CategoryFilter(BuiltInCategory.OST_Walls), "Pick Walls");
-                        List<Element> walls = pickWalls
+                        List<Element> list_Walls = pickWalls
                             .Select(r => doc.GetElement(r.ElementId))
                             .Where(e => e != null)
                             .ToList();
-                        ListWalls_Selected = walls.Cast<Wall>().ToList();
+                        ListWalls_Selected = list_Walls.Cast<Wall>().ToList();
 
                         tran.Commit();
                     }
@@ -148,8 +148,7 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-                        var walls = ListWalls_Selected;
-                        foreach (var wall in walls)
+                        foreach (var wall in ListWalls_Selected)
                         {
                             TaskDialog.Show("Modeless", wall.Name.ToString());
                         }
