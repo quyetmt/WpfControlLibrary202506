@@ -109,6 +109,9 @@ namespace WpfControlLibrary202506.Commands
         public ExternalCommandData CommandData { get; set; } //Not change
         public Workset SelectedWorksetFloor { get; set; }
         public Workset SelectedWorksetWall { get; set; }
+        internal bool checkBox_Bot;
+        internal bool checkBox_Top;
+        public List<Wall> ListWalls_Selected { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -119,13 +122,37 @@ namespace WpfControlLibrary202506.Commands
             switch (Request_ChangeTopBotWalls.Take())
             {
                 //Use to Cloud framing tags error
+                case RequestId_ChangeTopBotWalls.SelectWalls:
+
+                    using (Transaction tran = new Transaction(doc, "Change Top & Bottom of Walls"))
+                    {
+                        tran.Start();
+
+                        //Get Element by PickObject follow Category
+                        IList<Reference> pickWalls = uidoc.Selection.PickObjects(ObjectType.Element, new CategoryFilter(BuiltInCategory.OST_Walls), "Pick Walls");
+                        List<Element> walls = pickWalls
+                            .Select(r => doc.GetElement(r.ElementId))
+                            .Where(e => e != null)
+                            .ToList();
+                        ListWalls_Selected = walls.Cast<Wall>().ToList();
+
+                        tran.Commit();
+                    }
+
+                    break;
+
+                //Use to Cloud framing tags error
                 case RequestId_ChangeTopBotWalls.ChangeTopBotWalls:
 
                     using (Transaction tran = new Transaction(doc, "Change Top & Bottom of Walls"))
                     {
                         tran.Start();
 
-                        TaskDialog.Show("Modeless", " View Select");
+                        var walls = ListWalls_Selected;
+                        foreach (var wall in walls)
+                        {
+                            TaskDialog.Show("Modeless", wall.Name.ToString());
+                        }
 
                         tran.Commit();
                     }
@@ -140,6 +167,7 @@ namespace WpfControlLibrary202506.Commands
     public enum RequestId_ChangeTopBotWalls
     {
         None,
+        SelectWalls,
         ChangeTopBotWalls
     }
 

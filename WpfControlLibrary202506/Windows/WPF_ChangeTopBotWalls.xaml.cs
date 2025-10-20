@@ -1,6 +1,9 @@
-﻿using Autodesk.Revit.UI;
+﻿using Autodesk.Revit.Creation;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,13 +12,11 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using WpfControlLibrary202506.Commands;
-using System.Windows.Interop;
-using Autodesk.Revit.Creation;
-using Autodesk.Revit.DB;
 
 namespace WpfControlLibrary202506.Windows
 {
@@ -26,6 +27,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_ChangeTopBotWalls _handler;
+        private List<Wall> _ListWalls_Selected;
         public WPF_ChangeTopBotWalls(ExternalEvent externalEvent, RequestHandler_ChangeTopBotWalls handler_ChangeTopBotWalls, ExternalCommandData commandData, List<Workset> workset_Floors, List<Workset> workset_Walls)
         {
             InitializeComponent();
@@ -58,17 +60,20 @@ namespace WpfControlLibrary202506.Windows
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
-
+            _handler.Request_ChangeTopBotWalls.Make(RequestId_ChangeTopBotWalls.ChangeTopBotWalls);
+            _externalEvent.Raise();
         }
 
         private void checkBox_Top_Checked(object sender, RoutedEventArgs e)
         {
-
+            _handler.checkBox_Top = (bool)checkBox_Top.IsChecked;
+            _externalEvent.Raise();
         }
 
         private void checkBox_Bot_Checked(object sender, RoutedEventArgs e)
         {
-
+            _handler.checkBox_Bot = (bool)checkBox_Bot.IsChecked;
+            _externalEvent.Raise();
         }
 
         private void WorksetFloorsCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -82,6 +87,13 @@ namespace WpfControlLibrary202506.Windows
         {
             var cbb = WorksetWallsCombo.SelectedItem;
             _handler.SelectedWorksetWall = (Workset)cbb;
+            _externalEvent.Raise();
+        }
+
+        private void SelectWalls_Click(object sender, RoutedEventArgs e)
+        {
+            _handler.Request_ChangeTopBotWalls.Make(RequestId_ChangeTopBotWalls.SelectWalls);
+            _handler.ListWalls_Selected = _ListWalls_Selected;
             _externalEvent.Raise();
         }
     }
