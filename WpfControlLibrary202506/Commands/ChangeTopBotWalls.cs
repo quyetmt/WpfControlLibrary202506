@@ -190,23 +190,18 @@ namespace WpfControlLibrary202506.Commands
                                                 foreach (Floor floor in floors)
                                                 {
                                                     double elevFt = GetFloorBottomElevationGeometry(floor);
-                                                    double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
-                                                    list_double.Add(floorBottomElevation);
+                                                    //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
+                                                    list_double.Add(elevFt);
                                                 }
                                                 double maxBottomElevation = list_double.Max();
-                                                foreach (Floor floor in floors)
+
+                                                // Set wall top offset to match floor bottom elevation
+                                                double levelElevation = targetLevel.Elevation; // in feet
+                                                double offset = maxBottomElevation - levelElevation;
+                                                Parameter topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+                                                if (topOffsetParam != null && !topOffsetParam.IsReadOnly)
                                                 {
-                                                    {
-                                                        // Set wall top offset to match floor bottom elevation
-                                                        double levelElevationFt = targetLevel.Elevation; // in feet
-                                                        double levelElevation = UnitUtils.ConvertFromInternalUnits(levelElevationFt, UnitTypeId.Meters);
-                                                        double offset = maxBottomElevation;
-                                                        Parameter topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
-                                                        if (topOffsetParam != null && !topOffsetParam.IsReadOnly)
-                                                        {
-                                                            topOffsetParam.Set(offset);
-                                                        }
-                                                    }
+                                                    topOffsetParam.Set(offset);
                                                 }
 
                                                 TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
