@@ -153,11 +153,54 @@ namespace WpfControlLibrary202506.Commands
                         {
                             if (checkBox_Top)
                             {
-                                TaskDialog.Show("Modeless", wall.Name.ToString() + "Top");
-                            }
-                            if (checkBox_Bot)
-                            {
-                                TaskDialog.Show("Modeless", wall.Name.ToString() + "Bot");
+                                try
+                                {
+                                    // 🔹 Get the top constraint parameter
+                                    Parameter topConstraintParam = wall.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE);
+                                    ElementId topConstraintId = topConstraintParam.AsElementId();
+                                    string topConstraintName;
+                                    if (topConstraintId != ElementId.InvalidElementId)
+                                    {
+                                        Element level = doc.GetElement(topConstraintId);
+                                        if (level != null)
+                                        {
+                                            topConstraintName = level.Name;
+                                            Level targetLevel = new FilteredElementCollector(doc)
+                                                .OfClass(typeof(Level))
+                                                .Cast<Level>()
+                                                .FirstOrDefault(l => l.Name.Equals(topConstraintName, StringComparison.OrdinalIgnoreCase));
+                                            if (targetLevel != null)
+                                            {
+                                                var floors = new FilteredElementCollector(doc)
+                                                    .OfClass(typeof(Floor))
+                                                    .OfCategory(BuiltInCategory.OST_Floors)
+                                                    .Cast<Floor>()
+                                                    .Where(f =>
+                                                    {
+                                                        // Level match
+                                                        ElementId lvlId = f.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                        if (lvlId != targetLevel.Id) return false;
+
+                                                        // Workset match
+                                                        Workset ws = doc.GetWorksetTable().GetWorkset(f.WorksetId);
+                                                        return ws != null && ws.Name.Equals(SelectedWorksetFloor.Name, StringComparison.OrdinalIgnoreCase);
+                                                    })
+                                                    .ToList();
+
+                                                TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        TaskDialog.Show("Notes","Id: " + wall.Id.ToString() + " have Top Constraint level not found.");
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    TaskDialog.Show("Error", ex.Message);
+
+                                }
                             }
                         }
 
