@@ -189,9 +189,9 @@ namespace WpfControlLibrary202506.Commands
                                                 List<double> list_double = new List<double>();
                                                 foreach (Floor floor in floors)
                                                 {
-                                                    double elevFt = GetFloorBottomElevationGeometry(floor);
+                                                    double floorBottomElevation = GetFloorBottomElevationGeometry(floor);
                                                     //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
-                                                    list_double.Add(elevFt);
+                                                    list_double.Add(floorBottomElevation);
                                                 }
                                                 double maxBottomElevation = list_double.Max();
 
