@@ -187,6 +187,25 @@ namespace WpfControlLibrary202506.Commands
                                                     })
                                                     .ToList();
 
+                                                foreach (Floor floor in floors)
+                                                {
+                                                    double floorBottomElevation = GetFloorBottomElevationGeometry(floor);
+                                                    if (floorBottomElevation == double.MaxValue)
+                                                    {
+                                                        TaskDialog.Show("Error", "Could not determine bottom elevation for Floor Id: " + floor.Id.ToString());
+                                                        continue;
+                                                    }
+                                                    // Set wall top offset to match floor bottom elevation
+                                                    double levelElevation = targetLevel.Elevation; // in feet
+                                                    double offset = floorBottomElevation - levelElevation;
+                                                    Parameter topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+                                                    if (topOffsetParam != null && !topOffsetParam.IsReadOnly)
+                                                    {
+                                                        topOffsetParam.Set(offset);
+                                                    }
+                                                }
+
+
                                                 TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
                                             }
                                         }
@@ -209,6 +228,59 @@ namespace WpfControlLibrary202506.Commands
 
                     break;
             }
+        }
+
+        private double GetFloorBottomElevationGeometry(Floor floor)
+        {
+            Options opt = new Options
+            {
+                ComputeReferences = false,
+                IncludeNonVisibleObjects = false,
+                DetailLevel = ViewDetailLevel.Fine
+            };
+
+            GeometryElement geomElem = floor.get_Geometry(opt);
+            if (geomElem == null) return double.MaxValue;
+
+            double minZ = double.MaxValue;
+
+            foreach (GeometryObject geomObj in geomElem)
+            {
+                Solid solid = geomObj as Solid;
+                if (solid != null && solid.Volume > 0)
+                {
+                    foreach (Face face in solid.Faces)
+                    {
+                        Mesh mesh = face.Triangulate();
+                        foreach (XYZ vertex in mesh.Vertices)
+                        {
+                            if (vertex.Z < minZ)
+                                minZ = vertex.Z;
+                        }
+                    }
+                }
+                else if (geomObj is GeometryInstance geomInst)
+                {
+                    foreach (GeometryObject instObj in geomInst.GetInstanceGeometry())
+                    {
+                        Solid instSolid = instObj as Solid;
+                        if (instSolid != null && instSolid.Volume > 0)
+                        {
+                            foreach (Face face in instSolid.Faces)
+                            {
+                                Mesh mesh = face.Triangulate();
+                                foreach (XYZ vertex in mesh.Vertices)
+                                {
+                                    if (vertex.Z < minZ)
+                                        minZ = vertex.Z;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return minZ; // in feet
         }
 
         public string GetName() => "Modeless WPF RequestHandler";
