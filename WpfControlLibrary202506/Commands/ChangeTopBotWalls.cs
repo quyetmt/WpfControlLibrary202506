@@ -211,7 +211,6 @@ namespace WpfControlLibrary202506.Commands
                                                     if (_topOffsetParam != null && !_topOffsetParam.IsReadOnly)
                                                     {
                                                         _topOffsetParam.Set(_offset);
-                                                        doc.Regenerate();
                                                     }
 
                                                     //Get elements of Category
@@ -225,6 +224,7 @@ namespace WpfControlLibrary202506.Commands
                                                         .ToElements();
 
                                                     //Get element intersection
+                                                    doc.Regenerate();
                                                     var boundingBox = wall.get_BoundingBox(activeView);
                                                     if (boundingBox != null)
                                                     {
@@ -346,7 +346,6 @@ namespace WpfControlLibrary202506.Commands
                                                     if (_baseOffsetParam != null && !_baseOffsetParam.IsReadOnly)
                                                     {
                                                         _baseOffsetParam.Set(_offset);
-                                                        doc.Regenerate();
                                                     }
 
                                                     //Get elements of Category
@@ -360,6 +359,7 @@ namespace WpfControlLibrary202506.Commands
                                                         .ToElements();
 
                                                     //Get element intersection
+                                                    doc.Regenerate();
                                                     var boundingBox = wall.get_BoundingBox(null);
                                                     if (boundingBox != null)
                                                     {
@@ -401,7 +401,7 @@ namespace WpfControlLibrary202506.Commands
                                                         Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                                                         if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
                                                         {
-                                                            baseOffsetParam.Set(offset);
+                                                            //baseOffsetParam.Set(offset);
                                                         }
                                                     }
 
