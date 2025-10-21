@@ -358,6 +358,74 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
+        bool CheckSurfaceIntersection(Element elem1, Element elem2)
+        {
+            Options opt = new Options();
+            opt.ComputeReferences = true;
+            opt.IncludeNonVisibleObjects = false;
+
+            // Get solids
+            Solid solid1 = GetSolid(elem1, opt);
+            Solid solid2 = GetSolid(elem2, opt);
+
+            if (solid1 == null || solid2 == null)
+                return false;
+
+            // Compute intersection
+            Solid intersectSolid = BooleanOperationsUtils.ExecuteBooleanOperation(
+                solid1, solid2, BooleanOperationsType.Intersect);
+
+            if (intersectSolid == null)
+                return false;
+
+            // If intersection has nonzero volume → intersect in 3D
+            if (intersectSolid.Volume > 1e-6)
+                return true;
+
+            // Optional: surface (face contact only) check
+            return CheckFaceIntersection(solid1, solid2);
+        }
+
+        // --- Helper: Get main solid of an element ---
+        Solid GetSolid(Element elem, Options opt)
+        {
+            GeometryElement geoElem = elem.get_Geometry(opt);
+            if (geoElem == null) return null;
+
+            foreach (GeometryObject obj in geoElem)
+            {
+                if (obj is Solid solid && solid.Volume > 1e-6)
+                    return solid;
+            }
+            return null;
+        }
+
+        // --- Optional: check if any faces are coplanar (surface touching only) ---
+        bool CheckFaceIntersection(Solid solid1, Solid solid2)
+        {
+            foreach (Face face1 in solid1.Faces)
+            {
+                PlanarFace pf1 = face1 as PlanarFace;
+                if (pf1 == null) continue;
+
+                foreach (Face face2 in solid2.Faces)
+                {
+                    PlanarFace pf2 = face2 as PlanarFace;
+                    if (pf2 == null) continue;
+
+                    // Check if two faces are nearly coplanar
+                    if (pf1.FaceNormal.IsAlmostEqualTo(-pf2.FaceNormal))
+                    {
+                        double dist = Math.Abs(pf1.Origin.Z - pf2.Origin.Z);
+                        if (dist < 1e-4)
+                            return true; // surfaces touch
+                    }
+                }
+            }
+            return false;
+        }
+
+
         double GetFloorTopElevationByGeometry(Floor floor)
         {
             Options opt = new Options();
