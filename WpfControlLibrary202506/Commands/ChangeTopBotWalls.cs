@@ -346,8 +346,8 @@ namespace WpfControlLibrary202506.Commands
                                                     if (_baseOffsetParam != null && !_baseOffsetParam.IsReadOnly)
                                                     {
                                                         _baseOffsetParam.Set(_offset);
+                                                        doc.Regenerate();
                                                     }
-
                                                     //Get elements of Category
                                                     var allelement = new LogicalOrFilter(new List<ElementFilter>()
                                                     {
@@ -359,7 +359,6 @@ namespace WpfControlLibrary202506.Commands
                                                         .ToElements();
 
                                                     //Get element intersection
-                                                    doc.Regenerate();
                                                     var boundingBox = wall.get_BoundingBox(null);
                                                     if (boundingBox != null)
                                                     {
@@ -401,7 +400,7 @@ namespace WpfControlLibrary202506.Commands
                                                         Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                                                         if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
                                                         {
-                                                            //baseOffsetParam.Set(offset);
+                                                            baseOffsetParam.Set(offset);
                                                         }
                                                     }
 
@@ -429,6 +428,48 @@ namespace WpfControlLibrary202506.Commands
                     break;
             }
         }
+
+        Solid CreateSolidFromFloorProfile(IList<CurveLoop> profileLoops, double thickness)
+        {
+            if (profileLoops == null || profileLoops.Count == 0)
+                return null;
+
+            // Extrusion direction: Up (Z axis)
+            XYZ extrusionDir = XYZ.BasisZ;
+
+            // Create the solid by extruding the profile
+            Solid solid = GeometryCreationUtilities.CreateExtrusionGeometry(profileLoops, extrusionDir, thickness);
+
+            return solid;
+        }
+        IList<CurveLoop> GetFloorProfile(Floor floor)
+        {
+            Options opt = new Options();
+            opt.ComputeReferences = false;
+            opt.IncludeNonVisibleObjects = false;
+
+            GeometryElement geomElem = floor.get_Geometry(opt);
+            if (geomElem == null) return null;
+
+            foreach (GeometryObject geomObj in geomElem)
+            {
+                Solid solid = geomObj as Solid;
+                if (solid == null || solid.Faces.IsEmpty) continue;
+
+                // Find the bottom face (horizontal face facing down)
+                PlanarFace bottomFace = solid.Faces
+                    .OfType<PlanarFace>()
+                    .Where(f => f.FaceNormal.IsAlmostEqualTo(-XYZ.BasisZ))
+                    .OrderBy(f => f.Origin.Z)
+                    .FirstOrDefault();
+
+                if (bottomFace != null)
+                    return bottomFace.GetEdgesAsCurveLoops();
+            }
+
+            return null;
+        }
+
 
         bool CheckSurfaceIntersection(Element elem1, Element elem2)
         {
