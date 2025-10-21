@@ -211,6 +211,7 @@ namespace WpfControlLibrary202506.Commands
                                                     if (_topOffsetParam != null && !_topOffsetParam.IsReadOnly)
                                                     {
                                                         _topOffsetParam.Set(_offset);
+                                                        doc.Regenerate();
                                                     }
 
                                                     //Get elements of Category
@@ -305,6 +306,49 @@ namespace WpfControlLibrary202506.Commands
                                                     .FirstOrDefault(l => l.Name.Equals(baseConstraintName, StringComparison.OrdinalIgnoreCase));
                                                 if (targetLevel != null)
                                                 {
+                                                    var floors = new FilteredElementCollector(doc)
+                                                        .OfClass(typeof(Floor))
+                                                        .OfCategory(BuiltInCategory.OST_Floors)
+                                                        .Cast<Floor>()
+                                                        .Where(f =>
+                                                        {
+                                                            // Level match
+                                                            ElementId lvlId = f.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                            if (lvlId != targetLevel.Id) return false;
+
+                                                            // Workset match
+                                                            Workset ws = doc.GetWorksetTable().GetWorkset(f.WorksetId);
+                                                            return ws != null && ws.Name.Equals(SelectedWorksetFloor.Name, StringComparison.OrdinalIgnoreCase);
+                                                        })
+                                                        .ToList();
+
+                                                    List<double> _list_double = new List<double>();
+                                                    foreach (Floor ele in floors)
+                                                    {
+                                                        // Level match
+                                                        ElementId lvlId = ele.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                        // Workset match
+                                                        Workset ws = doc.GetWorksetTable().GetWorkset(ele.WorksetId);
+                                                        if (lvlId == targetLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
+                                                        {
+                                                            double floorTopElevation = GetFloorTopElevationByGeometry(ele);
+                                                            //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
+                                                            _list_double.Add(floorTopElevation);
+                                                        }
+
+                                                    }
+                                                    double _minTopElevation = _list_double.Min();
+
+                                                    // Set wall top offset to match floor bottom elevation
+                                                    double levelElevation = targetLevel.Elevation; // in feet
+                                                    double _offset = _minTopElevation - levelElevation;
+                                                    Parameter _baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
+                                                    if (_baseOffsetParam != null && !_baseOffsetParam.IsReadOnly)
+                                                    {
+                                                        _baseOffsetParam.Set(_offset);
+                                                        doc.Regenerate();
+                                                    }
+
                                                     //Get elements of Category
                                                     var allelement = new LogicalOrFilter(new List<ElementFilter>()
                                                     {
@@ -352,7 +396,7 @@ namespace WpfControlLibrary202506.Commands
                                                         double minTopElevation = list_double.Min();
 
                                                         // Set wall top offset to match floor bottom elevation
-                                                        double levelElevation = targetLevel.Elevation; // in feet
+                                                        //double levelElevation = targetLevel.Elevation; // in feet
                                                         double offset = minTopElevation - levelElevation;
                                                         Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                                                         if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
@@ -466,22 +510,42 @@ namespace WpfControlLibrary202506.Commands
             foreach (GeometryObject geomObj in geomElem)
             {
                 Solid solid = geomObj as Solid;
-                if (solid == null || solid.Faces.IsEmpty) continue;
-
-                foreach (Face face in solid.Faces)
+                if (solid != null && solid.Volume > 0)
                 {
-                    Mesh mesh = face.Triangulate();
-                    foreach (XYZ vertex in mesh.Vertices)
+                    foreach (Face face in solid.Faces)
                     {
-                        if (vertex.Z > maxZ)
-                            maxZ = vertex.Z;
+                        Mesh mesh = face.Triangulate();
+                        foreach (XYZ vertex in mesh.Vertices)
+                        {
+                            if (vertex.Z > maxZ)
+                                maxZ = vertex.Z;
+                        }
                     }
                 }
-            }
+                else if (geomObj is GeometryInstance geomInst)
+                {
+                    foreach (GeometryObject instObj in geomInst.GetInstanceGeometry())
+                    {
+                        Solid instSolid = instObj as Solid;
+                        if (instSolid != null && instSolid.Volume > 0)
+                        {
+                            foreach (Face face in instSolid.Faces)
+                            {
+                                Mesh mesh = face.Triangulate();
+                                foreach (XYZ vertex in mesh.Vertices)
+                                {
+                                    if (vertex.Z > maxZ)
+                                        maxZ = vertex.Z;
+                                }
+                            }
+                        }
+                    }
 
+
+                }
+            }
             return maxZ; // internal units (feet)
         }
-
 
         double GetFloorBottomElevationGeometry(Floor floor)
         {
