@@ -27,7 +27,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_ChangeTopBotWalls _handler;
-        private List<Wall> _ListWalls_Selected;
+        private List<Wall> _ListWalls_Selected = new List<Wall>();
         public WPF_ChangeTopBotWalls(ExternalEvent externalEvent, RequestHandler_ChangeTopBotWalls handler_ChangeTopBotWalls, ExternalCommandData commandData, List<Workset> workset_Floors, List<Workset> workset_Walls)
         {
             InitializeComponent();
