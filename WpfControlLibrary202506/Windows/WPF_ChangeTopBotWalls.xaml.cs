@@ -41,8 +41,8 @@ namespace WpfControlLibrary202506.Windows
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
 
-            checkBox_Top.IsChecked = true;
-            checkBox_Bot.IsChecked = true;
+            checkBox_Top.IsChecked = false;
+            checkBox_Bot.IsChecked = false;
 
             WorksetFloorsCombo.ItemsSource = workset_Floors;
             WorksetFloorsCombo.DisplayMemberPath = "Name";
