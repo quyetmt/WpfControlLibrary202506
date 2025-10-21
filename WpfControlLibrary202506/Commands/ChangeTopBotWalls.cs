@@ -260,10 +260,6 @@ namespace WpfControlLibrary202506.Commands
                                                         }
                                                         double maxBottomElevation = list_double.Max();
 
-                                                        if (maxBottomElevation != _maxBottomElevation)
-                                                        {
-                                                            continue;
-                                                        }
                                                         // Set wall top offset to match floor bottom elevation
                                                         //double levelElevation = targetLevel.Elevation; // in feet
                                                         double offset = maxBottomElevation - levelElevation;
@@ -351,7 +347,7 @@ namespace WpfControlLibrary202506.Commands
                                                     {
                                                         _baseOffsetParam.Set(_offset);
                                                     }
-                                                    doc.Regenerate();
+                                                    //doc.Regenerate();
 
                                                     //Get elements of Category
                                                     var allelement = new LogicalOrFilter(new List<ElementFilter>()
