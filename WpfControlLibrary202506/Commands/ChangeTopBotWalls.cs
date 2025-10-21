@@ -172,6 +172,40 @@ namespace WpfControlLibrary202506.Commands
                                                 .FirstOrDefault(l => l.Name.Equals(topConstraintName, StringComparison.OrdinalIgnoreCase));
                                             if (targetLevel != null)
                                             {
+                                                var floors = new FilteredElementCollector(doc)
+                                                    .OfClass(typeof(Floor))
+                                                    .OfCategory(BuiltInCategory.OST_Floors)
+                                                    .Cast<Floor>()
+                                                    .Where(f =>
+                                                    {
+                                                        // Level match
+                                                        ElementId lvlId = f.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                        if (lvlId != targetLevel.Id) return false;
+
+                                                        // Workset match
+                                                        Workset ws = doc.GetWorksetTable().GetWorkset(f.WorksetId);
+                                                        return ws != null && ws.Name.Equals(SelectedWorksetFloor.Name, StringComparison.OrdinalIgnoreCase);
+                                                    })
+                                                    .ToList();
+
+                                                List<double> _list_double = new List<double>();
+                                                foreach (Floor ele in floors)
+                                                {
+                                                    double floorBottomElevation = GetFloorBottomElevationGeometry(ele);
+                                                    //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
+                                                    _list_double.Add(floorBottomElevation);
+                                                }
+                                                double _maxBottomElevation = _list_double.Max();
+
+                                                // Set wall top offset to match floor bottom elevation
+                                                double levelElevation = targetLevel.Elevation; // in feet
+                                                double _offset = _maxBottomElevation - levelElevation;
+                                                Parameter _topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+                                                if (_topOffsetParam != null && !_topOffsetParam.IsReadOnly)
+                                                {
+                                                    _topOffsetParam.Set(_offset);
+                                                }
+
                                                 Options options = new Options();
                                                 options.DetailLevel = ViewDetailLevel.Fine;
                                                 options.ComputeReferences = false;
@@ -226,7 +260,7 @@ namespace WpfControlLibrary202506.Commands
                                                     double maxBottomElevation = list_double.Max();
 
                                                     // Set wall top offset to match floor bottom elevation
-                                                    double levelElevation = targetLevel.Elevation; // in feet
+                                                    //double levelElevation = targetLevel.Elevation; // in feet
                                                     double offset = maxBottomElevation - levelElevation;
                                                     Parameter topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
                                                     if (topOffsetParam != null && !topOffsetParam.IsReadOnly)
@@ -246,7 +280,7 @@ namespace WpfControlLibrary202506.Commands
                                 }
                                 catch
                                 {
-                                    TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors");
+                                    TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Top");
 
                                 }
                             }
@@ -340,12 +374,12 @@ namespace WpfControlLibrary202506.Commands
                                     }
                                     else
                                     {
-                                        TaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Top Constraint level not found.");
+                                        TaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Base Constraint level not found.");
                                     }
                                 }
                                 catch
                                 {
-                                    TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors");
+                                    TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Bottom");
 
                                 }
                             }
