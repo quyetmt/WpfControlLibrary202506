@@ -19,7 +19,7 @@ namespace WpfControlLibrary202506.Filters
 
         public bool AllowElement(Element elem)
         {
-            return elem.Category != null && elem.Category.Id.IntegerValue == (int)_targetCategory;
+            return elem.Category != null && elem.Category.Id.Value == (int)_targetCategory;
         }
 
         public bool AllowReference(Reference reference, XYZ position) => true;

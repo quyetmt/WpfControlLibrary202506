@@ -46,7 +46,7 @@
             Background="White"
             BorderThickness="0"
             GridLinesVisibility="None"
-            BorderBrush="Gray" SelectionChanged="DataGrid_SelectionChanged_Target"
+            BorderBrush="Gray" SelectionChanged="DataGrid_SelectionChanged_Target_New"
             />
 
         <StackPanel

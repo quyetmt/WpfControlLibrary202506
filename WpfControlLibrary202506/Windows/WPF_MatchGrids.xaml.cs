@@ -127,6 +127,27 @@ namespace WpfControlLibrary202506.Windows
             _externalEvent.Raise();
         }
 
+        // Add this new event handler in your code-behind file
+        private void DataGrid_SelectionChanged_Target_New(object sender, SelectionChangedEventArgs e)
+        {
+            foreach (DataGridColumn column in dataGrid_ViewTarget.Columns)
+            {
+                if (column.Header.ToString() != "ViewType" && column.Header.ToString() != "Name")
+                {
+                    column.Visibility = System.Windows.Visibility.Collapsed;
+                }
+            }
+
+            //Creating list View by select datagrid
+            List<View> view_Targets = new List<View>();
+            foreach(var item in dataGrid_ViewTarget.SelectedItems)
+            {
+                view_Targets.Add((View)item);
+            }
+            _handler.ViewTargets = (List<View>)view_Targets;
+            _externalEvent.Raise();
+        }
+
         private void sourceView_TextChanged(object sender, TextChangedEventArgs e)
         {
             string searchText = sourceView.Text.ToLower();
