@@ -224,7 +224,7 @@ namespace WpfControlLibrary202506.Commands
                                                     .ToElements();
 
                                                 //Get element intersection
-                                                var boundingBox = wall.get_BoundingBox(null);
+                                                var boundingBox = wall.get_BoundingBox(activeView);
                                                 if (boundingBox != null)
                                                 {
                                                     //var solids = ele.GetSolids();
@@ -233,9 +233,9 @@ namespace WpfControlLibrary202506.Commands
 
                                                     //Get elements with 2 condition
                                                     var combine = new LogicalAndFilter(new List<ElementFilter>()
-                                                            {
-                                                                allelement,filter
-                                                            });
+                                                    {
+                                                        allelement,filter
+                                                    });
 
                                                     var elesIntersect = new FilteredElementCollector(doc)
                                                         .WhereElementIsNotElementType()
