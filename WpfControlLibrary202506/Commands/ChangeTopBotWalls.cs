@@ -256,7 +256,6 @@ namespace WpfControlLibrary202506.Commands
                                                                 //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
                                                                 list_double.Add(floorBottomElevation);
                                                             }
-
                                                         }
                                                         double maxBottomElevation = list_double.Max();
 
@@ -267,6 +266,37 @@ namespace WpfControlLibrary202506.Commands
                                                         if (topOffsetParam != null && !topOffsetParam.IsReadOnly)
                                                         {
                                                             topOffsetParam.Set(offset);
+                                                        }
+
+                                                        foreach (Floor floor in elesIntersect)
+                                                        {
+                                                            // Level match
+                                                            ElementId lvlId = floor.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                            // Workset match
+                                                            Workset ws = doc.GetWorksetTable().GetWorkset(floor.WorksetId);
+                                                            if (lvlId == targetLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
+                                                            {
+                                                                double thickness = maxBottomElevation - GetFloorBottomElevationGeometry(floor);
+                                                                if (thickness > 0)
+                                                                {
+                                                                    // Create solid from floor profile
+                                                                    // Get profile
+                                                                    IList<CurveLoop> profileLoops = GetFloorProfile(floor);
+                                                                    if (profileLoops == null) return;
+
+                                                                    // Create solid
+                                                                    Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness);
+
+                                                                    // Move it to correct elevation (bottom face position)
+                                                                    Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, maxBottomElevation));
+                                                                    Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
+
+                                                                    //get DirectShape
+                                                                    GeometryObject[] geosolid = new GeometryObject[] { floorSolid };
+                                                                    DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                                                                    ds.SetShape(geosolid);
+                                                                }
+                                                            }
                                                         }
                                                     }
 
@@ -335,7 +365,6 @@ namespace WpfControlLibrary202506.Commands
                                                             //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
                                                             _list_double.Add(floorTopElevation);
                                                         }
-
                                                     }
                                                     double _minTopElevation = _list_double.Min();
 
@@ -391,7 +420,6 @@ namespace WpfControlLibrary202506.Commands
                                                                 //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
                                                                 list_double.Add(floorTopElevation);
                                                             }
-
                                                         }
                                                         double minTopElevation = list_double.Min();
 
