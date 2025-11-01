@@ -291,12 +291,46 @@ namespace WpfControlLibrary202506.Commands
                                                                     Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, maxBottomElevation));
                                                                     Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
 
+                                                                    Solid wallSolid = GetSolid(wall);
+                                                                    Solid testSolid = BooleanOperationsUtils.ExecuteBooleanOperation(wallSolid, floorSolid, BooleanOperationsType.Difference);
+
                                                                     //get DirectShape
-                                                                    GeometryObject[] geosolid = new GeometryObject[] { floorSolid };
+                                                                    GeometryObject[] geosolid = new GeometryObject[] { testSolid };
                                                                     DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
                                                                     ds.SetShape(geosolid);
 
-                                                                    EditWallProfileBySolid(doc, wall, floorSolid);
+                                                                    //// Step 3: Get wall solid
+                                                                    //Solid wallSolid = GetSolid(wall);
+                                                                    //if (wallSolid == null)
+                                                                    //{
+                                                                    //    TaskDialog.Show("Error", "Could not get wall solid.");
+                                                                    //    return;
+                                                                    //}
+
+                                                                    //// Step 4: Subtract all floor solids
+                                                                    //try
+                                                                    //{
+                                                                    //    Solid resultSolid = BooleanOperationsUtils.ExecuteBooleanOperation(wallSolid, floorSolid, BooleanOperationsType.Difference);
+                                                                    //    if (resultSolid != null)
+                                                                    //    {
+                                                                    //        //// Step 5: Get largest planar face parallel to wall face
+                                                                    //        //PlanarFace face = GetLargestVerticalFace(resultSolid, wall);
+                                                                    //        //if (face == null)
+                                                                    //        //{
+                                                                    //        //    TaskDialog.Show("Error", "Failed to find new wall profile face.");
+                                                                    //        //    return;
+                                                                    //        //}
+                                                                    //        //// Step 6: Extract edge curves from face
+                                                                    //        //CurveLoop loop = face.GetEdgesAsCurveLoops().OrderByDescending(l => l.GetExactLength()).First();
+                                                                    //        //// Step 7: Edit wall profile (replace existing sketch)
+                                                                    //        //ReplaceWallProfile(doc, wall, loop);
+                                                                    //        //TaskDialog.Show("Done", "Wall profile updated.");
+
+                                                                    //        TaskDialog.Show("Error", resultSolid.Volume.ToString());
+                                                                    //    }
+                                                                    //}
+                                                                    //catch { }
+
                                                                 }
                                                             }
                                                         }
@@ -464,251 +498,75 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
-        public void EditWallProfileBySolid(Document doc, Wall wall, Solid solid)
+        private PlanarFace GetLargestVerticalFace(Solid solid, Wall wall)
         {
-            Solid wallSolid = GetWallSolid(wall);
+            LocationCurve lc = wall.Location as LocationCurve;
+            XYZ dir = (lc.Curve.GetEndPoint(1) - lc.Curve.GetEndPoint(0)).Normalize();
 
-            if (wallSolid == null || solid == null)
-            {
-                TaskDialog.Show("Error", "Invalid geometry for wall or cutting element.");
-                return;
-            }
-
-            Solid resultSolid = GetWallAfterCut(wallSolid, solid);
-            if (resultSolid == null)
-            {
-                TaskDialog.Show("Error", "Boolean operation failed.");
-                return;
-            }
-
-            List<CurveLoop> newProfile = GetWallProfileFromSolid(resultSolid, wall);
-            if (newProfile == null || newProfile.Count < 3)
-            {
-                TaskDialog.Show("Error", "Failed to extract wall profile.");
-                return;
-            }
-
-            //CurveLoop loop = new CurveLoop();
-            //foreach (Curve c in newProfile)
-            //{
-            //    loop.Append(c);
-            //}
-
-            //ApplyNewProfile(doc, wall, (CurveLoop)newProfile);
-        }
-
-        private void EditWallProfile(Document doc, Wall wall, IEnumerable<Curve> newProfile)
-        {
-            ElementId sketchId = wall
-                .GetDependentElements(new ElementClassFilter(typeof(Sketch)))
-                .FirstOrDefault();
-
-            if (sketchId == ElementId.InvalidElementId)
-            {
-                TaskDialog.Show("Error", "This wall does not have an editable profile.");
-                return;
-            }
-
-            Sketch sketch = doc.GetElement(sketchId) as Sketch;
-            if (sketch == null) return;
-
-            using (Transaction t = new Transaction(doc, "Edit Wall Profile by Solid"))
-            {
-                t.Start();
-
-                // Delete old sketch curves
-                if (sketch != null)
-                {
-                    IList<CurveArray> profiles = (IList<CurveArray>)sketch.Profile; // outer & inner loops
-                    foreach (CurveArray curveArray in profiles)
-                    {
-                        doc.Delete((ICollection<ElementId>)curveArray);
-                    }
-                }
-
-                // Create new sketch curves on same sketch plane
-                SketchPlane plane = sketch.SketchPlane;
-
-                foreach (Curve c in newProfile)
-                {
-                    if (c != null && c.IsBound)
-                        doc.Create.NewModelCurve(c, plane);
-                }
-
-                t.Commit();
-            }
-        }
-
-
-        private Solid GetWallSolid(Wall wall)
-        {
-            Options opt = new Options { ComputeReferences = true, DetailLevel = ViewDetailLevel.Fine };
-            GeometryElement geoElem = wall.get_Geometry(opt);
-
-            foreach (GeometryObject obj in geoElem)
-            {
-                if (obj is Solid s && s.Volume > 1e-6)
-                    return s;
-            }
-            return null;
-        }
-
-
-
-        private List<Curve> GetFrontFaceProfile(Solid solid, Wall wall)
-        {
-            if (solid == null) return new List<Curve>();
-
-            XYZ wallNormal = wall.Orientation; // wall front normal
-            Face frontFace = null;
-            double maxDot = -1;
+            PlanarFace bestFace = null;
+            double maxArea = 0;
 
             foreach (Face f in solid.Faces)
             {
-                XYZ n = f.ComputeNormal(new UV(0.5, 0.5));
-                double dot = n.DotProduct(wallNormal);
-                if (dot > maxDot)
+                if (f is PlanarFace pf)
                 {
-                    maxDot = dot;
-                    frontFace = f;
-                }
-            }
-
-            if (frontFace == null)
-                return new List<Curve>();
-
-            // Get outer loop (the visible profile)
-            List<CurveLoop> loops = frontFace.GetEdgesAsCurveLoops().ToList();
-            if (loops.Count == 0) return new List<Curve>();
-
-            CurveLoop mainLoop = loops
-                .OrderByDescending(l => l.GetExactLength())
-                .First();
-
-            return mainLoop.ToList();
-        }
-
-
-        Solid GetWallAfterCut(Solid wallSolid, Solid cutSolid)
-        {
-            try
-            {
-                return BooleanOperationsUtils.ExecuteBooleanOperation(
-                    wallSolid,
-                    cutSolid,
-                    BooleanOperationsType.Difference);
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        private List<CurveLoop> GetWallProfileFromSolid(Solid solid, Wall wall)
-        {
-            List<CurveLoop> loops = new List<CurveLoop>();
-            if (solid == null) return loops;
-
-            // Wall orientation direction (normal to wall)
-            XYZ wallNormal = wall.Orientation;
-
-            Face targetFace = null;
-            double maxDot = -1;
-
-            foreach (Face f in solid.Faces)
-            {
-                // Pick face roughly parallel to wall front face
-                XYZ fn = f.ComputeNormal(new UV(0.5, 0.5));
-                double dot = Math.Abs(fn.DotProduct(wallNormal));
-                if (dot > maxDot)
-                {
-                    maxDot = dot;
-                    targetFace = f;
-                }
-            }
-
-            if (targetFace != null)
-            {
-                foreach (CurveLoop loop in targetFace.GetEdgesAsCurveLoops())
-                    loops.Add(loop);
-            }
-
-            return loops;
-        }
-
-
-        CurveLoop GetWallProfile(Wall wall)
-        {
-            Options opt = new Options();
-            opt.ComputeReferences = true;
-            GeometryElement geoElem = wall.get_Geometry(opt);
-
-            foreach (GeometryObject obj in geoElem)
-            {
-                Solid solid = obj as Solid;
-                if (solid != null && solid.Faces.Size > 0)
-                {
-                    // Find the exterior face of the wall
-                    Face exteriorFace = solid.Faces.Cast<Face>()
-                        .FirstOrDefault(f => f is PlanarFace && f.Reference != null);
-
-                    if (exteriorFace != null)
+                    XYZ n = pf.FaceNormal;
+                    // check vertical face (dot with Z ~ 0)
+                    if (Math.Abs(n.Z) < 0.1)
                     {
-                        // Extract its outer edge loop
-                        EdgeArrayArray edgeArrays = exteriorFace.EdgeLoops;
-                        foreach (EdgeArray ea in edgeArrays)
+                        double area = pf.Area;
+                        if (area > maxArea)
                         {
-                            CurveLoop loop = new CurveLoop();
-                            foreach (Edge e in ea)
-                            {
-                                loop.Append(e.AsCurve());
-                            }
-                            return loop;
+                            bestFace = pf;
+                            maxArea = area;
                         }
                     }
                 }
             }
-
-            return null;
+            return bestFace;
         }
-
-        void ApplyNewProfile(Document doc, Wall wall, CurveLoop newProfile)
+        private void ReplaceWallProfile(Document doc, Wall wall, CurveLoop newLoop)
         {
-            using (Transaction tx = new Transaction(doc, "Edit Wall Profile"))
+            if (wall.SketchId == ElementId.InvalidElementId)
+            {
+                TaskDialog.Show("Warning", "Wall has no editable sketch (was not edited before).");
+                return;
+            }
+
+            Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+            if (sketch == null) return;
+
+            using (Transaction tx = new Transaction(doc, "Replace Wall Profile"))
             {
                 tx.Start();
 
-                // Open wall’s sketch edit mode
-                Sketch sketch = wall.SketchId != ElementId.InvalidElementId
-                    ? doc.GetElement(wall.SketchId) as Sketch
-                    : null;
+                // delete old model curves
+                IList<ElementId> dependents = sketch.GetDependentElements(new ElementClassFilter(typeof(ModelCurve)));
+                foreach (ElementId id in dependents)
+                    doc.Delete(id);
 
-                if (sketch == null)
+                // create new curves
+                SketchPlane skPlane = sketch.SketchPlane;
+                foreach (Curve c in newLoop)
                 {
-                    TaskDialog.Show("Error", "Wall does not have an editable profile.");
-                    tx.RollBack();
-                    return;
-                }
-
-                // Delete old profile curves
-                foreach (ModelCurve mc in sketch.Profile.Cast<CurveArray>().SelectMany(ca => ca.Cast<ModelCurve>()))
-                {
-                    doc.Delete(mc.Id);
-                }
-
-                // Add new curves as sketch lines
-                Plane plane = sketch.SketchPlane.GetPlane();
-
-                foreach (Curve c in newProfile)
-                {
-                    SketchPlane sp = sketch.SketchPlane;
-                    doc.Create.NewModelCurve(c, sp);
+                    Curve projected = ProjectToPlane(c, skPlane.GetPlane());
+                    doc.Create.NewModelCurve(projected, skPlane);
                 }
 
                 tx.Commit();
             }
         }
+        private Curve ProjectToPlane(Curve c, Plane plane)
+        {
+            XYZ p0 = c.GetEndPoint(0);
+            XYZ p1 = c.GetEndPoint(1);
+            XYZ n = plane.Normal;
+            XYZ o = plane.Origin;
 
+            XYZ p0p = p0 - n * n.DotProduct(p0 - o);
+            XYZ p1p = p1 - n * n.DotProduct(p1 - o);
+            return Line.CreateBound(p0p, p1p);
+        }
 
         Solid CreateSolidFromFloorProfile(IList<CurveLoop> profileLoops, double thickness)
         {
