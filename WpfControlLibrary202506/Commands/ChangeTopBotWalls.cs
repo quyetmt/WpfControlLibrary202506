@@ -638,6 +638,8 @@ namespace WpfControlLibrary202506.Commands
             {
                 tx.Start();
 
+                SketchEditScope ses = new SketchEditScope(doc, "Edit Wall Profile");
+
                 // Open wall’s sketch edit mode
                 Sketch sketch = wall.SketchId != ElementId.InvalidElementId
                     ? doc.GetElement(wall.SketchId) as Sketch
