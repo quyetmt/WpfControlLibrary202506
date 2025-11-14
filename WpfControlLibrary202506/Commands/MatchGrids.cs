@@ -141,16 +141,13 @@ namespace WpfControlLibrary202506.Commands
 
                                     DatumPlaneSpecsInView gridSpecs = new DatumPlaneSpecsInView(grid, ViewSelected);
 
-                                    //Switch to 2D in both views
-                                    gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
-                                    gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
-                                    grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
-                                    grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+                                    ////Switch to 2D in both views
+                                    //gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                    //gridSpecs.SelectedDatumPlane.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+                                    //grid.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                    //grid.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
-                                    // Only proceed if the grid has 2D extents in the source view
-                                    if (gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
-                                        gridSpecs.SelectedDatumPlane.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
-                                        continue;
+
 
                                     // Points from datum plane in grid template and destination grid
                                     XYZ matchOrigin = GetPointInCurve(view_Target, grid);
@@ -211,16 +208,16 @@ namespace WpfControlLibrary202506.Commands
                             {
                                 if (!level.CanBeHidden(view_Target)) continue;
 
-                                //Switch to 2D in both views
-                                level.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
-                                level.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
-                                level.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
-                                level.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
+                                ////Switch to 2D in both views
+                                //level.SetDatumExtentType(DatumEnds.End0, ViewSelected, DatumExtentType.ViewSpecific);
+                                //level.SetDatumExtentType(DatumEnds.End1, ViewSelected, DatumExtentType.ViewSpecific);
+                                //level.SetDatumExtentType(DatumEnds.End0, view_Target, DatumExtentType.ViewSpecific);
+                                //level.SetDatumExtentType(DatumEnds.End1, view_Target, DatumExtentType.ViewSpecific);
 
-                                // Only proceed if the grid has 2D extents in the source view
-                                if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
-                                    level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
-                                    continue;
+                                //// Only proceed if the grid has 2D extents in the source view
+                                //if (level.GetDatumExtentTypeInView(DatumEnds.End0, ViewSelected) != DatumExtentType.ViewSpecific ||
+                                //    level.GetDatumExtentTypeInView(DatumEnds.End1, ViewSelected) != DatumExtentType.ViewSpecific)
+                                //    continue;
 
                                 DatumPlaneSpecsInView levelSpecs = new DatumPlaneSpecsInView(level, ViewSelected);
 
