@@ -550,7 +550,7 @@ namespace WpfControlLibrary202506.Commands
         public void CutWallByMultipleFloors(Document doc, Wall wall, List<Floor> floors)
         {
             // Ensure wall already has an editable profile
-            Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+            Sketch sketch = GetWallProfileSketch(wall, doc);
             if (sketch == null)
             {
                 TaskDialog.Show("Error", "This wall does not have an edit profile.");
@@ -583,9 +583,19 @@ namespace WpfControlLibrary202506.Commands
             }
 
             // Finish edit profile
-            ses.Commit((IFailuresPreprocessor)wall.Id);
+            //ses.Commit((IFailuresPreprocessor)wall.Id);
+
+            ses.Commit();
         }
 
+        Sketch GetWallProfileSketch(Wall wall, Document doc)
+        {
+            ElementId sketchId = wall.SketchId;
+            if (sketchId == ElementId.InvalidElementId)
+                return null;
+
+            return doc.GetElement(sketchId) as Sketch;
+        }
 
         IList<CurveLoop> GetCutProfileFromFloors(Wall wall, List<Floor> floors)
         {
