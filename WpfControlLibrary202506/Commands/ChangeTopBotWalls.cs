@@ -545,6 +545,172 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
+        public void CutWallByMultipleFloors(Document doc, Wall wall, List<Floor> floors)
+        {
+            // Ensure wall already has an editable profile
+            Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+            if (sketch == null)
+            {
+                TaskDialog.Show("Error", "This wall does not have an edit profile.");
+                return;
+            }
+
+            // Start edit profile session
+            SketchEditScope ses = new SketchEditScope(doc, "Cut Wall Profile by Floors");
+            ses.Start(wall.Id);
+
+            using (Transaction trans = new Transaction(doc, "Modify Wall Profile"))
+            {
+                trans.Start();
+
+                // Compute combined profile cut from all floors
+                IList<CurveLoop> newProfile = GetCutProfileFromFloors(wall, floors);
+
+                if (newProfile == null || newProfile.Count == 0)
+                {
+                    TaskDialog.Show("Warning", "No floor intersection detected.");
+                    trans.RollBack();
+                    ses.Cancel();
+                    return;
+                }
+
+                // Replace existing sketch geometry
+                ReplaceSketchProfile(doc, sketch, newProfile);
+
+                trans.Commit();
+            }
+
+            // Finish edit profile
+            ses.Commit(new SketchEditScope.MergeChanges());
+        }
+
+
+        IList<CurveLoop> GetCutProfileFromFloors(Wall wall, List<Floor> floors)
+        {
+            Options opt = new Options();
+            opt.ComputeReferences = true;
+
+            // Get wall solid
+            Solid wallSolid = null;
+            foreach (var g in wall.get_Geometry(opt))
+                if (g is Solid s && s.Volume > 0)
+                {
+                    wallSolid = s;
+                    break;
+                }
+
+            if (wallSolid == null) return null;
+
+            // Combine floor solids
+            Solid floorsUnion = null;
+
+            foreach (Floor floor in floors)
+            {
+                Solid floorSolid = null;
+                foreach (var g in floor.get_Geometry(opt))
+                    if (g is Solid s && s.Volume > 0)
+                    {
+                        floorSolid = s;
+                        break;
+                    }
+
+                if (floorSolid == null) continue;
+
+                if (floorsUnion == null)
+                    floorsUnion = floorSolid;
+                else
+                    floorsUnion = BooleanOperationsUtils.ExecuteBooleanOperation(
+                        floorsUnion,
+                        floorSolid,
+                        BooleanOperationsType.Union);
+            }
+
+            // No floors intersected
+            if (floorsUnion == null) return null;
+
+            // Intersect wall with combined floor solid
+            Solid difference = BooleanOperationsUtils.ExecuteBooleanOperation(
+                wallSolid,
+                floorsUnion,
+                BooleanOperationsType.Difference);
+
+            // --- Convert intersection edges to curve loops ---
+            IList<CurveLoop> allLoops = ConvertSolidToCurveLoops(difference);
+
+            // Convert intersection edges to profile loops
+            return allLoops;
+        }
+
+        public static IList<CurveLoop> ConvertSolidToCurveLoops(Solid solid)
+        {
+            IList<CurveLoop> loops = new List<CurveLoop>();
+
+            foreach (Face face in solid.Faces)
+            {
+                // For wall profile editing we only want vertical faces touching the sketch plane,
+                // but for now we get all closed loops of each face.
+                foreach (EdgeArray edgeArray in face.EdgeLoops)
+                {
+                    CurveLoop loop = new CurveLoop();
+
+                    foreach (Edge edge in edgeArray)
+                    {
+                        Curve c = edge.AsCurve();
+                        loop.Append(c);
+                    }
+
+                    if (loop.IsOpen() == false)
+                        loops.Add(loop);
+                }
+            }
+
+            return loops;
+        }
+
+        void ReplaceSketchProfile(Document doc, Sketch sketch, IList<CurveLoop> newLoops)
+        {
+            // Delete old curves
+            foreach (ElementId curveArrayId in sketch.Profile)
+                doc.Delete(curveArrayId);
+
+            // Add new profile loops
+            foreach (CurveLoop loop in newLoops)
+            {
+                CurveArray arr = new CurveArray();
+                foreach (Curve c in loop)
+                    arr.Append(c);
+                sketch.Profile.Append(arr);
+            }
+        }
+
+        private void EditWallProfileBySolid(Document doc, Wall wall, Solid cutSolid)
+        {
+            // Step 3: Get wall solid
+            Solid wallSolid = GetSolid(wall);
+            if (wallSolid == null)
+            {
+                TaskDialog.Show("Error", "Could not get wall solid.");
+                return;
+            }
+            // Step 4: Subtract all floor solids
+            Solid resultSolid = SubtractSolid(wallSolid, cutSolid);
+            if (resultSolid != null)
+            {
+                // Step 5: Get largest planar face parallel to wall face
+                PlanarFace face = GetLargestVerticalFace(resultSolid, wall);
+                if (face == null)
+                {
+                    TaskDialog.Show("Error", "Failed to find new wall profile face.");
+                    return;
+                }
+                // Step 6: Extract edge curves from face
+                CurveLoop newLoop = face.GetEdgesAsCurveLoops().OrderByDescending(l => l.GetExactLength()).First();
+                // Step 7: Edit wall profile (replace existing sketch)
+                ReplaceWallProfile(doc, wall, newLoop);
+                //TaskDialog.Show("Done", "Wall profile updated.");
+            }
+        }
+
         private Solid SubtractSolid(Solid wallSolid, Solid cutSolid)
         {
             try
@@ -559,160 +725,6 @@ namespace WpfControlLibrary202506.Commands
                 return null;
             }
         }
-
-
-        private List<Curve> GetFrontFaceProfile(Solid solid, Wall wall)
-        {
-            if (solid == null) return new List<Curve>();
-
-            XYZ wallNormal = wall.Orientation; // wall front normal
-            Face frontFace = null;
-            double maxDot = -1;
-
-            foreach (Face f in solid.Faces)
-            {
-                XYZ n = f.ComputeNormal(new UV(0.5, 0.5));
-                double dot = n.DotProduct(wallNormal);
-                if (dot > maxDot)
-                {
-                    maxDot = dot;
-                    frontFace = f;
-                }
-            }
-
-            if (frontFace == null)
-                return new List<Curve>();
-
-            // Get outer loop (the visible profile)
-            List<CurveLoop> loops = frontFace.GetEdgesAsCurveLoops().ToList();
-            if (loops.Count == 0) return new List<Curve>();
-
-            CurveLoop mainLoop = loops
-                .OrderByDescending(l => l.GetExactLength())
-                .First();
-
-            return mainLoop.ToList();
-        }
-
-        private void EditWallProfile(Document doc, Wall wall, IEnumerable<Curve> newProfile)
-        {
-            ElementId sketchId = wall
-                .GetDependentElements(new ElementClassFilter(typeof(Sketch)))
-                .FirstOrDefault();
-
-            if (sketchId == ElementId.InvalidElementId)
-            {
-                TaskDialog.Show("Error", "This wall does not have an editable profile.");
-                return;
-            }
-
-            Sketch sketch = doc.GetElement(sketchId) as Sketch;
-            if (sketch == null) return;
-
-            using (Transaction t = new Transaction(doc, "Edit Wall Profile by Solid"))
-            {
-                t.Start();
-
-                // Delete old sketch curves
-                foreach (CurveArray curveArray in sketch.Profile)
-                {
-                    foreach (ModelCurve mc in curveArray)
-                    {
-                        doc.Delete(mc.Id);
-                    }
-                }
-
-                // Create new sketch curves on same sketch plane
-                SketchPlane plane = sketch.SketchPlane;
-
-                foreach (Curve c in newProfile)
-                {
-                    if (c != null && c.IsBound)
-                        doc.Create.NewModelCurve(c, plane);
-                }
-
-                t.Commit();
-            }
-        }
-        public void ApplyNewProfile(Document doc, Wall wall, CurveLoop newProfile)
-        {
-            using (Transaction tx = new Transaction(doc, "Edit Wall Profile"))
-            {
-                tx.Start();
-
-                SketchEditScope ses = new SketchEditScope(doc, "Edit Wall Profile");
-
-                // Open wall’s sketch edit mode
-                Sketch sketch = wall.SketchId != ElementId.InvalidElementId
-                    ? doc.GetElement(wall.SketchId) as Sketch
-                    : null;
-
-                //if (sketch == null)
-                //{
-                //    TaskDialog.Show("Error", "Wall does not have an editable profile.");
-                //    tx.RollBack();
-                //    return;
-                //}
-
-                //// Delete old profile curves
-                //foreach (ModelCurve mc in sketch.Profile.Cast<CurveArray>().SelectMany(ca => ca.Cast<ModelCurve>()))
-                //{
-                //    doc.Delete(mc.Id);
-                //}
-
-                if (wall.SketchId != ElementId.InvalidElementId)
-                {
-                    doc.Delete(wall.SketchId);
-                }
-
-                // Add new curves as sketch lines
-                Plane plane = sketch.SketchPlane.GetPlane();
-
-                foreach (Curve c in newProfile)
-                {
-                    SketchPlane sp = sketch.SketchPlane;
-                    doc.Create.NewModelCurve(c, sp);
-                }
-
-                tx.Commit();
-            }
-        }
-
-
-        public void EditWallProfileBySolid(Document doc, Wall wall, Solid solid)
-        {
-            Solid wallSolid = GetSolid(wall);
-            Solid cutSolid = solid;
-
-            if (wallSolid == null || cutSolid == null)
-            {
-                TaskDialog.Show("Error", "Invalid geometry for wall or cutting element.");
-                return;
-            }
-
-            Solid resultSolid = SubtractSolid(wallSolid, cutSolid);
-            if (resultSolid == null)
-            {
-                TaskDialog.Show("Error", "Boolean operation failed.");
-                return;
-            }
-
-            List<Curve> newProfile = GetFrontFaceProfile(resultSolid, wall);
-            if (newProfile == null || newProfile.Count < 3)
-            {
-                TaskDialog.Show("Error", "Failed to extract wall profile.");
-                return;
-            }
-
-            CurveLoop loop = new CurveLoop();
-            foreach (Curve c in newProfile)
-            {
-                loop.Append(c);
-            }
-
-            ApplyNewProfile(doc, wall, loop);
-        }
-
 
         private Solid UnionAllSolids(List<Solid> solids)
         {
@@ -781,10 +793,11 @@ namespace WpfControlLibrary202506.Commands
             {
                 tx.Start();
 
-                // delete old model curves
-                IList<ElementId> dependents = sketch.GetDependentElements(new ElementClassFilter(typeof(ModelCurve)));
-                foreach (ElementId id in dependents)
-                    doc.Delete(id);
+                // If wall already has Edit Profile → remove old sketch
+                if (wall.SketchId != ElementId.InvalidElementId)
+                {
+                    doc.Delete(wall.SketchId);
+                }
 
                 // create new curves
                 SketchPlane skPlane = sketch.SketchPlane;
