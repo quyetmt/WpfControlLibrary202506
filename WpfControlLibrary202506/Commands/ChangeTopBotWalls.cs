@@ -352,6 +352,8 @@ namespace WpfControlLibrary202506.Commands
 
                                                         EditWallProfileBySolid(doc, wall, floorAllSolid);
 
+                                                        doc.Regenerate();
+
                                                         //// Step 4: Subtract all floor solids
                                                         //try
                                                         //{
@@ -632,7 +634,7 @@ namespace WpfControlLibrary202506.Commands
                 t.Commit();
             }
         }
-        void ApplyNewProfile(Document doc, Wall wall, CurveLoop newProfile)
+        public void ApplyNewProfile(Document doc, Wall wall, CurveLoop newProfile)
         {
             using (Transaction tx = new Transaction(doc, "Edit Wall Profile"))
             {
@@ -645,17 +647,22 @@ namespace WpfControlLibrary202506.Commands
                     ? doc.GetElement(wall.SketchId) as Sketch
                     : null;
 
-                if (sketch == null)
-                {
-                    TaskDialog.Show("Error", "Wall does not have an editable profile.");
-                    tx.RollBack();
-                    return;
-                }
+                //if (sketch == null)
+                //{
+                //    TaskDialog.Show("Error", "Wall does not have an editable profile.");
+                //    tx.RollBack();
+                //    return;
+                //}
 
-                // Delete old profile curves
-                foreach (ModelCurve mc in sketch.Profile.Cast<CurveArray>().SelectMany(ca => ca.Cast<ModelCurve>()))
+                //// Delete old profile curves
+                //foreach (ModelCurve mc in sketch.Profile.Cast<CurveArray>().SelectMany(ca => ca.Cast<ModelCurve>()))
+                //{
+                //    doc.Delete(mc.Id);
+                //}
+
+                if (wall.SketchId != ElementId.InvalidElementId)
                 {
-                    doc.Delete(mc.Id);
+                    doc.Delete(wall.SketchId);
                 }
 
                 // Add new curves as sketch lines
