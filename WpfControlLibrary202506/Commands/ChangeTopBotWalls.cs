@@ -583,7 +583,7 @@ namespace WpfControlLibrary202506.Commands
             }
 
             // Finish edit profile
-            ses.Commit(new SketchEditScope.MergeChanges());
+            ses.Commit((IFailuresPreprocessor)wall.Id);
         }
 
 
