@@ -371,6 +371,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\MatchGrid_30.png" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\ChangeTopBotWalls.png" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>copy "$(TargetDir)"."" "$(ProgramData)\Autodesk\Revit\Addins\2024\</PostBuildEvent>
