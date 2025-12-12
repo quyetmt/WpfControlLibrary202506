@@ -278,6 +278,8 @@ namespace WpfControlLibrary202506.Commands
                                                             return;
                                                         }
 
+                                                        CutWallByMultipleFloors(doc, wall, floors);
+
                                                         foreach (Floor floor in elesIntersect)
                                                         {
                                                             // Level match
@@ -350,9 +352,9 @@ namespace WpfControlLibrary202506.Commands
 
                                                         Solid floorAllSolid = UnionAllSolids(allSolid);
 
-                                                        EditWallProfileBySolid(doc, wall, floorAllSolid);
+                                                        //EditWallProfileBySolid(doc, wall, floorAllSolid);
 
-                                                        doc.Regenerate();
+                                                        //doc.Regenerate();
 
                                                         //// Step 4: Subtract all floor solids
                                                         //try
