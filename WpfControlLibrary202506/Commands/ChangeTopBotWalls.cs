@@ -280,6 +280,7 @@ namespace WpfControlLibrary202506.Commands
 
                                                         CutWallByMultipleFloors(doc, wall, floors);
 
+
                                                         foreach (Floor floor in elesIntersect)
                                                         {
                                                             // Level match
@@ -547,10 +548,64 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
+        public void ApplyNewWallProfile(Document doc, Wall wall, CurveArrArray profile)
+        {
+            using (Transaction t = new Transaction(doc, "Apply New Wall Profile"))
+            {
+                t.Start();
+
+                // If wall already has Edit Profile → remove old sketch
+                if (wall.SketchId != ElementId.InvalidElementId)
+                {
+                    doc.Delete(wall.SketchId);
+                }
+
+                // 1. Create sketch plane on wall
+                LocationCurve lc = wall.Location as LocationCurve;
+                Curve line = lc.Curve;
+
+                XYZ p0 = line.GetEndPoint(0);
+                XYZ p1 = line.GetEndPoint(1);
+
+                XYZ wallDir = (p1 - p0).Normalize();
+                XYZ normal = wallDir.CrossProduct(XYZ.BasisZ).Normalize();
+
+                Plane plane = Plane.CreateByNormalAndOrigin(normal, p0);
+                SketchPlane skPlane = SketchPlane.Create(doc, plane);
+
+                // 2. Apply profile
+                Sketch sketch = wall.CreateProfileSketch();
+                if (sketch != null)
+                {
+                    // Clear the existing profile and set the new one
+                    sketch.Profile.Clear();
+                    for (int i = 0; i < profile.Size; i++)
+                    {
+                        sketch.Profile.Append(profile.get_Item(i));
+                    }
+                }
+
+                doc.Regenerate();
+                t.Commit();
+            }
+        }
+
+
         public void CutWallByMultipleFloors(Document doc, Wall wall, List<Floor> floors)
         {
-            // 1. Ensure wall already has editable profile
-            Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+            //// 1. Ensure wall already has editable profile
+            //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+
+            Sketch sketch = wall.CreateProfileSketch();
+            // If wall already has Edit Profile → remove old sketch
+            if (wall.SketchId != ElementId.InvalidElementId)
+            {
+                doc.Delete(wall.SketchId);
+            }
+
+            //// 1. Ensure wall already has editable profile
+            //Sketch sketch = GetWallProfileSketch(wall, doc);
+
             if (sketch == null)
             {
                 TaskDialog.Show("Error", "This wall does not have an Edit Profile.");
@@ -576,14 +631,25 @@ namespace WpfControlLibrary202506.Commands
                     return;
                 }
 
-                // 4. Replace old sketch profile with the new one
-                ReplaceSketchProfile(doc, sketch, profileLoops);
+                //// 4. Replace old sketch profile with the new one
+                //ReplaceSketchProfile(doc, sketch, profileLoops);
+
+                ApplyNewWallProfile(doc, wall, (CurveArrArray)profileLoops);
 
                 t.Commit();
             }
 
             // 5. Finish
-            scope.Commit(null);
+            scope.Commit(new FailuresPreprocessor());
+        }
+
+        // A simple FailuresPreprocessor class to handle potential regeneration failures
+        public class FailuresPreprocessor : IFailuresPreprocessor
+        {
+            public FailureProcessingResult PreprocessFailures(FailuresAccessor failuresAccessor)
+            {
+                return FailureProcessingResult.Continue; // Continue processing even if warnings occur
+            }
         }
 
 
@@ -637,29 +703,61 @@ namespace WpfControlLibrary202506.Commands
             if (intersection == null || intersection.Edges.Size == 0)
                 return null;
 
-            // --- 4. Extract new wall profile (outer planar face) ---
-            PlanarFace outerFace = GetLargestVerticalFace(intersection, wall);
-            if (outerFace == null)
+            //// --- 4. Extract new wall profile (outer planar face) ---
+            //PlanarFace outerFace = GetLargestVerticalFace(intersection, wall);
+            //if (outerFace == null)
+            //{
+            //    TaskDialog.Show("Error", "Cannot find outer planar face of wall.");
+            //    return null;
+            //}
+
+            //CurveLoop loop = outerFace.GetEdgesAsCurveLoops()
+            //                          .OrderByDescending(l => l.GetExactLength())
+            //                          .FirstOrDefault();
+
+            //if (loop == null)
+            //{
+            //    TaskDialog.Show("Error", "Cannot extract wall profile.");
+            //    return null;
+            //}
+
+            //List<CurveLoop> allLoops = new List<CurveLoop> { loop };
+
+            //// --- Filter loops to the wall sketch plane ---
+            //Plane sketchPlane = sketch.SketchPlane.GetPlane();
+            //IList<CurveLoop> profileLoops = FilterLoopsToSketchPlane(allLoops, sketchPlane);
+
+            List<PlanarFace> profileFaces = new List<PlanarFace>();
+
+            foreach (Face face in intersection.Faces)
             {
-                TaskDialog.Show("Error", "Cannot find outer planar face of wall.");
-                return null;
+                if (face is PlanarFace pf)
+                {
+                    // Vertical face
+                    if (Math.Abs(pf.FaceNormal.Z) < 0.01)
+                    {
+                        profileFaces.Add(pf);
+                    }
+                }
             }
 
-            CurveLoop loop = outerFace.GetEdgesAsCurveLoops()
-                                      .OrderByDescending(l => l.GetExactLength())
-                                      .FirstOrDefault();
+            List<CurveLoop> profileLoops = new List<CurveLoop>();
 
-            if (loop == null)
+            foreach (PlanarFace face in profileFaces)
             {
-                TaskDialog.Show("Error", "Cannot extract wall profile.");
-                return null;
+                foreach (EdgeArray edgeArray in face.EdgeLoops)
+                {
+                    List<Curve> curves = new List<Curve>();
+
+                    foreach (Edge e in edgeArray)
+                        curves.Add(e.AsCurve());
+
+                    CurveLoop loop = CurveLoop.Create(curves);
+
+                    if (!loop.IsOpen())
+                        profileLoops.Add(loop);
+                }
             }
-
-            List<CurveLoop> allLoops = new List<CurveLoop> { loop };
-
-            // --- Filter loops to the wall sketch plane ---
-            Plane sketchPlane = sketch.SketchPlane.GetPlane();
-            IList<CurveLoop> profileLoops = FilterLoopsToSketchPlane(allLoops, sketchPlane);
 
             return profileLoops;
         }
