@@ -278,7 +278,7 @@ namespace WpfControlLibrary202506.Commands
                                                             return;
                                                         }
 
-                                                        CutWallByMultipleFloors(doc, wall, floors);
+                                                        //CutWallByMultipleFloors(doc, wall, floors);
 
 
                                                         foreach (Floor floor in elesIntersect)
@@ -598,10 +598,7 @@ namespace WpfControlLibrary202506.Commands
 
             Sketch sketch = wall.CreateProfileSketch();
             // If wall already has Edit Profile → remove old sketch
-            if (wall.SketchId != ElementId.InvalidElementId)
-            {
-                doc.Delete(wall.SketchId);
-            }
+            sketch.Profile.Clear();
 
             //// 1. Ensure wall already has editable profile
             //Sketch sketch = GetWallProfileSketch(wall, doc);
@@ -634,7 +631,16 @@ namespace WpfControlLibrary202506.Commands
                 //// 4. Replace old sketch profile with the new one
                 //ReplaceSketchProfile(doc, sketch, profileLoops);
 
-                ApplyNewWallProfile(doc, wall, (CurveArrArray)profileLoops);
+                //ApplyNewWallProfile(doc, wall, (CurveArrArray)profileLoops);
+
+                foreach (CurveLoop loop in profileLoops)
+                {
+                    CurveArray ca = new CurveArray();
+                    foreach (Curve c in loop)
+                        ca.Append(c);
+
+                    sketch.Profile.Append(ca);
+                }
 
                 t.Commit();
             }
