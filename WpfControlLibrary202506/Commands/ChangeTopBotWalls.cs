@@ -353,37 +353,56 @@ namespace WpfControlLibrary202506.Commands
 
                                                         Solid floorAllSolid = UnionAllSolids(allSolid);
 
-                                                        //EditWallProfileBySolid(doc, wall, floorAllSolid);
+                                                        doc.Regenerate();
 
-                                                        //doc.Regenerate();
+                                                        // Step 4: Subtract all floor solids
+                                                        try
+                                                        {
+                                                            Solid resultSolid = BooleanOperationsUtils.ExecuteBooleanOperation(wallSolid, floorAllSolid, BooleanOperationsType.Difference);
 
-                                                        //// Step 4: Subtract all floor solids
-                                                        //try
-                                                        //{
-                                                        //    Solid resultSolid = BooleanOperationsUtils.ExecuteBooleanOperation(wallSolid, floorAllSolid, BooleanOperationsType.Difference);
+                                                            //get DirectShape
+                                                            GeometryObject[] geosolid = new GeometryObject[] { resultSolid };
+                                                            DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                                                            ds.SetShape(geosolid);
 
-                                                        //    //get DirectShape
-                                                        //    GeometryObject[] geosolid = new GeometryObject[] { resultSolid };
-                                                        //    DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
-                                                        //    ds.SetShape(geosolid);
+                                                            if (resultSolid != null)
+                                                            {
+                                                                List<PlanarFace> profileFaces = new List<PlanarFace>();
 
-                                                        //    if (resultSolid != null)
-                                                        //    {
-                                                        //        // Step 5: Get largest planar face parallel to wall face
-                                                        //        PlanarFace face = GetLargestVerticalFace(resultSolid, wall);
-                                                        //        if (face == null)
-                                                        //        {
-                                                        //            TaskDialog.Show("Error", "Failed to find new wall profile face.");
-                                                        //            return;
-                                                        //        }
-                                                        //        // Step 6: Extract edge curves from face
-                                                        //        CurveLoop loop = face.GetEdgesAsCurveLoops().OrderByDescending(l => l.GetExactLength()).First();
-                                                        //        // Step 7: Edit wall profile (replace existing sketch)
-                                                        //        ReplaceWallProfile(doc, wall, loop);
-                                                        //        TaskDialog.Show("Done", "Wall profile updated.");
-                                                        //    }
-                                                        //}
-                                                        //catch { }
+                                                                foreach (Face face in resultSolid.Faces)
+                                                                {
+                                                                    if (face is PlanarFace pf)
+                                                                    {
+                                                                        // Vertical face
+                                                                        if (Math.Abs(pf.FaceNormal.Z) < 0.01)
+                                                                        {
+                                                                            profileFaces.Add(pf);
+                                                                        }
+                                                                    }
+                                                                }
+
+                                                                List<CurveLoop> profileLoops = new List<CurveLoop>();
+
+                                                                foreach (PlanarFace face in profileFaces)
+                                                                {
+                                                                    foreach (EdgeArray edgeArray in face.EdgeLoops)
+                                                                    {
+                                                                        List<Curve> curves = new List<Curve>();
+
+                                                                        foreach (Edge e in edgeArray)
+                                                                            curves.Add(e.AsCurve());
+
+                                                                        CurveLoop loop = CurveLoop.Create(curves);
+
+                                                                        // With this check for a valid, closed loop:
+                                                                        if (!loop.IsOpen() && loop.NumberOfCurves() > 2)
+                                                                            profileLoops.Add(loop);
+                                                                    }
+                                                                }
+
+                                                            }
+                                                        }
+                                                        catch { }
                                                     }
 
                                                     //TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
@@ -548,6 +567,7 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
+
         public void ApplyNewWallProfile(Document doc, Wall wall, CurveArrArray profile)
         {
             using (Transaction t = new Transaction(doc, "Apply New Wall Profile"))
@@ -658,16 +678,6 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
-
-        Sketch GetWallProfileSketch(Wall wall, Document doc)
-        {
-            ElementId sketchId = wall.SketchId;
-            if (sketchId == ElementId.InvalidElementId)
-                return null;
-
-            return doc.GetElement(sketchId) as Sketch;
-        }
-
         public IList<CurveLoop> GetCutProfileFromFloors(Document doc, Wall wall, List<Floor> floors, Sketch sketch)
         {
             Options opt = new Options();
@@ -703,10 +713,10 @@ namespace WpfControlLibrary202506.Commands
             if (floorsUnion == null) return null;
 
             // --- Intersect wall with floor solids ---
-            Solid intersection = BooleanOperationsUtils.ExecuteBooleanOperation(
+            Solid difference = BooleanOperationsUtils.ExecuteBooleanOperation(
                 wallSolid, floorsUnion, BooleanOperationsType.Difference);
 
-            if (intersection == null || intersection.Edges.Size == 0)
+            if (difference == null || difference.Edges.Size == 0)
                 return null;
 
             //// --- 4. Extract new wall profile (outer planar face) ---
@@ -735,7 +745,7 @@ namespace WpfControlLibrary202506.Commands
 
             List<PlanarFace> profileFaces = new List<PlanarFace>();
 
-            foreach (Face face in intersection.Faces)
+            foreach (Face face in difference.Faces)
             {
                 if (face is PlanarFace pf)
                 {
@@ -760,11 +770,12 @@ namespace WpfControlLibrary202506.Commands
 
                     CurveLoop loop = CurveLoop.Create(curves);
 
-                    if (!loop.IsOpen())
+                    // With this check for a valid, closed loop:
+                    if (!loop.IsOpen() && loop.NumberOfCurves() > 2)
                         profileLoops.Add(loop);
                 }
             }
-
+            doc.Regenerate();
             return profileLoops;
         }
 
