@@ -367,38 +367,86 @@ namespace WpfControlLibrary202506.Commands
 
                                                             if (resultSolid != null)
                                                             {
-                                                                List<PlanarFace> profileFaces = new List<PlanarFace>();
+                                                                Face targetFace = null;
 
                                                                 foreach (Face face in resultSolid.Faces)
                                                                 {
                                                                     if (face is PlanarFace pf)
                                                                     {
-                                                                        // Vertical face
-                                                                        if (Math.Abs(pf.FaceNormal.Z) < 0.01)
+                                                                        if (pf.FaceNormal.IsAlmostEqualTo(XYZ.BasisY) || pf.FaceNormal.IsAlmostEqualTo(-XYZ.BasisY))
                                                                         {
-                                                                            profileFaces.Add(pf);
+                                                                            targetFace = pf;
+                                                                            break;
                                                                         }
                                                                     }
                                                                 }
+                                                                IList<CurveLoop> loops = targetFace.GetEdgesAsCurveLoops();
 
-                                                                List<CurveLoop> profileLoops = new List<CurveLoop>();
-
-                                                                foreach (PlanarFace face in profileFaces)
+                                                                // OUTER loop only
+                                                                CurveLoop profile = loops.OrderByDescending(l => l.GetExactLength()).First();
+                                                                using (SketchEditScope ses = new SketchEditScope(doc, "Wall Profile"))
                                                                 {
-                                                                    foreach (EdgeArray edgeArray in face.EdgeLoops)
+                                                                    ses.Start(wall.Id);
+
+                                                                    using (Transaction tx = new Transaction(doc, "Apply Profile"))
                                                                     {
-                                                                        List<Curve> curves = new List<Curve>();
+                                                                        tx.Start();
 
-                                                                        foreach (Edge e in edgeArray)
-                                                                            curves.Add(e.AsCurve());
+                                                                        Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
 
-                                                                        CurveLoop loop = CurveLoop.Create(curves);
+                                                                        // Delete old curves
+                                                                        foreach (CurveArray ca in sketch.Profile)
+                                                                        {
+                                                                            foreach (Curve c in ca)
+                                                                                doc.Delete(c.Reference.ElementId);
+                                                                        }
 
-                                                                        // With this check for a valid, closed loop:
-                                                                        if (!loop.IsOpen() && loop.NumberOfCurves() > 2)
-                                                                            profileLoops.Add(loop);
+                                                                        // Create new curves
+                                                                        foreach (Curve c in profile)
+                                                                        {
+                                                                            doc.Create.NewModelCurve(c, sketch.SketchPlane);
+                                                                        }
+
+                                                                        tx.Commit();
                                                                     }
+
+                                                                    ses.Commit(new FailuresPreprocessor());
                                                                 }
+
+
+
+                                                                //List<PlanarFace> profileFaces = new List<PlanarFace>();
+
+                                                                //foreach (Face face in resultSolid.Faces)
+                                                                //{
+                                                                //    if (face is PlanarFace pf)
+                                                                //    {
+                                                                //        // Vertical face
+                                                                //        if (Math.Abs(pf.FaceNormal.Z) < 0.01)
+                                                                //        {
+                                                                //            profileFaces.Add(pf);
+                                                                //        }
+                                                                //    }
+                                                                //}
+
+                                                                //List<CurveLoop> profileLoops = new List<CurveLoop>();
+
+                                                                //foreach (PlanarFace face in profileFaces)
+                                                                //{
+                                                                //    foreach (EdgeArray edgeArray in face.EdgeLoops)
+                                                                //    {
+                                                                //        List<Curve> curves = new List<Curve>();
+
+                                                                //        foreach (Edge e in edgeArray)
+                                                                //            curves.Add(e.AsCurve());
+
+                                                                //        CurveLoop loop = CurveLoop.Create(curves);
+
+                                                                //        // With this check for a valid, closed loop:
+                                                                //        if (!loop.IsOpen() && loop.NumberOfCurves() > 2)
+                                                                //            profileLoops.Add(loop);
+                                                                //    }
+                                                                //}
 
                                                             }
                                                         }
