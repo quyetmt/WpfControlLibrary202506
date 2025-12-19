@@ -392,7 +392,11 @@ namespace WpfControlLibrary202506.Commands
                                                                     {
                                                                         tx.Start();
 
-                                                                        Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+                                                                        //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+
+                                                                        Sketch sketch = wall.CreateProfileSketch();
+                                                                        // If wall already has Edit Profile → remove old sketch
+                                                                        sketch.Profile.Clear();
 
                                                                         // Delete old curves
                                                                         foreach (CurveArray ca in sketch.Profile)
@@ -400,6 +404,9 @@ namespace WpfControlLibrary202506.Commands
                                                                             foreach (Curve c in ca)
                                                                                 doc.Delete(c.Reference.ElementId);
                                                                         }
+
+                                                                        // Create new sketch curves
+                                                                        Plane plane = sketch.SketchPlane.GetPlane();
 
                                                                         // Create new curves
                                                                         foreach (Curve c in profile)
