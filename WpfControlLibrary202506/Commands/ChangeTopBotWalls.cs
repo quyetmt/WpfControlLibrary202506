@@ -392,18 +392,24 @@ namespace WpfControlLibrary202506.Commands
                                                                     {
                                                                         tx.Start();
 
+                                                                        // If wall already has Edit Profile → remove old sketch
+                                                                        if (wall.SketchId != ElementId.InvalidElementId)
+                                                                        {
+                                                                            doc.Delete(wall.SketchId);
+                                                                        }
+
                                                                         //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+
+                                                                        //// Delete old curves
+                                                                        //foreach (CurveArray ca in sketch.Profile)
+                                                                        //{
+                                                                        //    foreach (Curve c in ca)
+                                                                        //        doc.Delete(c.Reference.ElementId);
+                                                                        //}
 
                                                                         Sketch sketch = wall.CreateProfileSketch();
                                                                         // If wall already has Edit Profile → remove old sketch
                                                                         sketch.Profile.Clear();
-
-                                                                        // Delete old curves
-                                                                        foreach (CurveArray ca in sketch.Profile)
-                                                                        {
-                                                                            foreach (Curve c in ca)
-                                                                                doc.Delete(c.Reference.ElementId);
-                                                                        }
 
                                                                         // Create new sketch curves
                                                                         Plane plane = sketch.SketchPlane.GetPlane();
@@ -419,42 +425,6 @@ namespace WpfControlLibrary202506.Commands
 
                                                                     ses.Commit(new FailuresPreprocessor());
                                                                 }
-
-
-
-                                                                //List<PlanarFace> profileFaces = new List<PlanarFace>();
-
-                                                                //foreach (Face face in resultSolid.Faces)
-                                                                //{
-                                                                //    if (face is PlanarFace pf)
-                                                                //    {
-                                                                //        // Vertical face
-                                                                //        if (Math.Abs(pf.FaceNormal.Z) < 0.01)
-                                                                //        {
-                                                                //            profileFaces.Add(pf);
-                                                                //        }
-                                                                //    }
-                                                                //}
-
-                                                                //List<CurveLoop> profileLoops = new List<CurveLoop>();
-
-                                                                //foreach (PlanarFace face in profileFaces)
-                                                                //{
-                                                                //    foreach (EdgeArray edgeArray in face.EdgeLoops)
-                                                                //    {
-                                                                //        List<Curve> curves = new List<Curve>();
-
-                                                                //        foreach (Edge e in edgeArray)
-                                                                //            curves.Add(e.AsCurve());
-
-                                                                //        CurveLoop loop = CurveLoop.Create(curves);
-
-                                                                //        // With this check for a valid, closed loop:
-                                                                //        if (!loop.IsOpen() && loop.NumberOfCurves() > 2)
-                                                                //            profileLoops.Add(loop);
-                                                                //    }
-                                                                //}
-
                                                             }
                                                         }
                                                         catch { }
