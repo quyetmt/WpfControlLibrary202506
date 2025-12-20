@@ -367,29 +367,37 @@ namespace WpfControlLibrary202506.Commands
 
                                                             if (resultSolid != null)
                                                             {
-                                                                Face targetFace = null;
+                                                                //Face targetFace = null;
 
-                                                                foreach (Face face in resultSolid.Faces)
-                                                                {
-                                                                    if (face is PlanarFace pf)
-                                                                    {
-                                                                        //if (pf.FaceNormal.IsAlmostEqualTo(XYZ.BasisY) || pf.FaceNormal.IsAlmostEqualTo(-XYZ.BasisY))
-                                                                        //{
-                                                                        //    targetFace = pf;
-                                                                        //    break;
-                                                                        //}
-                                                                        // Vertical face
-                                                                        if (Math.Abs(pf.FaceNormal.Z) < 1e-6)
-                                                                        {
-                                                                            targetFace = face;
-                                                                            break;
-                                                                        }
-                                                                    }
-                                                                }
-                                                                IList<CurveLoop> loops = targetFace.GetEdgesAsCurveLoops();
+                                                                //foreach (Face face in resultSolid.Faces)
+                                                                //{
+                                                                //    if (face is PlanarFace pf)
+                                                                //    {
+                                                                //        //if (pf.FaceNormal.IsAlmostEqualTo(XYZ.BasisY) || pf.FaceNormal.IsAlmostEqualTo(-XYZ.BasisY))
+                                                                //        //{
+                                                                //        //    targetFace = pf;
+                                                                //        //    break;
+                                                                //        //}
+                                                                //        // Vertical face
+                                                                //        if (Math.Abs(pf.FaceNormal.Z) < 1e-6)
+                                                                //        {
+                                                                //            targetFace = face;
+                                                                //            break;
+                                                                //        }
+                                                                //    }
+                                                                //}
+                                                                //IList<CurveLoop> loops = targetFace.GetEdgesAsCurveLoops();
 
-                                                                // OUTER loop only
-                                                                CurveLoop profile = loops.OrderByDescending(l => l.GetExactLength()).First();
+                                                                //// OUTER loop only
+                                                                //CurveLoop profile = loops.OrderByDescending(l => l.GetExactLength()).First();
+
+                                                                PlanarFace face = GetWallProfileFace(resultSolid);
+
+                                                                //double faceAreaFt2 = face.Area;
+                                                                //double faceAreaM2 = UnitUtils.ConvertFromInternalUnits(faceAreaFt2,UnitTypeId.SquareMeters);
+                                                                //TaskDialog.Show("Error", faceAreaM2.ToString());
+
+                                                                CurveLoop profile = GetProfileFromFace(face);
 
                                                                 using (SketchEditScope ses =new SketchEditScope(doc, "Apply Wall Profile"))
                                                                 {
@@ -627,6 +635,33 @@ namespace WpfControlLibrary202506.Commands
 
                     break;
             }
+        }
+
+        PlanarFace GetWallProfileFace(Solid solid)
+        {
+            return solid.Faces
+                .OfType<PlanarFace>()
+                .Where(f => f.FaceNormal.IsAlmostEqualTo(XYZ.BasisX)
+                         || f.FaceNormal.IsAlmostEqualTo(-XYZ.BasisX)
+                         || f.FaceNormal.IsAlmostEqualTo(XYZ.BasisY)
+                         || f.FaceNormal.IsAlmostEqualTo(-XYZ.BasisY))
+                .OrderByDescending(f => f.Area)
+                .First();
+        }
+
+        CurveLoop GetProfileFromFace(PlanarFace face)
+        {
+            EdgeArrayArray loops = face.EdgeLoops;
+
+            // Outer loop is always first
+            EdgeArray outer = loops.get_Item(0);
+
+            CurveLoop curveLoop = new CurveLoop();
+
+            foreach (Edge e in outer)
+                curveLoop.Append(e.AsCurve());
+
+            return curveLoop;
         }
 
         private static ModelCurve FindModelCurve(Document doc,Curve curve,SketchPlane sketchPlane)
