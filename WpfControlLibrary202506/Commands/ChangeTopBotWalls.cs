@@ -458,6 +458,7 @@ namespace WpfControlLibrary202506.Commands
 
                                                                     // 5. Commit the SketchEditScope
                                                                     //sketchEditScope.Commit(new FailureHandler()); // Custom failure handler might be needed
+                                                                    //sketchEditScope.Commit(new FailuresPreprocessor());
                                                                     sketchEditScope.Commit(new SketchFailuresPreprocessor());
 
                                                                     t.Commit();
