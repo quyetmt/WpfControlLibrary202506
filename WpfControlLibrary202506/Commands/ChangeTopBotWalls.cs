@@ -458,16 +458,30 @@ namespace WpfControlLibrary202506.Commands
                                                                         //    {
                                                                         //        // Create.NewModelCurve automatically puts the curve into the active sketch scope
                                                                         //        doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-
-                                                                        //        //ModelCurve mc = doc.Create.NewModelCurve(curve, sketch.SketchPlane);
                                                                         //    }
                                                                         //}
 
+                                                                        //foreach (Curve curve in profile)
+                                                                        //{
+                                                                        //    // Create.NewModelCurve automatically puts the curve into the active sketch scope
+                                                                        //    doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                                                                        //    //ModelCurve mc = doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                                                                        //}
+
+                                                                        // Get the Plane from the Wall's Sketch
+                                                                        SketchPlane sketchPlane = sketch.SketchPlane;
+                                                                        Plane wallPlane = sketchPlane.GetPlane();
+
                                                                         foreach (Curve curve in profile)
                                                                         {
-                                                                            // Create.NewModelCurve automatically puts the curve into the active sketch scope
-                                                                            doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-                                                                            //ModelCurve mc = doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                                                                            // Project the curve onto the wall plane to ensure it's perfectly planar
+                                                                            // We use the distance from the plane to shift the curve points
+                                                                            Curve projectedCurve = ProjectCurveToPlane(curve, wallPlane);
+
+                                                                            if (projectedCurve != null && projectedCurve.Length > doc.Application.ShortCurveTolerance)
+                                                                            {
+                                                                                doc.Create.NewModelCurve(projectedCurve, sketchPlane);
+                                                                            }
                                                                         }
                                                                         t3.Commit();
                                                                     }
@@ -716,6 +730,34 @@ namespace WpfControlLibrary202506.Commands
 
                     break;
             }
+        }
+
+        private Curve ProjectCurveToPlane(Curve curve, Plane plane)
+        {
+            XYZ p1 = curve.GetEndPoint(0);
+            XYZ p2 = curve.GetEndPoint(1);
+
+            // Project points onto the plane
+            // Formula: Point' = Point - (DistanceToPlane * Normal)
+            XYZ projP1 = p1 - plane.Normal * (plane.Normal.DotProduct(p1 - plane.Origin));
+            XYZ projP2 = p2 - plane.Normal * (plane.Normal.DotProduct(p2 - plane.Origin));
+
+            // Return a new line on the plane (Note: Handle Arcs separately if needed)
+            if (curve is Line)
+            {
+                return Line.CreateBound(projP1, projP2);
+            }
+            else if (curve is Arc arc)
+            {
+                return Arc.Create(projP1, projP2, ProjectPointToPlane(arc.Evaluate(0.5, true), plane));
+            }
+            return null;
+        }
+
+        private XYZ ProjectPointToPlane(XYZ point, Plane plane)
+        {
+            double dist = plane.Normal.DotProduct(point - plane.Origin);
+            return point - dist * plane.Normal;
         }
 
         // Helper: Find the face matching the wall's vertical plane
