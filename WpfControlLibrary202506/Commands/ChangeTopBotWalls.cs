@@ -417,6 +417,7 @@ namespace WpfControlLibrary202506.Commands
 
                                                                     // 1. Get the existing sketch
                                                                     Sketch sketch = wall.CreateProfileSketch(); // Creates a default sketch if none exists
+                                                                    //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
                                                                     ElementId sketchId = sketch.Id;
 
                                                                     // 2. Start the SketchEditScope
@@ -447,6 +448,7 @@ namespace WpfControlLibrary202506.Commands
                                                                                 ModelCurve mc = FindModelCurve(doc, curve, sketch.SketchPlane);
                                                                                 if (mc != null)
                                                                                     doc.Delete(mc.Id);
+                                                                                TaskDialog.Show("Debug", UnitUtils.ConvertFromInternalUnits(mc.GeometryCurve.Length, UnitTypeId.Millimeters).ToString());
                                                                             }
                                                                         }
 
