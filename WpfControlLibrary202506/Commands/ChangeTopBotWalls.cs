@@ -457,8 +457,8 @@ namespace WpfControlLibrary202506.Commands
                                                                     }
 
                                                                     // 5. Commit the SketchEditScope
-                                                                    sketchEditScope.Commit(new FailureHandler()); // Custom failure handler might be needed
-                                                                    //sketchEditScope.Commit(new FailuresPreprocessor());
+                                                                    //sketchEditScope.Commit(new FailureHandler()); // Custom failure handler might be needed
+                                                                    sketchEditScope.Commit(new SketchFailuresPreprocessor());
 
                                                                     t.Commit();
                                                                 }
@@ -744,6 +744,27 @@ namespace WpfControlLibrary202506.Commands
             public FailureProcessingResult PreprocessFailures(FailuresAccessor failuresAccessor)
             {
                 failuresAccessor.DeleteAllWarnings();
+                return FailureProcessingResult.Continue;
+            }
+        }
+
+        public class SketchFailuresPreprocessor : IFailuresPreprocessor
+        {
+            public FailureProcessingResult PreprocessFailures(FailuresAccessor failuresAccessor)
+            {
+                IList<FailureMessageAccessor> failList = failuresAccessor.GetFailureMessages();
+                foreach (FailureMessageAccessor failure in failList)
+                {
+                    FailureSeverity severity = failure.GetSeverity();
+                    if (severity == FailureSeverity.Warning)
+                    {
+                        failuresAccessor.DeleteWarning(failure);
+                    }
+                    else
+                    {
+                        return FailureProcessingResult.ProceedWithRollBack;
+                    }
+                }
                 return FailureProcessingResult.Continue;
             }
         }
