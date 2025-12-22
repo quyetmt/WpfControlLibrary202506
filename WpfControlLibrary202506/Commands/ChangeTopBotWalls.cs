@@ -416,8 +416,19 @@ namespace WpfControlLibrary202506.Commands
                                                                     t.Start();
 
                                                                     // 1. Get the existing sketch
-                                                                    Sketch sketch = wall.CreateProfileSketch(); // Creates a default sketch if none exists
+                                                                    //Sketch sketch = wall.CreateProfileSketch(); // Creates a default sketch if none exists
                                                                     //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+
+                                                                    // Check if the wall already has a profile sketch
+                                                                    Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+
+                                                                    if (sketch == null)
+                                                                    {
+                                                                        // This method converts the parametric wall into a sketch-based wall
+                                                                        // Note: This method was introduced in Revit 2022
+                                                                        sketch = wall.CreateProfileSketch();
+                                                                    }
+
                                                                     ElementId sketchId = sketch.Id;
 
                                                                     // 2. Start the SketchEditScope
