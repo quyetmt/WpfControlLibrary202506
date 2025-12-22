@@ -462,6 +462,10 @@ namespace WpfControlLibrary202506.Commands
                                                                     using (Transaction t3 = new Transaction(doc, "Create New Lines"))
                                                                     {
                                                                         t3.Start();
+                                                                        // Get the Plane from the Wall's Sketch
+                                                                        SketchPlane sketchPlane = sketch.SketchPlane;
+                                                                        Plane wallPlane = sketchPlane.GetPlane();
+
                                                                         // Create curves in the sketch
                                                                         //foreach (CurveLoop curveLoop in loops)
                                                                         //{
@@ -478,10 +482,6 @@ namespace WpfControlLibrary202506.Commands
                                                                         //    doc.Create.NewModelCurve(curve, sketch.SketchPlane);
                                                                         //    //ModelCurve mc = doc.Create.NewModelCurve(curve, sketch.SketchPlane);
                                                                         //}
-
-                                                                        // Get the Plane from the Wall's Sketch
-                                                                        SketchPlane sketchPlane = sketch.SketchPlane;
-                                                                        Plane wallPlane = sketchPlane.GetPlane();
 
                                                                         foreach (Curve curve in profile)
                                                                         {
