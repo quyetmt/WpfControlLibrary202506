@@ -419,15 +419,20 @@ namespace WpfControlLibrary202506.Commands
                                                                     //Sketch sketch = wall.CreateProfileSketch(); // Creates a default sketch if none exists
                                                                     //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
 
-                                                                    // Check if the wall already has a profile sketch
-                                                                    Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+                                                                    //// Check if the wall already has a profile sketch
+                                                                    //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
 
-                                                                    if (sketch == null)
-                                                                    {
-                                                                        // This method converts the parametric wall into a sketch-based wall
-                                                                        // Note: This method was introduced in Revit 2022
-                                                                        sketch = wall.CreateProfileSketch();
-                                                                    }
+                                                                    //if (sketch == null)
+                                                                    //{
+                                                                    //    // This method converts the parametric wall into a sketch-based wall
+                                                                    //    // Note: This method was introduced in Revit 2022
+                                                                    //    sketch = wall.CreateProfileSketch();
+                                                                    //}
+
+                                                                    // Ensure sketch exists
+                                                                    Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
+                                                                                    ? wall.CreateProfileSketch()
+                                                                                    : doc.GetElement(wall.SketchId) as Sketch;
 
                                                                     ElementId sketchId = sketch.Id;
 
@@ -833,22 +838,48 @@ namespace WpfControlLibrary202506.Commands
         {
             public FailureProcessingResult PreprocessFailures(FailuresAccessor failuresAccessor)
             {
-                IList<FailureMessageAccessor> failList = failuresAccessor.GetFailureMessages();
-                foreach (FailureMessageAccessor failure in failList)
+                IList<FailureMessageAccessor> failures = failuresAccessor.GetFailureMessages();
+
+                foreach (FailureMessageAccessor f in failures)
                 {
-                    FailureSeverity severity = failure.GetSeverity();
+                    FailureSeverity severity = f.GetSeverity();
+
+                    // If it's just a warning (e.g., "Line is slightly off axis"), delete it and continue
                     if (severity == FailureSeverity.Warning)
                     {
-                        failuresAccessor.DeleteWarning(failure);
+                        failuresAccessor.DeleteWarning(f);
                     }
-                    else
+                    // If it's a critical error (e.g., "Loop is not closed"), we must roll back
+                    else if (severity == FailureSeverity.Error)
                     {
                         return FailureProcessingResult.ProceedWithRollBack;
                     }
                 }
+
                 return FailureProcessingResult.Continue;
             }
         }
+
+        //public class SketchFailuresPreprocessor : IFailuresPreprocessor
+        //{
+        //    public FailureProcessingResult PreprocessFailures(FailuresAccessor failuresAccessor)
+        //    {
+        //        IList<FailureMessageAccessor> failList = failuresAccessor.GetFailureMessages();
+        //        foreach (FailureMessageAccessor failure in failList)
+        //        {
+        //            FailureSeverity severity = failure.GetSeverity();
+        //            if (severity == FailureSeverity.Warning)
+        //            {
+        //                failuresAccessor.DeleteWarning(failure);
+        //            }
+        //            else
+        //            {
+        //                return FailureProcessingResult.ProceedWithRollBack;
+        //            }
+        //        }
+        //        return FailureProcessingResult.Continue;
+        //    }
+        //}
 
         // A simple FailuresPreprocessor class to handle potential regeneration failures
         public class FailuresPreprocessor : IFailuresPreprocessor
