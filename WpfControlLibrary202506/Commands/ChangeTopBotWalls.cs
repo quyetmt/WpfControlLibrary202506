@@ -400,7 +400,7 @@ namespace WpfControlLibrary202506.Commands
 
                                                                 double faceAreaFt2 = face.Area;
                                                                 double faceAreaM2 = UnitUtils.ConvertFromInternalUnits(faceAreaFt2, UnitTypeId.SquareMeters);
-                                                                TaskDialog.Show("Error", faceAreaM2.ToString());
+                                                                TaskDialog.Show("Check Face", faceAreaM2.ToString());
 
                                                                 CurveLoop profile = GetProfileFromFace(face);
 
@@ -424,34 +424,34 @@ namespace WpfControlLibrary202506.Commands
                                                                     SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile Scope");
                                                                     sketchEditScope.Start(sketchId);
 
-                                                                    //// 3. Delete existing sketch lines within a sub-transaction
-                                                                    //using (Transaction t2 = new Transaction(doc, "Delete Existing Lines"))
-                                                                    //{
-                                                                    //    t2.Start();
-                                                                    //    //ICollection<ElementId> existingElements = sketch.GetAllElements();
-                                                                    //    //foreach (ElementId elId in existingElements)
-                                                                    //    //{
-                                                                    //    //    doc.Delete(elId);
-                                                                    //    //}
-                                                                    //    t2.Commit();
-                                                                    //}
-
-                                                                    // 4. Create new model curves from the calculated profile loops
-                                                                    using (Transaction t3 = new Transaction(doc, "Create New Lines"))
+                                                                    // 3. Delete existing sketch lines within a sub-transaction
+                                                                    using (Transaction t2 = new Transaction(doc, "Delete Existing Lines"))
                                                                     {
-                                                                        t3.Start();
+                                                                        t2.Start();
+                                                                        //ICollection<ElementId> existingElements = sketch.GetAllElements();
+                                                                        //foreach (ElementId elId in existingElements)
+                                                                        //{
+                                                                        //    doc.Delete(elId);
+                                                                        //}
+
                                                                         // Delete existing profile curves
                                                                         foreach (CurveArray curveArray in sketch.Profile)
                                                                         {
                                                                             foreach (Curve curve in curveArray)
                                                                             {
                                                                                 ModelCurve mc = FindModelCurve(doc, curve, sketch.SketchPlane);
-                                                                                if (mc != null)
-                                                                                    doc.Delete(mc.Id);
-                                                                                TaskDialog.Show("Debug", UnitUtils.ConvertFromInternalUnits(mc.GeometryCurve.Length, UnitTypeId.Millimeters).ToString());
+                                                                                if (mc != null) doc.Delete(mc.Id);
+                                                                                TaskDialog.Show("Check Line", UnitUtils.ConvertFromInternalUnits(mc.GeometryCurve.Length, UnitTypeId.Millimeters).ToString());
                                                                             }
                                                                         }
+                                                                        t2.Commit();
+                                                                    }
 
+                                                                    // 4. Create new model curves from the calculated profile loops
+                                                                    using (Transaction t3 = new Transaction(doc, "Create New Lines"))
+                                                                    {
+                                                                        t3.Start();
+                                                                        // Create curves in the sketch
                                                                         //foreach (CurveLoop curveLoop in loops)
                                                                         //{
                                                                         //    foreach (Curve curve in curveLoop)
@@ -467,7 +467,6 @@ namespace WpfControlLibrary202506.Commands
                                                                         {
                                                                             // Create.NewModelCurve automatically puts the curve into the active sketch scope
                                                                             doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-
                                                                             //ModelCurve mc = doc.Create.NewModelCurve(curve, sketch.SketchPlane);
                                                                         }
                                                                         t3.Commit();
