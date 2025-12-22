@@ -391,7 +391,12 @@ namespace WpfControlLibrary202506.Commands
                                                                 //// OUTER loop only
                                                                 //CurveLoop profile = loops.OrderByDescending(l => l.GetExactLength()).First();
 
-                                                                PlanarFace face = GetWallProfileFace(resultSolid);
+                                                                // 3. Extract the face that represents the new wall profile
+                                                                // We look for a face parallel to the wall's location line
+                                                                PlanarFace face = FindWallFace(wall, resultSolid);
+                                                                if (face == null) return;
+
+                                                                //PlanarFace face = GetWallProfileFace(resultSolid);
 
                                                                 double faceAreaFt2 = face.Area;
                                                                 double faceAreaM2 = UnitUtils.ConvertFromInternalUnits(faceAreaFt2, UnitTypeId.SquareMeters);
@@ -710,6 +715,17 @@ namespace WpfControlLibrary202506.Commands
 
                     break;
             }
+        }
+
+        // Helper: Find the face matching the wall's vertical plane
+        private PlanarFace FindWallFace(Wall wall, Solid solid)
+        {
+            Line line = (wall.Location as LocationCurve).Curve as Line;
+            XYZ wallDir = line.Direction;
+            XYZ wallNormal = new XYZ(-wallDir.Y, wallDir.X, 0).Normalize();
+
+            return solid.Faces.OfType<PlanarFace>()
+                .FirstOrDefault(f => f.FaceNormal.IsAlmostEqualTo(wallNormal) || f.FaceNormal.IsAlmostEqualTo(-wallNormal));
         }
 
         PlanarFace GetWallProfileFace(Solid solid)
