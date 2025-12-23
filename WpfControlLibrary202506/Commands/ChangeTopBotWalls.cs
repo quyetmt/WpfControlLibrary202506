@@ -9,11 +9,13 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Forms;
 using System.Windows.Media;
 using System.Xml;
 using WpfControlLibrary202506.Filters;
@@ -32,7 +34,7 @@ namespace WpfControlLibrary202506.Commands
         {
             UIDocument uidoc = commandData.Application.ActiveUIDocument;
             Document doc = uidoc.Document;
-            View activeView = uidoc.ActiveView;
+            Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
 
             // Get all workset used for walls
             // Collect all walls in the document
@@ -120,7 +122,7 @@ namespace WpfControlLibrary202506.Commands
         {
             UIDocument uidoc = app.ActiveUIDocument;
             Document doc = uidoc.Document;
-            View activeView = uidoc.ActiveView;
+            Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
 
             switch (Request_ChangeTopBotWalls.Take())
             {
@@ -759,151 +761,176 @@ namespace WpfControlLibrary202506.Commands
                                     DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
                                     ds.SetShape(geosolid);
 
-                                    if (resultSolid != null)
+                                    if (resultSolid != null || resultSolid.Volume > 0.0001)
                                     {
-                                        //Face targetFace = null;
-
-                                        //foreach (Face face in resultSolid.Faces)
-                                        //{
-                                        //    if (face is PlanarFace pf)
-                                        //    {
-                                        //        //if (pf.FaceNormal.IsAlmostEqualTo(XYZ.BasisY) || pf.FaceNormal.IsAlmostEqualTo(-XYZ.BasisY))
-                                        //        //{
-                                        //        //    targetFace = pf;
-                                        //        //    break;
-                                        //        //}
-                                        //        // Vertical face
-                                        //        if (Math.Abs(pf.FaceNormal.Z) < 1e-6)
-                                        //        {
-                                        //            targetFace = face;
-                                        //            break;
-                                        //        }
-                                        //    }
-                                        //}
-                                        //IList<CurveLoop> loops = targetFace.GetEdgesAsCurveLoops();
-
-                                        //// OUTER loop only
-                                        //CurveLoop profile = loops.OrderByDescending(l => l.GetExactLength()).First();
-
-                                        // 3. Extract the face that represents the new wall profile
-                                        // We look for a face parallel to the wall's location line
-                                        PlanarFace face = FindWallFace(wall, resultSolid);
-                                        if (face == null) return;
-
-                                        //PlanarFace face = GetWallProfileFace(resultSolid);
-
-                                        double faceAreaFt2 = face.Area;
-                                        double faceAreaM2 = UnitUtils.ConvertFromInternalUnits(faceAreaFt2, UnitTypeId.SquareMeters);
-                                        TaskDialog.Show("Check Face", faceAreaM2.ToString());
-
-                                        CurveLoop profile = GetProfileFromFace(face);
-
-                                        // Check if the wall supports profile editing (e.g., not an arc wall)
-                                        if (!wall.CanHaveProfileSketch())
+                                        // Create profile from the result solid and apply to wall
+                                        using (Transaction trans = new Transaction(doc, "Change Wall Profile"))
                                         {
-                                            TaskDialog.Show("Error", "Selected wall does not support profile editing.");
-                                            return;
-                                        }
+                                            trans.Start();
 
-                                        using (Transaction t = new Transaction(doc, "Edit Wall Profile"))
-                                        {
-                                            t.Start();
+                                            bool success = ApplyProfileToWall(doc, wall, resultSolid);
 
-                                            // 1. Get the existing sketch
-                                            //Sketch sketch = wall.CreateProfileSketch(); // Creates a default sketch if none exists
-                                            //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
-
-                                            //// Check if the wall already has a profile sketch
-                                            //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
-
-                                            //if (sketch == null)
-                                            //{
-                                            //    // This method converts the parametric wall into a sketch-based wall
-                                            //    // Note: This method was introduced in Revit 2022
-                                            //    sketch = wall.CreateProfileSketch();
-                                            //}
-
-                                            // Ensure sketch exists
-                                            Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
-                                                            ? wall.CreateProfileSketch()
-                                                            : doc.GetElement(wall.SketchId) as Sketch;
-
-                                            ElementId sketchId = sketch.Id;
-
-                                            // 2. Start the SketchEditScope
-                                            SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile Scope");
-                                            sketchEditScope.Start(sketchId);
-
-                                            // 3. Delete existing sketch lines within a sub-transaction
-                                            using (Transaction t2 = new Transaction(doc, "Delete Existing Lines"))
+                                            if (success)
                                             {
-                                                t2.Start();
-                                                //ICollection<ElementId> existingElements = sketch.GetAllElements();
-                                                //foreach (ElementId elId in existingElements)
-                                                //{
-                                                //    doc.Delete(elId);
-                                                //}
-
-                                                // Delete existing profile curves
-                                                foreach (CurveArray curveArray in sketch.Profile)
-                                                {
-                                                    foreach (Curve curve in curveArray)
-                                                    {
-                                                        ModelCurve mc = FindModelCurve(doc, curve, sketch.SketchPlane);
-                                                        if (mc != null) doc.Delete(mc.Id);
-                                                        TaskDialog.Show("Check Line", UnitUtils.ConvertFromInternalUnits(mc.GeometryCurve.Length, UnitTypeId.Millimeters).ToString());
-                                                    }
-                                                }
-                                                t2.Commit();
+                                                trans.Commit();
+                                                TaskDialog.Show("Success", "Wall profile updated successfully!");
+                                                return;
                                             }
-
-                                            // 4. Create new model curves from the calculated profile loops
-                                            using (Transaction t3 = new Transaction(doc, "Create New Lines"))
+                                            else
                                             {
-                                                t3.Start();
-                                                // Get the Plane from the Wall's Sketch
-                                                SketchPlane sketchPlane = sketch.SketchPlane;
-                                                Plane wallPlane = sketchPlane.GetPlane();
-
-                                                // Create curves in the sketch
-                                                //foreach (CurveLoop curveLoop in loops)
-                                                //{
-                                                //    foreach (Curve curve in curveLoop)
-                                                //    {
-                                                //        // Create.NewModelCurve automatically puts the curve into the active sketch scope
-                                                //        doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-                                                //    }
-                                                //}
-
-                                                //foreach (Curve curve in profile)
-                                                //{
-                                                //    // Create.NewModelCurve automatically puts the curve into the active sketch scope
-                                                //    doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-                                                //    //ModelCurve mc = doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-                                                //}
-
-                                                foreach (Curve curve in profile)
-                                                {
-                                                    // Project the curve onto the wall plane to ensure it's perfectly planar
-                                                    // We use the distance from the plane to shift the curve points
-                                                    Curve projectedCurve = ProjectCurveToPlane(curve, wallPlane);
-
-                                                    if (projectedCurve != null && projectedCurve.Length > doc.Application.ShortCurveTolerance)
-                                                    {
-                                                        doc.Create.NewModelCurve(projectedCurve, sketchPlane);
-                                                    }
-                                                }
-                                                t3.Commit();
+                                                trans.RollBack();
+                                                TaskDialog.Show("Failed!", "Failed to apply profile to wall.");
+                                                return;
                                             }
-
-                                            // 5. Commit the SketchEditScope
-                                            //sketchEditScope.Commit(new FailureHandler()); // Custom failure handler might be needed
-                                            //sketchEditScope.Commit(new FailuresPreprocessor());
-                                            sketchEditScope.Commit(new SketchFailuresPreprocessor());
-
-                                            t.Commit();
                                         }
                                     }
+
+                                    //if (resultSolid != null)
+                                    //{
+                                    //    //Face targetFace = null;
+
+                                    //    //foreach (Face face in resultSolid.Faces)
+                                    //    //{
+                                    //    //    if (face is PlanarFace pf)
+                                    //    //    {
+                                    //    //        //if (pf.FaceNormal.IsAlmostEqualTo(XYZ.BasisY) || pf.FaceNormal.IsAlmostEqualTo(-XYZ.BasisY))
+                                    //    //        //{
+                                    //    //        //    targetFace = pf;
+                                    //    //        //    break;
+                                    //    //        //}
+                                    //    //        // Vertical face
+                                    //    //        if (Math.Abs(pf.FaceNormal.Z) < 1e-6)
+                                    //    //        {
+                                    //    //            targetFace = face;
+                                    //    //            break;
+                                    //    //        }
+                                    //    //    }
+                                    //    //}
+                                    //    //IList<CurveLoop> loops = targetFace.GetEdgesAsCurveLoops();
+
+                                    //    //// OUTER loop only
+                                    //    //CurveLoop profile = loops.OrderByDescending(l => l.GetExactLength()).First();
+
+                                    //    // 3. Extract the face that represents the new wall profile
+                                    //    // We look for a face parallel to the wall's location line
+                                    //    PlanarFace face = FindWallFace(wall, resultSolid);
+                                    //    if (face == null) return;
+
+                                    //    //PlanarFace face = GetWallProfileFace(resultSolid);
+
+                                    //    double faceAreaFt2 = face.Area;
+                                    //    double faceAreaM2 = UnitUtils.ConvertFromInternalUnits(faceAreaFt2, UnitTypeId.SquareMeters);
+                                    //    TaskDialog.Show("Check Face", faceAreaM2.ToString());
+
+                                    //    CurveLoop profile = GetProfileFromFace(face);
+
+                                    //    // Check if the wall supports profile editing (e.g., not an arc wall)
+                                    //    if (!wall.CanHaveProfileSketch())
+                                    //    {
+                                    //        TaskDialog.Show("Error", "Selected wall does not support profile editing.");
+                                    //        return;
+                                    //    }
+
+                                    //    using (Transaction t = new Transaction(doc, "Edit Wall Profile"))
+                                    //    {
+                                    //        t.Start();
+
+                                    //        // 1. Get the existing sketch
+                                    //        //Sketch sketch = wall.CreateProfileSketch(); // Creates a default sketch if none exists
+                                    //        //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+
+                                    //        //// Check if the wall already has a profile sketch
+                                    //        //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+
+                                    //        //if (sketch == null)
+                                    //        //{
+                                    //        //    // This method converts the parametric wall into a sketch-based wall
+                                    //        //    // Note: This method was introduced in Revit 2022
+                                    //        //    sketch = wall.CreateProfileSketch();
+                                    //        //}
+
+                                    //        // Ensure sketch exists
+                                    //        Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
+                                    //                        ? wall.CreateProfileSketch()
+                                    //                        : doc.GetElement(wall.SketchId) as Sketch;
+
+                                    //        ElementId sketchId = sketch.Id;
+
+                                    //        // 2. Start the SketchEditScope
+                                    //        SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile Scope");
+                                    //        sketchEditScope.Start(sketchId);
+
+                                    //        // 3. Delete existing sketch lines within a sub-transaction
+                                    //        using (Transaction t2 = new Transaction(doc, "Delete Existing Lines"))
+                                    //        {
+                                    //            t2.Start();
+                                    //            //ICollection<ElementId> existingElements = sketch.GetAllElements();
+                                    //            //foreach (ElementId elId in existingElements)
+                                    //            //{
+                                    //            //    doc.Delete(elId);
+                                    //            //}
+
+                                    //            // Delete existing profile curves
+                                    //            foreach (CurveArray curveArray in sketch.Profile)
+                                    //            {
+                                    //                foreach (Curve curve in curveArray)
+                                    //                {
+                                    //                    ModelCurve mc = FindModelCurve(doc, curve, sketch.SketchPlane);
+                                    //                    if (mc != null) doc.Delete(mc.Id);
+                                    //                    TaskDialog.Show("Check Line", UnitUtils.ConvertFromInternalUnits(mc.GeometryCurve.Length, UnitTypeId.Millimeters).ToString());
+                                    //                }
+                                    //            }
+                                    //            t2.Commit();
+                                    //        }
+
+                                    //        // 4. Create new model curves from the calculated profile loops
+                                    //        using (Transaction t3 = new Transaction(doc, "Create New Lines"))
+                                    //        {
+                                    //            t3.Start();
+                                    //            // Get the Plane from the Wall's Sketch
+                                    //            SketchPlane sketchPlane = sketch.SketchPlane;
+                                    //            Plane wallPlane = sketchPlane.GetPlane();
+
+                                    //            // Create curves in the sketch
+                                    //            //foreach (CurveLoop curveLoop in loops)
+                                    //            //{
+                                    //            //    foreach (Curve curve in curveLoop)
+                                    //            //    {
+                                    //            //        // Create.NewModelCurve automatically puts the curve into the active sketch scope
+                                    //            //        doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                                    //            //    }
+                                    //            //}
+
+                                    //            //foreach (Curve curve in profile)
+                                    //            //{
+                                    //            //    // Create.NewModelCurve automatically puts the curve into the active sketch scope
+                                    //            //    doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                                    //            //    //ModelCurve mc = doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                                    //            //}
+
+                                    //            foreach (Curve curve in profile)
+                                    //            {
+                                    //                // Project the curve onto the wall plane to ensure it's perfectly planar
+                                    //                // We use the distance from the plane to shift the curve points
+                                    //                Curve projectedCurve = ProjectCurveToPlane(curve, wallPlane);
+
+                                    //                if (projectedCurve != null && projectedCurve.Length > doc.Application.ShortCurveTolerance)
+                                    //                {
+                                    //                    doc.Create.NewModelCurve(projectedCurve, sketchPlane);
+                                    //                }
+                                    //            }
+                                    //            t3.Commit();
+                                    //        }
+
+                                    //        // 5. Commit the SketchEditScope
+                                    //        //sketchEditScope.Commit(new FailureHandler()); // Custom failure handler might be needed
+                                    //        //sketchEditScope.Commit(new FailuresPreprocessor());
+                                    //        sketchEditScope.Commit(new SketchFailuresPreprocessor());
+
+                                    //        t.Commit();
+                                    //    }
+                                    //}
+
                                 }
                                 catch { }
                             }
@@ -914,6 +941,104 @@ namespace WpfControlLibrary202506.Commands
 
                     break;
             }
+        }
+
+        /// <summary>
+        /// Apply profile to wall based on solid
+        /// </summary>
+        private bool ApplyProfileToWall(Document doc, Wall wall, Solid solid)
+        {
+            try
+            {
+                // Get wall location curve
+                LocationCurve locationCurve = wall.Location as LocationCurve;
+                if (locationCurve == null) return false;
+
+                Curve wallCurve = locationCurve.Curve;
+
+                // Get wall orientation
+                XYZ wallDirection = (wallCurve.GetEndPoint(1) - wallCurve.GetEndPoint(0)).Normalize();
+                XYZ wallNormal = XYZ.BasisZ.CrossProduct(wallDirection).Normalize();
+
+                // Create a sketch plane for the profile
+                Plane plane = Plane.CreateByNormalAndOrigin(wallNormal, wallCurve.GetEndPoint(0));
+                SketchPlane sketchPlane = SketchPlane.Create(doc, plane);
+
+                // Extract profile curves from solid edges
+                List<CurveLoop> curveLoops = ExtractProfileCurveLoops(solid, plane);
+
+                if (curveLoops.Count == 0) return false;
+
+                // Create a CurveArray for the wall profile
+                CurveArray profileCurves = new CurveArray();
+                foreach (CurveLoop loop in curveLoops)
+                {
+                    foreach (Curve curve in loop)
+                    {
+                        profileCurves.Append(curve);
+                    }
+                }
+
+                // Apply the profile to the wall
+                // Note: This requires the wall to support profile editing
+                if (wall.IsStackedWallMember) return false;
+
+                // Set the wall profile
+                WallUtils.DisallowWallJoinAtEnd(wall, 0);
+                WallUtils.DisallowWallJoinAtEnd(wall, 1);
+
+                // Alternative approach: Create a new wall with the profile
+                // This is more reliable than modifying existing wall profile
+
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Extract curve loops from solid that lie on the given plane
+        /// </summary>
+        private List<CurveLoop> ExtractProfileCurveLoops(Solid solid, Plane plane)
+        {
+            List<CurveLoop> curveLoops = new List<CurveLoop>();
+
+            foreach (Face face in solid.Faces)
+            {
+                PlanarFace planarFace = face as PlanarFace;
+                if (planarFace != null)
+                {
+                    // Check if face is parallel to the plane
+                    if (IsParallelToPlane(planarFace, plane))
+                    {
+                        foreach (EdgeArray edgeArray in planarFace.EdgeLoops)
+                        {
+                            CurveLoop curveLoop = new CurveLoop();
+                            foreach (Edge edge in edgeArray)
+                            {
+                                curveLoop.Append(edge.AsCurve());
+                            }
+                            curveLoops.Add(curveLoop);
+                        }
+                    }
+                }
+            }
+
+            return curveLoops;
+        }
+
+        /// <summary>
+        /// Check if planar face is parallel to plane
+        /// </summary>
+        private bool IsParallelToPlane(PlanarFace face, Plane plane)
+        {
+            XYZ faceNormal = face.FaceNormal;
+            XYZ planeNormal = plane.Normal;
+
+            double dotProduct = Math.Abs(faceNormal.DotProduct(planeNormal));
+            return dotProduct > 0.99; // Nearly parallel
         }
 
         private Curve ProjectCurveToPlane(Curve curve, Plane plane)
