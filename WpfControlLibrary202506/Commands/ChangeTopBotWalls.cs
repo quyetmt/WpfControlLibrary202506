@@ -921,6 +921,9 @@ namespace WpfControlLibrary202506.Commands
                                                         curveArray.Append(projectedCurve);
                                                         doc.Create.NewModelCurve(curve, sketchPlane);
                                                         sketch.Profile.Append(curveArray);
+
+                                                        //CurveArray curveArray = ConvertCurveLoopToCurveArray(curveLoop); 
+                                                        //doc.Create.NewModelCurveArray(curveArray, sketchPlane);
                                                     }
                                                 }
                                                 t3.Commit();
