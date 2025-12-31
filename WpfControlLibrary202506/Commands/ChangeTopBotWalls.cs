@@ -816,6 +816,15 @@ namespace WpfControlLibrary202506.Commands
                                         PlanarFace face = FindWallFace(wall, resultSolid);
                                         if (face == null) return;
 
+                                        //// Create DirectShape as visual representation
+                                        //DirectShape dss = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_Walls));
+                                        //dss.ApplicationId = "ModifiedWallProfile";
+                                        //dss.ApplicationDataId = wall.Id.ToString();
+                                        //dss.SetShape(new List<GeometryObject> { resultSolid });
+                                        //dss.Name = $"Modified Profile - Wall {wall.Id}";
+                                        //// Hide original wall
+                                        //wall.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM)?.Set(0);
+
                                         //PlanarFace face = GetWallProfileFace(resultSolid);
 
                                         double faceAreaFt2 = face.Area;
@@ -860,72 +869,51 @@ namespace WpfControlLibrary202506.Commands
                                             SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile Scope");
                                             sketchEditScope.Start(sketchId);
 
-                                            // 3. Delete existing sketch lines within a sub-transaction
-                                            using (Transaction t2 = new Transaction(doc, "Delete Existing Lines"))
-                                            {
-                                                t2.Start();
-                                                //ICollection<ElementId> existingElements = sketch.GetAllElements();
-                                                //foreach (ElementId elId in existingElements)
-                                                //{
-                                                //    doc.Delete(elId);
-                                                //}
-
-                                                // Delete existing profile curves
-                                                foreach (CurveArray curveArray in sketch.Profile)
-                                                {
-                                                    foreach (Curve curve in curveArray)
-                                                    {
-                                                        ModelCurve mc = FindModelCurve(doc, curve, sketch.SketchPlane);
-                                                        if (mc != null) doc.Delete(mc.Id);
-                                                        TaskDialog.Show("Check Line", UnitUtils.ConvertFromInternalUnits(mc.GeometryCurve.Length, UnitTypeId.Millimeters).ToString());
-                                                    }
-                                                }
-                                                t2.Commit();
-                                            }
-
                                             // 4. Create new model curves from the calculated profile loops
                                             using (Transaction t3 = new Transaction(doc, "Create New Lines"))
                                             {
                                                 t3.Start();
-                                                // Get the Plane from the Wall's Sketch
-                                                SketchPlane sketchPlane = sketch.SketchPlane;
-                                                Plane wallPlane = sketchPlane.GetPlane();
-
-                                                // Create curves in the sketch
-                                                //foreach (CurveLoop curveLoop in loops)
-                                                //{
-                                                //    foreach (Curve curve in curveLoop)
-                                                //    {
-                                                //        // Create.NewModelCurve automatically puts the curve into the active sketch scope
-                                                //        doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-                                                //    }
-                                                //}
-
-                                                //foreach (Curve curve in profile)
-                                                //{
-                                                //    // Create.NewModelCurve automatically puts the curve into the active sketch scope
-                                                //    doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-                                                //    //ModelCurve mc = doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-                                                //}
-
-                                                foreach (Curve curve in profile)
+                                                // 1. Delete existing sketch curves
+                                                foreach (CurveArray loop in sketch.Profile)
                                                 {
-                                                    // Project the curve onto the wall plane to ensure it's perfectly planar
-                                                    // We use the distance from the plane to shift the curve points
-                                                    Curve projectedCurve = ProjectCurveToPlane(curve, wallPlane);
-
-                                                    if (projectedCurve != null && projectedCurve.Length > doc.Application.ShortCurveTolerance)
+                                                    foreach (Curve curve in loop)
                                                     {
-                                                        //doc.Create.NewModelCurve(projectedCurve, sketchPlane);
-                                                        CurveArray curveArray = new CurveArray();
-                                                        curveArray.Append(projectedCurve);
-                                                        doc.Create.NewModelCurve(curve, sketchPlane);
-                                                        sketch.Profile.Append(curveArray);
-
-                                                        //CurveArray curveArray = ConvertCurveLoopToCurveArray(curveLoop); 
-                                                        //doc.Create.NewModelCurveArray(curveArray, sketchPlane);
+                                                        doc.Delete(curve.Reference.ElementId);
                                                     }
                                                 }
+
+                                                // Get wall location and orientation
+                                                LocationCurve locationCurve = wall.Location as LocationCurve;
+                                                Curve wallCurve = locationCurve.Curve;
+                                                XYZ startPoint = wallCurve.GetEndPoint(0);
+                                                XYZ endPoint = wallCurve.GetEndPoint(1);
+                                                // Get wall parameters
+                                                Parameter baseOffset = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
+                                                Parameter topOffset = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+                                                Parameter baseConstraint = wall.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT);
+                                                Parameter topConstraint = wall.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE);
+                                                double baseOffsetValue = baseOffset?.AsDouble() ?? 0;
+                                                double topOffsetValue = topOffset?.AsDouble() ?? 0;
+                                                // Get wall height
+                                                double wallHeight = wall.get_Parameter(BuiltInParameter.WALL_USER_HEIGHT_PARAM).AsDouble();
+                                                // Create sketch plane for profile
+                                                XYZ wallDirection = (endPoint - startPoint).Normalize();
+                                                XYZ wallNormal = XYZ.BasisZ.CrossProduct(wallDirection).Normalize();
+                                                Plane plane = Plane.CreateByNormalAndOrigin(wallNormal, startPoint);
+                                                SketchPlane sketchPlane = SketchPlane.Create(doc, plane);
+
+                                                // 2. Create new profile curves
+                                                foreach (CurveLoop loop in new List<CurveLoop> { profile })
+                                                {
+                                                    if (!loop.IsOpen())
+                                                        throw new InvalidOperationException("CurveLoop must be closed.");
+
+                                                    foreach (Curve c in loop)
+                                                    {
+                                                        doc.Create.NewModelCurve(c, sketchPlane);
+                                                    }
+                                                }
+
                                                 t3.Commit();
                                             }
 
@@ -951,59 +939,21 @@ namespace WpfControlLibrary202506.Commands
         }
 
         /// <summary>
-        /// Apply profile to wall based on solid
+        /// Convert CurveLoop to CurveArray
         /// </summary>
-        private bool ApplyProfileToWall(Document doc, Wall wall, Solid solid)
+        private CurveArray ConvertCurveLoopToCurveArray(CurveLoop curveLoop)
         {
-            try
+            CurveArray curveArray = new CurveArray();
+
+            foreach (Curve curve in curveLoop)
             {
-                // Get wall location curve
-                LocationCurve locationCurve = wall.Location as LocationCurve;
-                if (locationCurve == null) return false;
-
-                Curve wallCurve = locationCurve.Curve;
-
-                // Get wall orientation
-                XYZ wallDirection = (wallCurve.GetEndPoint(1) - wallCurve.GetEndPoint(0)).Normalize();
-                XYZ wallNormal = XYZ.BasisZ.CrossProduct(wallDirection).Normalize();
-
-                // Create a sketch plane for the profile
-                Plane plane = Plane.CreateByNormalAndOrigin(wallNormal, wallCurve.GetEndPoint(0));
-                SketchPlane sketchPlane = SketchPlane.Create(doc, plane);
-
-                // Extract profile curves from solid edges
-                List<CurveLoop> curveLoops = ExtractProfileCurveLoops(solid, plane);
-
-                if (curveLoops.Count == 0) return false;
-
-                // Create a CurveArray for the wall profile
-                CurveArray profileCurves = new CurveArray();
-                foreach (CurveLoop loop in curveLoops)
-                {
-                    foreach (Curve curve in loop)
-                    {
-                        profileCurves.Append(curve);
-                    }
-                }
-
-                // Apply the profile to the wall
-                // Note: This requires the wall to support profile editing
-                if (wall.IsStackedWallMember) return false;
-
-                // Set the wall profile
-                WallUtils.DisallowWallJoinAtEnd(wall, 0);
-                WallUtils.DisallowWallJoinAtEnd(wall, 1);
-
-                // Alternative approach: Create a new wall with the profile
-                // This is more reliable than modifying existing wall profile
-
-                return true;
+                curveArray.Append(curve);
             }
-            catch (Exception)
-            {
-                return false;
-            }
+
+            return curveArray;
         }
+
+
 
         /// <summary>
         /// Extract curve loops from solid that lie on the given plane
@@ -1034,6 +984,84 @@ namespace WpfControlLibrary202506.Commands
             }
 
             return curveLoops;
+        }
+
+        /// <summary>
+        /// Apply a new profile to the existing wall.
+        /// </summary>
+        private bool ApplyProfileToWall(Document doc, Wall wall, IList<CurveLoop> profileLoops)
+        {
+            try
+            {
+                // Disallow wall joins to prevent automatic adjustments
+                WallUtils.DisallowWallJoinAtEnd(wall, 0);
+                WallUtils.DisallowWallJoinAtEnd(wall, 1);
+                // Get or create a sketch for the wall profile
+                IList<ElementId> sketchIds = wall.GetDependentElements(new ElementClassFilter(typeof(Sketch)));
+                Sketch sketch = null;
+                if (sketchIds.Count > 0)
+                {
+                    sketch = doc.GetElement(sketchIds[0]) as Sketch;
+                }
+                else
+                {
+                    // Get wall location and orientation
+                    LocationCurve locationCurve = wall.Location as LocationCurve;
+                    Curve wallCurve = locationCurve.Curve;
+                    XYZ startPoint = wallCurve.GetEndPoint(0);
+                    XYZ endPoint = wallCurve.GetEndPoint(1);
+                    // Get wall parameters
+                    Parameter baseOffset = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
+                    Parameter topOffset = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+                    Parameter baseConstraint = wall.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT);
+                    Parameter topConstraint = wall.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE);
+                    double baseOffsetValue = baseOffset?.AsDouble() ?? 0;
+                    double topOffsetValue = topOffset?.AsDouble() ?? 0;
+                    // Get wall height
+                    double wallHeight = wall.get_Parameter(BuiltInParameter.WALL_USER_HEIGHT_PARAM).AsDouble();
+                    // Create sketch plane for profile
+                    XYZ wallDirection = (endPoint - startPoint).Normalize();
+                    XYZ wallNormal = XYZ.BasisZ.CrossProduct(wallDirection).Normalize();
+                    Plane plane = Plane.CreateByNormalAndOrigin(wallNormal, startPoint);
+                    SketchPlane sketchPlane = SketchPlane.Create(doc, plane);
+                }
+                // Clear existing profile curves
+                if (sketch != null)
+                {
+                    foreach (CurveLoop curveLoop in profileLoops)
+                    {
+                        CurveArray curveArray = ConvertCurveLoopToCurveArray(curveLoop);
+                        sketch.Profile.Append(curveArray);
+                    }
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                TaskDialog.Show("Error", $"Failed to apply profile to wall: {ex.Message}");
+                return false;
+            }
+        }
+
+        private IList<CurveLoop> CreateNewWallProfile(Wall wall)
+        {
+            // Define points for a new rectangular profile
+            List<XYZ> points = new List<XYZ>
+        {
+            new XYZ(0, 0, 0),
+            new XYZ(5, 0, 0),
+            new XYZ(5, 0.3, 0),
+            new XYZ(0, 0.3, 0),
+            new XYZ(0, 0, 0) // Closing the loop
+        };
+            // Create a CurveLoop from the points
+            CurveLoop curveLoop = new CurveLoop();
+            for (int i = 0; i < points.Count - 1; i++)
+            {
+                Line line = Line.CreateBound(points[i], points[i + 1]);
+                curveLoop.Append(line);
+            }
+            return new List<CurveLoop> { curveLoop };
         }
 
         /// <summary>
