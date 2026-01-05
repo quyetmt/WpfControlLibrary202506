@@ -792,9 +792,6 @@ namespace WpfControlLibrary202506.Commands
                                             return;
                                         }
 
-                                        // Use a FailuresPreprocessor to handle potential warnings during commit
-                                        FailuresPreprocessor failuresPreprocessor = new FailuresPreprocessor();
-
                                         // Start a transaction to create the initial sketch
                                         using (Transaction txCreateSketch = new Transaction(doc, "Create temporary sketch"))
                                         {
@@ -910,8 +907,7 @@ namespace WpfControlLibrary202506.Commands
                                                 // 5. Commit the SketchEditScope
                                                 //sketchEditScope.Commit(new FailureHandler()); // Custom failure handler might be needed
                                                 //sketchEditScope.Commit(new FailuresPreprocessor());
-                                                //sketchEditScope.Commit(new SketchFailuresPreprocessor());
-                                                sketchEditScope.Commit(failuresPreprocessor);
+                                                sketchEditScope.Commit(new SketchFailuresPreprocessor());
                                             }
                                         }
                                     }
