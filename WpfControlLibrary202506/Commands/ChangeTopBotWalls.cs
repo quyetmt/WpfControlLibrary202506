@@ -799,22 +799,20 @@ namespace WpfControlLibrary202506.Commands
                                         using (Transaction txCreateSketch = new Transaction(doc, "Create temporary sketch"))
                                         {
                                             txCreateSketch.Start();
-                                            // Ensure sketch exists
-                                            Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
-                                                        ? wall.CreateProfileSketch()
-                                                        : doc.GetElement(wall.SketchId) as Sketch;
-
-                                            ElementId sketchId = sketch.Id;
+                                            //// Ensure sketch exists
+                                            //Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
+                                            //            ? wall.CreateProfileSketch()
+                                            //            : doc.GetElement(wall.SketchId) as Sketch;
 
                                             // Create an initial sketch to get the Sketch object and its plane
                                             // This is often needed as the sketch object cannot be directly queried if one doesn't exist
-                                            //Sketch sketch = wall.CreateProfileSketch();
+                                            Sketch sketch = wall.CreateProfileSketch();
                                             txCreateSketch.Commit();
 
                                             // Start a SketchEditScope to enter the sketch editing environment
                                             using (SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile"))
                                             {
-                                                sketchEditScope.Start(sketch.Id);
+                                                sketchEditScope.Start(wall.SketchId);
 
                                                 // Start a new transaction for modifying the sketch content
                                                 using (Transaction txEditSketch = new Transaction(doc, "Modify Sketch Curves"))
@@ -837,13 +835,19 @@ namespace WpfControlLibrary202506.Commands
                                                     //    doc.Create.NewModelCurve(curve, sketchPlane);
                                                     //}
 
-                                                    //1.Delete existing sketch curves
-                                                    foreach (CurveArray loop in sketch.Profile)
+                                                    ////1.Delete existing sketch curves
+                                                    //foreach (CurveArray loop in sketch.Profile)
+                                                    //{
+                                                    //    foreach (Curve curve in loop)
+                                                    //    {
+                                                    //        doc.Delete(curve.Reference.ElementId);
+                                                    //    }
+                                                    //}
+
+                                                    // Remove existing lines in the sketch
+                                                    foreach (ElementId id in sketch.GetAllElements())
                                                     {
-                                                        foreach (Curve curve in loop)
-                                                        {
-                                                            doc.Delete(curve.Reference.ElementId);
-                                                        }
+                                                        doc.Delete(id);
                                                     }
 
                                                     //foreach (CurveArray curveArray in sketch.Profile)
