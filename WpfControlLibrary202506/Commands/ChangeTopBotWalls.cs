@@ -787,12 +787,12 @@ namespace WpfControlLibrary202506.Commands
 
                                         var profile = face.GetEdgesAsCurveLoops();
 
-                                        //// Check if the wall supports profile editing (e.g., not an arc wall)
-                                        //if (!wall.CanHaveProfileSketch())
-                                        //{
-                                        //    TaskDialog.Show("Error", "Selected wall does not support profile editing.");
-                                        //    return;
-                                        //}
+                                        // Check if the wall supports profile editing (e.g., not an arc wall)
+                                        if (!wall.CanHaveProfileSketch())
+                                        {
+                                            TaskDialog.Show("Error", "Selected wall does not support profile editing.");
+                                            return;
+                                        }
 
                                         // Start a transaction to create the initial sketch
                                         using (Transaction txCreateSketch = new Transaction(doc, "Create temporary sketch"))
@@ -814,7 +814,7 @@ namespace WpfControlLibrary202506.Commands
                                             // Start a SketchEditScope to enter the sketch editing environment
                                             using (SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile"))
                                             {
-                                                sketchEditScope.Start(sketch.Id);
+                                                sketchEditScope.Start(wall.Id);
 
                                                 // Start a new transaction for modifying the sketch content
                                                 using (Transaction txEditSketch = new Transaction(doc, "Modify Sketch Curves"))
@@ -890,9 +890,28 @@ namespace WpfControlLibrary202506.Commands
                                                     XYZ wallDirection = (endPoint - startPoint).Normalize();
                                                     XYZ wallNormal = XYZ.BasisZ.CrossProduct(wallDirection).Normalize();
                                                     Plane plane = Plane.CreateByNormalAndOrigin(wallNormal, startPoint);
+                                                    //Plane plane = sketch.SketchPlane.GetPlane();
                                                     SketchPlane sketchPlane = SketchPlane.Create(doc, plane);
 
-                                                    var curveElements = doc.Create.NewModelCurveArray((CurveArray)profile, sketchPlane);
+                                                    var transformedProfile = new List<CurveLoop>();
+                                                    // Transform profile loops to align with sketch plane
+                                                    foreach (CurveLoop loop in profile)
+                                                    {
+                                                        CurveLoop transformedLoop = new CurveLoop();
+                                                        foreach (Curve curve in loop)
+                                                        {
+                                                            Curve projectedCurve = ProjectCurveToPlane(curve, plane);
+                                                            if (projectedCurve != null)
+                                                                transformedLoop.Append(projectedCurve);
+                                                        }
+                                                        transformedProfile.Add(transformedLoop);
+
+                                                        CurveArray curveArray = ConvertCurveLoopToCurveArray(transformedLoop);
+                                                        var curveElements = doc.Create.NewModelCurveArray(curveArray, sketchPlane);
+                                                    }
+
+                                                    //var newprofile = (CurveArray)profile;
+                                                    //var curveElements = doc.Create.NewModelCurveArray(newprofile, sketchPlane);
 
                                                     //// 2. Create new profile curves
                                                     //foreach (CurveLoop loop in profile)
