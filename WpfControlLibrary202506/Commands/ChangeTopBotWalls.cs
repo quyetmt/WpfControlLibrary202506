@@ -811,7 +811,7 @@ namespace WpfControlLibrary202506.Commands
                                             // Start a SketchEditScope to enter the sketch editing environment
                                             using (SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile"))
                                             {
-                                                sketchEditScope.Start(wall.SketchId);
+                                                sketchEditScope.Start(wall.Id);
 
                                                 // Start a new transaction for modifying the sketch content
                                                 using (Transaction txEditSketch = new Transaction(doc, "Modify Sketch Curves"))
