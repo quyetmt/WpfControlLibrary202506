@@ -797,21 +797,24 @@ namespace WpfControlLibrary202506.Commands
                                         // Start a transaction to create the initial sketch
                                         using (Transaction txCreateSketch = new Transaction(doc, "Create temporary sketch"))
                                         {
-                                            //txCreateSketch.Start();
-                                            ////// Ensure sketch exists
-                                            ////Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
-                                            ////            ? wall.CreateProfileSketch()
-                                            ////            : doc.GetElement(wall.SketchId) as Sketch;
+                                            txCreateSketch.Start();
+                                            // Ensure sketch exists
+                                            Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
+                                                        ? wall.CreateProfileSketch()
+                                                        : doc.GetElement(wall.SketchId) as Sketch;
 
-                                            //// Create an initial sketch to get the Sketch object and its plane
-                                            //// This is often needed as the sketch object cannot be directly queried if one doesn't exist
+                                            // Create an initial sketch to get the Sketch object and its plane
+                                            // This is often needed as the sketch object cannot be directly queried if one doesn't exist
                                             //Sketch sketch = wall.CreateProfileSketch();
-                                            //txCreateSketch.Commit();
+
+                                            //// Get sketch
+                                            //Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+                                            txCreateSketch.Commit();
 
                                             // Start a SketchEditScope to enter the sketch editing environment
                                             using (SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile"))
                                             {
-                                                sketchEditScope.Start(wall.Id);
+                                                sketchEditScope.Start(sketch.Id);
 
                                                 // Start a new transaction for modifying the sketch content
                                                 using (Transaction txEditSketch = new Transaction(doc, "Modify Sketch Curves"))
@@ -820,15 +823,11 @@ namespace WpfControlLibrary202506.Commands
 
                                                     // Validate
                                                     WallType wt = wall.WallType;
-
                                                     if (!wall.CanHaveProfileSketch())
                                                         throw new InvalidOperationException("Selected wall does not support profile editing.");
 
                                                     if (wt.Kind != WallKind.Basic)
                                                         throw new InvalidOperationException("Only Basic walls support sketch edit.");
-
-                                                    // Get sketch
-                                                    Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
 
                                                     //// Delete existing sketch lines
                                                     //ICollection<ElementId> existingCurveIds = sketch.GetAllElements();
@@ -933,10 +932,8 @@ namespace WpfControlLibrary202506.Commands
                                 catch { }
                             }
                         }
-
                         tran.Commit();
                     }
-
                     break;
             }
         }
