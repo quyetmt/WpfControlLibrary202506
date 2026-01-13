@@ -967,6 +967,58 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
+        public void UpdateWallProfile(Wall wall, List<CurveLoop> newProfileLoops)
+        {
+            Document doc = wall.Document;
+
+            using (Transaction trans = new Transaction(doc, "Edit Wall Profile"))
+            {
+                trans.Start();
+
+                // 1. Convert wall to sketch-based (or get existing sketch)
+                // If SketchId is -1, the wall is still parametric (no profile yet)
+                Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
+                                ? wall.CreateProfileSketch()
+                                : doc.GetElement(wall.SketchId) as Sketch;
+
+                // 2. Open the 'Sketch Mode' via API
+                using (SketchEditScope editScope = new SketchEditScope(doc, "Changing Profile"))
+                {
+                    editScope.Start(sketch.Id);
+
+                    // 3. Clear existing sketch curves
+                    var oldCurveIds = new FilteredElementCollector(doc)
+                        .OwnedByElement(sketch.Id)
+                        .OfClass(typeof(ModelCurve))
+                        .ToElementIds();
+
+                    foreach (ElementId id in oldCurveIds) doc.Delete(id);
+
+                    // 4. Draw the new profile
+                    SketchPlane sketchPlane = sketch.SketchPlane;
+                    Plane plane = sketchPlane.GetPlane();
+
+                    foreach (CurveLoop loop in newProfileLoops)
+                    {
+                        foreach (Curve curve in loop)
+                        {
+                            // Revit requires curves to be on the SketchPlane
+                            // We project the curve to the plane to ensure mathematical alignment
+                            Curve projected = curve.CreateProjected(plane);
+
+                            if (projected.Length > doc.Application.ShortCurveTolerance)
+                            {
+                                doc.Create.NewModelCurve(projected, sketchPlane);
+                            }
+                        }
+                    }
+
+                    editScope.Commit(new SketchFailuresPreprocessor());
+                }
+                trans.Commit();
+            }
+        }
+
         public static Wall CreateWallFromProfile(Document doc, CurveLoop profile, WallType wallType, Level baseLevel)
         {
             if (!profile.IsOpen() == false)
