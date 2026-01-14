@@ -237,3 +237,24 @@
 //        gMatch.SetLeader(DatumEnds.End1, view_Target, leader1);
 //    }
 //}
+
+//// Get wall location and orientation
+//LocationCurve locationCurve = wall.Location as LocationCurve;
+//Curve wallCurve = locationCurve.Curve;
+//XYZ startPoint = wallCurve.GetEndPoint(0);
+//XYZ endPoint = wallCurve.GetEndPoint(1);
+//// Get wall parameters
+//Parameter baseOffset = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
+//Parameter topOffset = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+//Parameter baseConstraint = wall.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT);
+//Parameter topConstraint = wall.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE);
+//double baseOffsetValue = baseOffset?.AsDouble() ?? 0;
+//double topOffsetValue = topOffset?.AsDouble() ?? 0;
+//// Get wall height
+//double wallHeight = wall.get_Parameter(BuiltInParameter.WALL_USER_HEIGHT_PARAM).AsDouble();
+//// Create sketch plane for profile
+//XYZ wallDirection = (endPoint - startPoint).Normalize();
+//XYZ wallNormal = XYZ.BasisZ.CrossProduct(wallDirection).Normalize();
+////Plane plane = Plane.CreateByNormalAndOrigin(wallNormal, startPoint);
+//Plane plane = sketch.SketchPlane.GetPlane();
+//SketchPlane sketchPlane = SketchPlane.Create(doc, plane);
