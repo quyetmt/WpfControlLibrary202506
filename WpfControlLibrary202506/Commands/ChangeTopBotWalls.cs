@@ -1,8 +1,10 @@
-﻿using Autodesk.Revit.Attributes;
+﻿using Audit.Core;
+using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
 using Azure;
+using Microsoft.Azure.Cosmos.Linq;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -10,6 +12,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -23,6 +26,7 @@ using System.Windows.Shapes;
 using System.Xml;
 using WpfControlLibrary202506.Filters;
 using WpfControlLibrary202506.Windows;
+using Plane = Autodesk.Revit.DB.Plane;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -797,6 +801,8 @@ namespace WpfControlLibrary202506.Commands
                                             return;
                                         }
 
+                                        EditWallProfile(wall, (List<CurveLoop>)profile);
+
                                         //// 1. Convert wall to sketch-based (or get existing sketch)
                                         //// If SketchId is -1, the wall is still parametric (no profile yet)
                                         //Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
@@ -829,66 +835,67 @@ namespace WpfControlLibrary202506.Commands
                                         //    }
                                         //}
 
-                                        // Start a SketchEditScope to enter the sketch editing environment
-                                        using (SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile"))
-                                        {
-                                            //sketchEditScope.StartWithNewSketch(wall.Id);
-                                            sketchEditScope.Start(wall.SketchId);
+                                        //// Start a SketchEditScope to enter the sketch editing environment
+                                        //using (SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile"))
+                                        //{
+                                        //    //sketchEditScope.StartWithNewSketch(wall.Id);
+                                        //    sketchEditScope.Start(wall.SketchId);
 
 
-                                            //// 1. Convert wall to sketch-based (or get existing sketch)
-                                            //// If SketchId is -1, the wall is still parametric (no profile yet)
-                                            //Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
-                                            //                ? wall.CreateProfileSketch()
-                                            //                : doc.GetElement(wall.SketchId) as Sketch;
-                                            Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
-                                            //wall.CreateProfileSketch();
+                                        //    //// 1. Convert wall to sketch-based (or get existing sketch)
+                                        //    //// If SketchId is -1, the wall is still parametric (no profile yet)
+                                        //    //Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
+                                        //    //                ? wall.CreateProfileSketch()
+                                        //    //                : doc.GetElement(wall.SketchId) as Sketch;
+                                        //    Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+                                        //    //wall.CreateProfileSketch();
 
-                                            // Start a new transaction for modifying the sketch content
-                                            using (Transaction t = new Transaction(doc, "Modify Sketch Curves"))
-                                            {
-                                                t.Start();
+                                        //    // Start a new transaction for modifying the sketch content
+                                        //    using (Transaction t = new Transaction(doc, "Modify Sketch Curves"))
+                                        //    {
+                                        //        t.Start();
 
-                                                //// 3. Clear existing sketch curves
-                                                //var oldCurveIds = sketch.GetAllElements()
-                                                //    .Select(id => doc.GetElement(id))
-                                                //    .OfType<ModelCurve>()
-                                                //    .Select(mc => mc.Id)
-                                                //    .ToList();
-                                                //foreach (ElementId id in oldCurveIds) doc.Delete(id);
-                                                //// IMPORTANT: Curves must be on the Sketch Plane of the wall
-                                                //SketchPlane sketchPlane = sketch.SketchPlane;
+                                        //        //// 3. Clear existing sketch curves
+                                        //        //var oldCurveIds = sketch.GetAllElements()
+                                        //        //    .Select(id => doc.GetElement(id))
+                                        //        //    .OfType<ModelCurve>()
+                                        //        //    .Select(mc => mc.Id)
+                                        //        //    .ToList();
+                                        //        //foreach (ElementId id in oldCurveIds) doc.Delete(id);
+                                        //        //// IMPORTANT: Curves must be on the Sketch Plane of the wall
+                                        //        //SketchPlane sketchPlane = sketch.SketchPlane;
 
-                                                CurveArrArray closedLoops = sketch.Profile;
-                                                foreach (CurveArray loop in closedLoops)
-                                                {
-                                                    foreach (Curve curve in loop)
-                                                    {
-                                                        doc.Delete(curve.Reference.ElementId);
-                                                    }
-                                                }
+                                        //        CurveArrArray closedLoops = sketch.Profile;
+                                        //        foreach (CurveArray loop in closedLoops)
+                                        //        {
+                                        //            foreach (Curve curve in loop)
+                                        //            {
+                                        //                doc.Delete(curve.Reference.ElementId);
+                                        //            }
+                                        //        }
 
-                                                foreach (CurveLoop loop in profile)
-                                                {
-                                                    foreach (Curve curve in loop)
-                                                    {
-                                                        // Revit requires curves to be on the SketchPlane
-                                                        // We project the curve to the plane to ensure mathematical alignment
-                                                        Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketch.SketchPlane.GetPlane());
-                                                        if (projected.Length > doc.Application.ShortCurveTolerance)
-                                                        {
-                                                            //CurveElement newSketchCurve = doc.Create.NewModelCurve(projected, sketch.SketchPlane);
-                                                            //newSketchCurve.SetSketchPlaneAndCurve(sketch.SketchPlane, projected);
-                                                            doc.Create.NewModelCurve(projected, sketch.SketchPlane);
-                                                        }
-                                                    }
-                                                }
+                                        //        foreach (CurveLoop loop in profile)
+                                        //        {
+                                        //            foreach (Curve curve in loop)
+                                        //            {
+                                        //                //// Revit requires curves to be on the SketchPlane
+                                        //                //// We project the curve to the plane to ensure mathematical alignment
+                                        //                //Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketch.SketchPlane.GetPlane());
+                                        //                //if (projected.Length > doc.Application.ShortCurveTolerance)
+                                        //                //{
+                                        //                //    //CurveElement newSketchCurve = doc.Create.NewModelCurve(projected, sketch.SketchPlane);
+                                        //                //    //newSketchCurve.SetSketchPlaneAndCurve(sketch.SketchPlane, projected);
+                                        //                //    doc.Create.NewModelCurve(projected, sketch.SketchPlane);
+                                        //                //}
+                                        //                doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                                        //            }
+                                        //        }
 
-                                                t.Commit();
-                                            }
-                                            //sketchEditScope.Commit(new SketchFailuresPreprocessor());
-                                            sketchEditScope.Commit(new EmptyFailuresPreprocessor());
-                                        }
+                                        //        t.Commit();
+                                        //    }
+                                        //    //sketchEditScope.Commit(new SketchFailuresPreprocessor());
+                                        //    sketchEditScope.Commit(new EmptyFailuresPreprocessor());
+                                        //}
                                     }
                                 }
                                 catch { }
@@ -900,70 +907,45 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
-        void AddCurvesToSketch(Sketch sketch, IList<Curve> curves)
-        {
-            foreach (Curve c in curves)
-            {
-                if (c == null || c.Length < 1e-4)
-                    continue;
-
-                // Create a new CurveArray, add the curve, and append to the Profile
-                CurveArray curveArray = new CurveArray();
-                curveArray.Append(c.Clone());
-                sketch.Profile.Append(curveArray);
-            }
-        }
-
-        public void UpdateWallProfile(Wall wall, List<CurveLoop> newProfileLoops)
+        public void EditWallProfile(Wall wall, List<CurveLoop> profile)
         {
             Document doc = wall.Document;
 
-            using (Transaction trans = new Transaction(doc, "Edit Wall Profile"))
+            using (SketchEditScope editscope = new SketchEditScope(doc, "Changing Profile"))
             {
-                trans.Start();
+                // Begin Editing profile sketch of the wall
+                editscope.Start(wall.SketchId);
+                Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
 
-                // 1. Convert wall to sketch-based (or get existing sketch)
-                // If SketchId is -1, the wall is still parametric (no profile yet)
-                Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
-                                ? wall.CreateProfileSketch()
-                                : doc.GetElement(wall.SketchId) as Sketch;
+                // Clear existing sketch curves
+                var oldCurveIds = sketch.GetAllElements()
+                    .Select(id => doc.GetElement(id))
+                    .OfType<ModelCurve>()
+                    .Select(mc => mc.Id)
+                    .ToList();
+                foreach (ElementId id in oldCurveIds) doc.Delete(id);
 
-                // 2. Open the 'Sketch Mode' via API
-                using (SketchEditScope editScope = new SketchEditScope(doc, "Changing Profile"))
+                using (Transaction trans = new Transaction(doc, "Edit Wall Profile"))
                 {
-                    editScope.Start(sketch.Id);
+                    trans.Start();
 
-                    // 3. Clear existing sketch curves
-                    var oldCurveIds = sketch.GetAllElements()
-                        .Select(id => doc.GetElement(id))
-                        .OfType<ModelCurve>()
-                        .Select(mc => mc.Id)
-                        .ToList();
-
-                    foreach (ElementId id in oldCurveIds) doc.Delete(id);
-
-                    // 4. Draw the new profile
-                    SketchPlane sketchPlane = sketch.SketchPlane;
-                    Plane plane = sketchPlane.GetPlane();
-
-                    foreach (CurveLoop loop in newProfileLoops)
+                    foreach (CurveLoop loop in profile)
                     {
                         foreach (Curve curve in loop)
                         {
-                            // Revit requires curves to be on the SketchPlane
-                            // We project the curve to the plane to ensure mathematical alignment
-                            Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, plane);
-
-                            if (projected.Length > doc.Application.ShortCurveTolerance)
-                            {
-                                doc.Create.NewModelCurve(projected, sketchPlane);
-                            }
+                            doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                            //CurveArray curveArray = new CurveArray();
+                            //curveArray.Append(curve);
+                            //foreach (Curve c in curveArray)
+                            //{
+                            //    doc.Create.NewModelCurve(c, sketch.SketchPlane);
+                            //}
                         }
                     }
 
-                    editScope.Commit(new SketchFailuresPreprocessor());
+                    trans.Commit();
                 }
-                trans.Commit();
+                editscope.Commit(new SketchFailuresPreprocessor());
             }
         }
 
