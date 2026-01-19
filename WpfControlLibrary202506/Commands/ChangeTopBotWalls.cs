@@ -150,7 +150,6 @@ namespace WpfControlLibrary202506.Commands
 
                         tran.Commit();
                     }
-
                     break;
 
                 //Use to Cloud framing tags error
@@ -162,6 +161,9 @@ namespace WpfControlLibrary202506.Commands
 
                         foreach (Wall wall in ListWalls_Selected)
                         {
+                            var profile = new List<CurveLoop>();
+                            profile.Clear();
+
                             Options options = new Options();
                             options.DetailLevel = ViewDetailLevel.Fine;
                             options.ComputeReferences = false;
@@ -792,7 +794,7 @@ namespace WpfControlLibrary202506.Commands
 
                                         //CurveLoop profile = GetProfileFromFace(face);
 
-                                        var profile = face.GetEdgesAsCurveLoops();
+                                        profile = (List<CurveLoop>)face.GetEdgesAsCurveLoops();
 
                                         // Check if the wall supports profile editing (e.g., not an arc wall)
                                         if (!wall.CanHaveProfileSketch())
@@ -801,39 +803,41 @@ namespace WpfControlLibrary202506.Commands
                                             return;
                                         }
 
-                                        EditWallProfile(wall, (List<CurveLoop>)profile);
+                                        //EditWallProfile(wall, profile);
 
-                                        //// 1. Convert wall to sketch-based (or get existing sketch)
-                                        //// If SketchId is -1, the wall is still parametric (no profile yet)
-                                        //Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
-                                        //                ? wall.CreateProfileSketch()
-                                        //                : doc.GetElement(wall.SketchId) as Sketch;
+                                        // 1. Convert wall to sketch-based (or get existing sketch)
+                                        // If SketchId is -1, the wall is still parametric (no profile yet)
+                                        Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
+                                                        ? wall.CreateProfileSketch()
+                                                        : doc.GetElement(wall.SketchId) as Sketch;
 
-                                        //// 3. Clear existing sketch curves
-                                        //var oldCurveIds = sketch.GetAllElements()
-                                        //    .Select(id => doc.GetElement(id))
-                                        //    .OfType<ModelCurve>()
-                                        //    .Select(mc => mc.Id)
-                                        //    .ToList();
-                                        //foreach (ElementId id in oldCurveIds) doc.Delete(id);
+                                        // 3. Clear existing sketch curves
+                                        var oldCurveIds = sketch.GetAllElements()
+                                            .Select(id => doc.GetElement(id))
+                                            .OfType<ModelCurve>()
+                                            .Select(mc => mc.Id)
+                                            .ToList();
+                                        foreach (ElementId id in oldCurveIds) doc.Delete(id);
 
-                                        //// IMPORTANT: Curves must be on the Sketch Plane of the wall
-                                        //SketchPlane sketchPlane = sketch.SketchPlane;
-                                        //foreach (CurveLoop loop in profile)
-                                        //{
-                                        //    foreach (Curve curve in loop)
-                                        //    {
-                                        //        // Revit requires curves to be on the SketchPlane
-                                        //        // We project the curve to the plane to ensure mathematical alignment
-                                        //        Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
+                                        //EditWallProfile(wall, profile);
 
-                                        //        if (projected.Length > doc.Application.ShortCurveTolerance)
-                                        //        {
-                                        //            CurveElement newSketchCurve = doc.Create.NewModelCurve(projected, sketchPlane);
-                                        //            newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
-                                        //        }
-                                        //    }
-                                        //}
+                                        // IMPORTANT: Curves must be on the Sketch Plane of the wall
+                                        SketchPlane sketchPlane = sketch.SketchPlane;
+                                        foreach (CurveLoop loop in profile)
+                                        {
+                                            foreach (Curve curve in loop)
+                                            {
+                                                // Revit requires curves to be on the SketchPlane
+                                                // We project the curve to the plane to ensure mathematical alignment
+                                                Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
+
+                                                if (projected.Length > doc.Application.ShortCurveTolerance)
+                                                {
+                                                    CurveElement newSketchCurve = doc.Create.NewModelCurve(projected, sketchPlane);
+                                                    newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
+                                                }
+                                            }
+                                        }
 
                                         //// Start a SketchEditScope to enter the sketch editing environment
                                         //using (SketchEditScope sketchEditScope = new SketchEditScope(doc, "Edit Wall Profile"))
@@ -917,13 +921,13 @@ namespace WpfControlLibrary202506.Commands
                 editscope.Start(wall.SketchId);
                 Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
 
-                // Clear existing sketch curves
-                var oldCurveIds = sketch.GetAllElements()
-                    .Select(id => doc.GetElement(id))
-                    .OfType<ModelCurve>()
-                    .Select(mc => mc.Id)
-                    .ToList();
-                foreach (ElementId id in oldCurveIds) doc.Delete(id);
+                //// Clear existing sketch curves
+                //var oldCurveIds = sketch.GetAllElements()
+                //    .Select(id => doc.GetElement(id))
+                //    .OfType<ModelCurve>()
+                //    .Select(mc => mc.Id)
+                //    .ToList();
+                //foreach (ElementId id in oldCurveIds) doc.Delete(id);
 
                 using (Transaction trans = new Transaction(doc, "Edit Wall Profile"))
                 {
@@ -934,12 +938,6 @@ namespace WpfControlLibrary202506.Commands
                         foreach (Curve curve in loop)
                         {
                             doc.Create.NewModelCurve(curve, sketch.SketchPlane);
-                            //CurveArray curveArray = new CurveArray();
-                            //curveArray.Append(curve);
-                            //foreach (Curve c in curveArray)
-                            //{
-                            //    doc.Create.NewModelCurve(c, sketch.SketchPlane);
-                            //}
                         }
                     }
 
