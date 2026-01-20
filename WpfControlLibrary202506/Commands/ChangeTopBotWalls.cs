@@ -161,7 +161,7 @@ namespace WpfControlLibrary202506.Commands
 
                         foreach (Wall wall in ListWalls_Selected)
                         {
-                            var profile = new List<CurveLoop>();
+                            List<CurveLoop> profile = new List<CurveLoop>();
                             profile.Clear();
 
                             Options options = new Options();
@@ -919,26 +919,26 @@ namespace WpfControlLibrary202506.Commands
         {
             Document doc = wall.Document;
 
+            // Only Basic walls support profile editing
+            if (wall.WallType.Kind != WallKind.Basic)
+                throw new InvalidOperationException("Only Basic walls support profile editing.");
+
+            // Ensure the wall already has a profile sketch (Revit 2024 requirement)
+            if (wall.SketchId == ElementId.InvalidElementId)
+            {
+                using (Transaction tx = new Transaction(doc, "Create Profile Sketch"))
+                {
+                    tx.Start();
+                    wall.CreateProfileSketch();   // 🔑 REQUIRED in 2024
+                    tx.Commit();
+                }
+            }
+
             using (SketchEditScope editscope = new SketchEditScope(doc, "Changing Profile"))
             {
                 // Begin Editing profile sketch of the wall
                 editscope.Start(wall.SketchId);
                 Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
-
-                // Only Basic walls support profile editing
-                if (wall.WallType.Kind != WallKind.Basic)
-                    throw new InvalidOperationException("Only Basic walls support profile editing.");
-
-                // Ensure the wall already has a profile sketch (Revit 2024 requirement)
-                if (wall.SketchId == ElementId.InvalidElementId)
-                {
-                    using (Transaction tx = new Transaction(doc, "Create Profile Sketch"))
-                    {
-                        tx.Start();
-                        wall.CreateProfileSketch();   // 🔑 REQUIRED in 2024
-                        tx.Commit();
-                    }
-                }
 
                 using (Transaction trans = new Transaction(doc, "Edit Wall Profile"))
                 {
