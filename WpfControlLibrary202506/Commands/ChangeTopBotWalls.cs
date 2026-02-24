@@ -805,6 +805,30 @@ namespace WpfControlLibrary202506.Commands
                                                         ? wall.CreateProfileSketch()
                                                         : doc.GetElement(wall.SketchId) as Sketch;
 
+                                        // Clear existing sketch curves
+                                        var oldCurveIds = sketch.GetAllElements()
+                                            .Select(id => doc.GetElement(id))
+                                            .OfType<ModelCurve>()
+                                            .Select(mc => mc.Id)
+                                            .ToList();
+                                        foreach (ElementId id in oldCurveIds) doc.Delete(id);
+
+                                        foreach (CurveLoop loop in profile)
+                                        {
+                                            foreach (Curve curve in loop)
+                                            {
+                                                //doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+
+                                                SketchPlane sketchPlane = sketch.SketchPlane;
+                                                Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
+                                                if (projected.Length > doc.Application.ShortCurveTolerance)
+                                                {
+                                                    CurveElement newSketchCurve = doc.Create.NewModelCurve(projected.Clone(), sketchPlane);
+                                                    newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
+                                                }
+                                            }
+                                        }
+
                                         using (SketchEditScope editscope = new SketchEditScope(doc, "Edit Wall Profile"))
                                         {
                                             // Begin Editing profile sketch of the wall
@@ -814,29 +838,29 @@ namespace WpfControlLibrary202506.Commands
                                             {
                                                 trans.Start();
 
-                                                // Clear existing sketch curves
-                                                var oldCurveIds = sketch.GetAllElements()
-                                                    .Select(id => doc.GetElement(id))
-                                                    .OfType<ModelCurve>()
-                                                    .Select(mc => mc.Id)
-                                                    .ToList();
-                                                foreach (ElementId id in oldCurveIds) doc.Delete(id);
+                                                //// Clear existing sketch curves
+                                                //var oldCurveIds = sketch.GetAllElements()
+                                                //    .Select(id => doc.GetElement(id))
+                                                //    .OfType<ModelCurve>()
+                                                //    .Select(mc => mc.Id)
+                                                //    .ToList();
+                                                //foreach (ElementId id in oldCurveIds) doc.Delete(id);
 
-                                                foreach (CurveLoop loop in profile)
-                                                {
-                                                    foreach (Curve curve in loop)
-                                                    {
-                                                        //doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                                                //foreach (CurveLoop loop in profile)
+                                                //{
+                                                //    foreach (Curve curve in loop)
+                                                //    {
+                                                //        //doc.Create.NewModelCurve(curve, sketch.SketchPlane);
 
-                                                        SketchPlane sketchPlane = sketch.SketchPlane;
-                                                        Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
-                                                        if (projected.Length > doc.Application.ShortCurveTolerance)
-                                                        {
-                                                            CurveElement newSketchCurve = doc.Create.NewModelCurve(projected.Clone(), sketchPlane);
-                                                            newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
-                                                        }
-                                                    }
-                                                }
+                                                //        SketchPlane sketchPlane = sketch.SketchPlane;
+                                                //        Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
+                                                //        if (projected.Length > doc.Application.ShortCurveTolerance)
+                                                //        {
+                                                //            CurveElement newSketchCurve = doc.Create.NewModelCurve(projected.Clone(), sketchPlane);
+                                                //            newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
+                                                //        }
+                                                //    }
+                                                //}
 
                                                 trans.Commit();
                                             }
