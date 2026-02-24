@@ -799,18 +799,18 @@ namespace WpfControlLibrary202506.Commands
 
                                         //EditWallProfile(wall, profile);
 
-                                        using (SketchEditScope editscope = new SketchEditScope(doc, "Changing Profile"))
+                                        // 1. Convert wall to sketch-based (or get existing sketch)
+                                        // If SketchId is -1, the wall is still parametric (no profile yet)
+                                        Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
+                                                        ? wall.CreateProfileSketch()
+                                                        : doc.GetElement(wall.SketchId) as Sketch;
+
+                                        using (SketchEditScope editscope = new SketchEditScope(doc, "Edit Wall Profile"))
                                         {
                                             // Begin Editing profile sketch of the wall
                                             editscope.Start(wall.SketchId);
 
-                                            // 1. Convert wall to sketch-based (or get existing sketch)
-                                            // If SketchId is -1, the wall is still parametric (no profile yet)
-                                            Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
-                                                            ? wall.CreateProfileSketch()
-                                                            : doc.GetElement(wall.SketchId) as Sketch;
-
-                                            using (Transaction trans = new Transaction(doc, "Edit Wall Profile"))
+                                            using (Transaction trans = new Transaction(doc, "Replace Profile"))
                                             {
                                                 trans.Start();
 
@@ -826,7 +826,15 @@ namespace WpfControlLibrary202506.Commands
                                                 {
                                                     foreach (Curve curve in loop)
                                                     {
-                                                        doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+                                                        //doc.Create.NewModelCurve(curve, sketch.SketchPlane);
+
+                                                        SketchPlane sketchPlane = sketch.SketchPlane;
+                                                        Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
+                                                        if (projected.Length > doc.Application.ShortCurveTolerance)
+                                                        {
+                                                            CurveElement newSketchCurve = doc.Create.NewModelCurve(projected.Clone(), sketchPlane);
+                                                            newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
+                                                        }
                                                     }
                                                 }
 
