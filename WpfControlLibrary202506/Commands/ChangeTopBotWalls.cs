@@ -1040,6 +1040,8 @@ namespace WpfControlLibrary202506.Commands
 
                             tran.Commit();
                         }
+
+                        //EditWallProfile(wall, profile);
                     }
                     break;
             }
@@ -1089,28 +1091,8 @@ namespace WpfControlLibrary202506.Commands
                     trans.Commit();
                 }
                 editscope.Commit(new SketchFailuresPreprocessor());
+                //editscope.Commit(new EmptyFailuresPreprocessor());
             }
-        }
-
-        public static Wall CreateWallFromProfile(Document doc, CurveLoop profile, WallType wallType, Level baseLevel)
-        {
-            if (!profile.IsOpen() == false)
-                throw new InvalidOperationException("Profile must be closed.");
-
-            Wall wall = null;
-
-            using (Transaction tx = new Transaction(doc, "Create Wall From Profile"))
-            {
-                tx.Start();
-
-                IList<CurveLoop> loops = new List<CurveLoop> { profile };
-
-                wall = Wall.Create(doc, (IList<Curve>)loops, wallType.Id, baseLevel.Id, false); // structural
-
-                tx.Commit();
-            }
-
-            return wall;
         }
 
         /// <summary>
