@@ -137,7 +137,7 @@ namespace WpfControlLibrary202506.Commands
                 //Use to Cloud framing tags error
                 case RequestId_ChangeTopBotWalls.SelectWalls:
 
-                    using (Transaction tran = new Transaction(doc, "Change Top & Bottom of Walls"))
+                    using (Transaction tran = new Transaction(doc, "Select Walls"))
                     {
                         tran.Start();
 
@@ -1027,21 +1027,21 @@ namespace WpfControlLibrary202506.Commands
                             t.Commit();
                         }
 
-                        // Start a new transaction for modifying the sketch content
-                        using (Transaction tran = new Transaction(doc, "Creating Wall from new profile"))
-                        {
-                            tran.Start();
+                        //// Start a new transaction for modifying the sketch content
+                        //using (Transaction tran = new Transaction(doc, "Creating Wall from new profile"))
+                        //{
+                        //    tran.Start();
 
-                            //Level level = doc.GetElement(wall.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT).AsElementId()) as Level;
-                            //WallType wallType = doc.GetElement(wall.GetTypeId()) as WallType;
-                            //Wall wall_Created = Wall.Create(doc, profile.SelectMany(cl => cl).ToList(), wallType.Id, level.Id, false);
+                        //    //Level level = doc.GetElement(wall.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT).AsElementId()) as Level;
+                        //    //WallType wallType = doc.GetElement(wall.GetTypeId()) as WallType;
+                        //    //Wall wall_Created = Wall.Create(doc, profile.SelectMany(cl => cl).ToList(), wallType.Id, level.Id, false);
 
-                            EditWallProfile(wall, profile);
+                        //    EditWallProfile(wall, profile);
 
-                            tran.Commit();
-                        }
+                        //    tran.Commit();
+                        //}
 
-                        //EditWallProfile(wall, profile);
+                        EditWallProfile(wall, profile);
                     }
                     break;
             }
@@ -1051,47 +1051,67 @@ namespace WpfControlLibrary202506.Commands
         {
             Document doc = wall.Document;
 
-            using (SketchEditScope editscope = new SketchEditScope(doc, "Changing Profile"))
+            using (Transaction tran1 = new Transaction(doc, "Edit Wall Profile"))
             {
-                // Begin Editing profile sketch of the wall
-                editscope.Start(wall.SketchId);
+                tran1.Start();
 
-                // 1. Convert wall to sketch-based (or get existing sketch)
-                // If SketchId is -1, the wall is still parametric (no profile yet)
-                Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
-                                ? wall.CreateProfileSketch()
-                                : doc.GetElement(wall.SketchId) as Sketch;
+                wall.CreateProfileSketch();
 
-                using (Transaction trans = new Transaction(doc, "Edit Wall Profile"))
+                tran1.Commit();
+            }
+
+            try
+            {
+                using (SketchEditScope editscope = new SketchEditScope(doc, "Changing Profile"))
                 {
-                    trans.Start();
+                    // Begin Editing profile sketch of the wall
+                    editscope.Start(wall.SketchId);
 
-                    // Clear existing sketch curves
-                    var oldCurveIds = sketch.GetAllElements()
-                        .Select(id => doc.GetElement(id))
-                        .OfType<ModelCurve>()
-                        .Select(mc => mc.Id)
-                        .ToList();
-                    foreach (ElementId id in oldCurveIds) doc.Delete(id);
+                    //// 1. Convert wall to sketch-based (or get existing sketch)
+                    //// If SketchId is -1, the wall is still parametric (no profile yet)
+                    //Sketch sketch = (wall.SketchId == ElementId.InvalidElementId)
+                    //                ? wall.CreateProfileSketch()
+                    //                : doc.GetElement(wall.SketchId) as Sketch;
 
-                    foreach (CurveLoop loop in profile)
+                    Sketch sketch = doc.GetElement(wall.SketchId) as Sketch;
+
+                    using (Transaction trans = new Transaction(doc, "Edit Wall Profile"))
                     {
-                        foreach (Curve curve in loop)
+                        trans.Start();
+
+                        // Clear existing sketch curves
+                        var oldCurveIds = sketch.GetAllElements()
+                            .Select(id => doc.GetElement(id))
+                            .OfType<ModelCurve>()
+                            .Select(mc => mc.Id)
+                            .ToList();
+                        foreach (ElementId id in oldCurveIds) doc.Delete(id);
+
+                        foreach (CurveLoop loop in profile)
                         {
-                            SketchPlane sketchPlane = sketch.SketchPlane;
-                            Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
-                            if (projected.Length > doc.Application.ShortCurveTolerance)
+                            foreach (Curve curve in loop)
                             {
-                                CurveElement newSketchCurve = doc.Create.NewModelCurve(projected.Clone(), sketchPlane);
-                                newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
+                                SketchPlane sketchPlane = sketch.SketchPlane;
+                                Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
+                                if (projected.Length > doc.Application.ShortCurveTolerance)
+                                {
+                                    CurveElement newSketchCurve = doc.Create.NewModelCurve(projected.Clone(), sketchPlane);
+                                    newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
+                                }
+                                //doc.Create.NewModelCurve(curve, sketchPlane);
                             }
                         }
-                    }
 
-                    trans.Commit();
+                        trans.Commit();
+                    }
+                    editscope.Commit(new SketchFailuresPreprocessor());
+                    //editscope.Commit(new EmptyFailuresPreprocessor());
                 }
-                editscope.Commit(new SketchFailuresPreprocessor());
-                //editscope.Commit(new EmptyFailuresPreprocessor());
+
+            }
+            catch (Exception ex)
+            {
+                TaskDialog.Show("Error", $"Failed to edit wall profile: {ex.Message}");
             }
         }
 
