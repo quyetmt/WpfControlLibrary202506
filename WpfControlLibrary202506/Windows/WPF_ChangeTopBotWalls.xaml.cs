@@ -43,6 +43,7 @@ namespace WpfControlLibrary202506.Windows
 
             checkBox_Top.IsChecked = false;
             checkBox_Bot.IsChecked = false;
+            checkBox_Edit.IsChecked = false;
 
             WorksetFloorsCombo.ItemsSource = workset_Floors;
             WorksetFloorsCombo.DisplayMemberPath = "Name";
@@ -63,6 +64,7 @@ namespace WpfControlLibrary202506.Windows
             _handler.Request_ChangeTopBotWalls.Make(RequestId_ChangeTopBotWalls.ChangeTopBotWalls);
             _handler.checkBox_Top = (bool)checkBox_Top.IsChecked;
             _handler.checkBox_Bot = (bool)checkBox_Bot.IsChecked;
+            _handler.checkBox_Edit = (bool)checkBox_Edit.IsChecked;
             _externalEvent.Raise();
         }
 
@@ -97,6 +99,11 @@ namespace WpfControlLibrary202506.Windows
             _handler.Request_ChangeTopBotWalls.Make(RequestId_ChangeTopBotWalls.SelectWalls);
             _handler.ListWalls_Selected = _ListWalls_Selected;
             _externalEvent.Raise();
+        }
+
+        private void checkBox_Edit_Checked(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

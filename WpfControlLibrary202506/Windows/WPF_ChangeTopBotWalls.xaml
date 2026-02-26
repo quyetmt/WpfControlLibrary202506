@@ -137,5 +137,25 @@
             
 
         </StackPanel>
+
+        <StackPanel
+            VerticalAlignment="Bottom"
+            HorizontalAlignment="Left"
+            Orientation="Vertical"
+            Margin="10,10,10,10"
+            Width="150"
+            >
+
+            <CheckBox x:Name="checkBox_Edit"
+                Content="Edit Profile Walls"
+                HorizontalAlignment="Left"
+                Margin="0,0,0,0"
+                Height="25"
+                Foreground="Blue"
+                VerticalContentAlignment="Center" Checked="checkBox_Edit_Checked"
+                />
+
+
+        </StackPanel>
     </Grid>
 </Window>

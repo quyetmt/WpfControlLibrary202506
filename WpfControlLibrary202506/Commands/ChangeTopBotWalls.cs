@@ -125,6 +125,7 @@ namespace WpfControlLibrary202506.Commands
         public Workset SelectedWorksetWall { get; set; }
         internal bool checkBox_Bot;
         internal bool checkBox_Top;
+        internal bool checkBox_Edit;
         public List<Wall> ListWalls_Selected { get; set; }
 
         public void Execute(UIApplication app)
@@ -574,8 +575,10 @@ namespace WpfControlLibrary202506.Commands
                             t.Commit();
                         }
                         //Edit Profile of Wall
-                        EditWallProfile(wall, profile);
-
+                        if (checkBox_Edit)
+                        {
+                            EditWallProfile(wall, profile);
+                        }
                     }
                     break;
             }
