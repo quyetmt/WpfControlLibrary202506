@@ -807,7 +807,7 @@ namespace WpfControlLibrary202506.Commands
 
                             t.Commit();
                         }
-
+                        //Edit Profile of Wall
                         EditWallProfile(wall, profile);
 
                     }
@@ -863,14 +863,6 @@ namespace WpfControlLibrary202506.Commands
                         {
                             foreach (Curve curve in loop)
                             {
-
-                                //Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
-                                //if (projected.Length > doc.Application.ShortCurveTolerance)
-                                //{
-                                //    CurveElement newSketchCurve = doc.Create.NewModelCurve(projected.Clone(), sketchPlane);
-                                //    newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
-                                //}
-
                                 Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
                                 if (projected.Length > doc.Application.ShortCurveTolerance)
                                 {
