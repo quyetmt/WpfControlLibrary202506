@@ -27,6 +27,7 @@ using System.Xml;
 using WpfControlLibrary202506.Filters;
 using WpfControlLibrary202506.Windows;
 using static System.Windows.Forms.LinkLabel;
+using Line = Autodesk.Revit.DB.Line;
 using Plane = Autodesk.Revit.DB.Plane;
 
 namespace WpfControlLibrary202506.Commands
@@ -1042,6 +1043,7 @@ namespace WpfControlLibrary202506.Commands
                         //}
 
                         EditWallProfile(wall, profile);
+
                     }
                     break;
             }
@@ -1051,13 +1053,16 @@ namespace WpfControlLibrary202506.Commands
         {
             Document doc = wall.Document;
 
-            using (Transaction tran1 = new Transaction(doc, "Edit Wall Profile"))
+            using (Transaction trans = new Transaction(doc, "Check to Edit Wall Profile"))
             {
-                tran1.Start();
+                trans.Start();
 
-                wall.CreateProfileSketch();
+                if (wall.SketchId == ElementId.InvalidElementId)
+                {
+                    wall.CreateProfileSketch();
+                }
 
-                tran1.Commit();
+                trans.Commit();
             }
 
             try
@@ -1087,18 +1092,28 @@ namespace WpfControlLibrary202506.Commands
                             .ToList();
                         foreach (ElementId id in oldCurveIds) doc.Delete(id);
 
+                        SketchPlane sketchPlane = sketch.SketchPlane;
                         foreach (CurveLoop loop in profile)
                         {
                             foreach (Curve curve in loop)
                             {
-                                SketchPlane sketchPlane = sketch.SketchPlane;
+
+                                //Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
+                                //if (projected.Length > doc.Application.ShortCurveTolerance)
+                                //{
+                                //    CurveElement newSketchCurve = doc.Create.NewModelCurve(projected.Clone(), sketchPlane);
+                                //    newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
+                                //}
+
                                 Curve projected = CurveProjectionHelper.ProjectOntoPlane(curve, sketchPlane.GetPlane());
                                 if (projected.Length > doc.Application.ShortCurveTolerance)
                                 {
-                                    CurveElement newSketchCurve = doc.Create.NewModelCurve(projected.Clone(), sketchPlane);
-                                    newSketchCurve.SetSketchPlaneAndCurve(sketchPlane, projected);
+                                    // Create brand new curve
+                                    Line cleanLine = Line.CreateBound(projected.GetEndPoint(0), projected.GetEndPoint(1));
+                                    doc.Create.NewModelCurve(cleanLine, sketchPlane);
                                 }
-                                //doc.Create.NewModelCurve(curve, sketchPlane);
+
+                                //doc.Create.NewModelCurve(curve.Clone(), sketchPlane);
                             }
                         }
 
