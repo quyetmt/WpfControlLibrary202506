@@ -463,6 +463,7 @@ namespace WpfControlLibrary202506.Commands
                                                         {
                                                             baseOffsetParam.Set(offset);
                                                         }
+                                                        doc.Regenerate();
 
                                                         //CutWallByMultipleFloors(doc, wall, floors);
 
@@ -519,57 +520,7 @@ namespace WpfControlLibrary202506.Commands
                                 }
                                 doc.Regenerate();
 
-                                // Step 3: Get wall solid
-                                Solid wallSolid = GetSolid(wall);
-                                if (wallSolid == null)
-                                {
-                                    TaskDialog.Show("Error", "Could not get wall solid.");
-                                    return;
-                                }
 
-                                // Combine them into one list
-                                List<Solid> allSolid = allSolid1.Concat(allSolid2).ToList();
-
-                                // Step 4: Subtract all floor solids
-                                try
-                                {
-                                    Solid floorAllSolid = UnionAllSolids(allSolid);
-                                    Solid resultSolid = BooleanOperationsUtils.ExecuteBooleanOperation(wallSolid, floorAllSolid, BooleanOperationsType.Difference);
-
-                                    ////get DirectShape
-                                    //GeometryObject[] geosolid = new GeometryObject[] { resultSolid };
-                                    //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_Walls));
-                                    //ds.SetShape(geosolid);
-
-                                    if (resultSolid != null)
-                                    {
-                                        // 3. Extract the face that represents the new wall profile
-                                        // We look for a face parallel to the wall's location line
-                                        PlanarFace face = FindWallFace(wall, resultSolid);
-                                        if (face == null) return;
-
-                                        //// Create DirectShape as visual representation
-                                        //DirectShape dss = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_Walls));
-                                        //dss.ApplicationId = "ModifiedWallProfile";
-                                        //dss.ApplicationDataId = wall.Id.ToString();
-                                        //dss.SetShape(new List<GeometryObject> { resultSolid });
-                                        //dss.Name = $"Modified Profile - Wall {wall.Id}";
-                                        //// Hide original wall
-                                        //wall.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM)?.Set(0);
-
-                                        //PlanarFace face = GetWallProfileFace(resultSolid);
-
-                                        //double faceAreaFt2 = face.Area;
-                                        //double faceAreaM2 = UnitUtils.ConvertFromInternalUnits(faceAreaFt2, UnitTypeId.SquareMeters);
-                                        //TaskDialog.Show("Check Face", faceAreaM2.ToString());
-
-                                        //CurveLoop profile = GetProfileFromFace(face);
-
-                                        profile = (List<CurveLoop>)face.GetEdgesAsCurveLoops();
-
-                                    }
-                                }
-                                catch { }
                             }
 
                             t.Commit();
@@ -577,6 +528,58 @@ namespace WpfControlLibrary202506.Commands
                         //Edit Profile of Wall
                         if (checkBox_Edit)
                         {
+                            // Step 3: Get wall solid
+                            Solid wallSolid = GetSolid(wall);
+                            if (wallSolid == null)
+                            {
+                                TaskDialog.Show("Error", "Could not get wall solid.");
+                                return;
+                            }
+
+                            // Combine them into one list
+                            List<Solid> allSolid = allSolid1.Concat(allSolid2).ToList();
+
+                            // Step 4: Subtract all floor solids
+                            try
+                            {
+                                Solid floorAllSolid = UnionAllSolids(allSolid);
+                                Solid resultSolid = BooleanOperationsUtils.ExecuteBooleanOperation(wallSolid, floorAllSolid, BooleanOperationsType.Difference);
+
+                                ////get DirectShape
+                                //GeometryObject[] geosolid = new GeometryObject[] { resultSolid };
+                                //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_Walls));
+                                //ds.SetShape(geosolid);
+
+                                if (resultSolid != null)
+                                {
+                                    // 3. Extract the face that represents the new wall profile
+                                    // We look for a face parallel to the wall's location line
+                                    PlanarFace face = FindWallFace(wall, resultSolid);
+                                    if (face == null) return;
+
+                                    //// Create DirectShape as visual representation
+                                    //DirectShape dss = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_Walls));
+                                    //dss.ApplicationId = "ModifiedWallProfile";
+                                    //dss.ApplicationDataId = wall.Id.ToString();
+                                    //dss.SetShape(new List<GeometryObject> { resultSolid });
+                                    //dss.Name = $"Modified Profile - Wall {wall.Id}";
+                                    //// Hide original wall
+                                    //wall.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM)?.Set(0);
+
+                                    //PlanarFace face = GetWallProfileFace(resultSolid);
+
+                                    //double faceAreaFt2 = face.Area;
+                                    //double faceAreaM2 = UnitUtils.ConvertFromInternalUnits(faceAreaFt2, UnitTypeId.SquareMeters);
+                                    //TaskDialog.Show("Check Face", faceAreaM2.ToString());
+
+                                    //CurveLoop profile = GetProfileFromFace(face);
+
+                                    profile = (List<CurveLoop>)face.GetEdgesAsCurveLoops();
+
+                                }
+                            }
+                            catch { }
+
                             EditWallProfile(wall, profile);
                         }
                     }
