@@ -173,214 +173,273 @@ namespace WpfControlLibrary202506.Commands
 
                         GeometryElement geomElem = wall.get_Geometry(options);
 
-                        // Start a new transaction for modifying the sketch content
-                        using (Transaction t = new Transaction(doc, "Change Top & Bottom of Walls"))
+                        if (geomElem == null)
                         {
-                            t.Start();
+                            TaskDialog.Show("Error", "Could not get geometry for wall with Id: " + wall.Id.ToString());
+                            continue;
+                        }
 
-                            if (geomElem != null)
+                        // Start a new transaction for modifying the sketch content
+                        using (Transaction t1 = new Transaction(doc, "Change Top of Walls"))
+                        {
+                            t1.Start();
+
+                            if (checkBox_Top)
                             {
-                                if (checkBox_Top)
+                                try
                                 {
-                                    try
+                                    // 🔹 Get the top constraint parameter
+                                    Parameter topConstraintParam = wall.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE);
+                                    ElementId topConstraintId = topConstraintParam.AsElementId();
+                                    string topConstraintName;
+                                    if (topConstraintId != ElementId.InvalidElementId)
                                     {
-                                        // 🔹 Get the top constraint parameter
-                                        Parameter topConstraintParam = wall.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE);
-                                        ElementId topConstraintId = topConstraintParam.AsElementId();
-                                        string topConstraintName;
-                                        if (topConstraintId != ElementId.InvalidElementId)
+                                        Element level = doc.GetElement(topConstraintId);
+                                        if (level != null)
                                         {
-                                            Element level = doc.GetElement(topConstraintId);
-                                            if (level != null)
+                                            topConstraintName = level.Name;
+                                            Level targetLevel = new FilteredElementCollector(doc)
+                                                .OfClass(typeof(Level))
+                                                .Cast<Level>()
+                                                .FirstOrDefault(l => l.Name.Equals(topConstraintName, StringComparison.OrdinalIgnoreCase));
+                                            if (targetLevel != null)
                                             {
-                                                topConstraintName = level.Name;
-                                                Level targetLevel = new FilteredElementCollector(doc)
-                                                    .OfClass(typeof(Level))
-                                                    .Cast<Level>()
-                                                    .FirstOrDefault(l => l.Name.Equals(topConstraintName, StringComparison.OrdinalIgnoreCase));
-                                                if (targetLevel != null)
+                                                var floors = new FilteredElementCollector(doc)
+                                                    .OfClass(typeof(Floor))
+                                                    .OfCategory(BuiltInCategory.OST_Floors)
+                                                    .Cast<Floor>()
+                                                    .Where(f =>
+                                                    {
+                                                        // Level match
+                                                        ElementId lvlId = f.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                        if (lvlId != targetLevel.Id) return false;
+
+                                                        // Workset match
+                                                        Workset ws = doc.GetWorksetTable().GetWorkset(f.WorksetId);
+                                                        return ws != null && ws.Name.Equals(SelectedWorksetFloor.Name, StringComparison.OrdinalIgnoreCase);
+                                                    })
+                                                    .ToList();
+
+                                                List<double> _list_double = new List<double>();
+                                                foreach (Floor ele in floors)
                                                 {
-                                                    var floors = new FilteredElementCollector(doc)
-                                                        .OfClass(typeof(Floor))
-                                                        .OfCategory(BuiltInCategory.OST_Floors)
-                                                        .Cast<Floor>()
-                                                        .Where(f =>
-                                                        {
-                                                            // Level match
-                                                            ElementId lvlId = f.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
-                                                            if (lvlId != targetLevel.Id) return false;
+                                                    double floorBottomElevation = GetFloorBottomElevationGeometry(ele);
+                                                    //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
+                                                    _list_double.Add(floorBottomElevation);
+                                                }
+                                                double _maxBottomElevation = _list_double.Max();
 
-                                                            // Workset match
-                                                            Workset ws = doc.GetWorksetTable().GetWorkset(f.WorksetId);
-                                                            return ws != null && ws.Name.Equals(SelectedWorksetFloor.Name, StringComparison.OrdinalIgnoreCase);
-                                                        })
-                                                        .ToList();
+                                                // Set wall top offset to match floor bottom elevation
+                                                double levelElevation = targetLevel.Elevation; // in feet
+                                                double _offset = _maxBottomElevation - levelElevation;
+                                                Parameter _topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+                                                if (_topOffsetParam != null && !_topOffsetParam.IsReadOnly)
+                                                {
+                                                    _topOffsetParam.Set(_offset);
+                                                }
+                                                doc.Regenerate();
 
-                                                    List<double> _list_double = new List<double>();
-                                                    foreach (Floor ele in floors)
-                                                    {
-                                                        double floorBottomElevation = GetFloorBottomElevationGeometry(ele);
-                                                        //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
-                                                        _list_double.Add(floorBottomElevation);
-                                                    }
-                                                    double _maxBottomElevation = _list_double.Max();
-
-                                                    // Set wall top offset to match floor bottom elevation
-                                                    double levelElevation = targetLevel.Elevation; // in feet
-                                                    double _offset = _maxBottomElevation - levelElevation;
-                                                    Parameter _topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
-                                                    if (_topOffsetParam != null && !_topOffsetParam.IsReadOnly)
-                                                    {
-                                                        _topOffsetParam.Set(_offset);
-                                                    }
-                                                    doc.Regenerate();
-
-                                                    //Get elements of Category
-                                                    var allelement = new LogicalOrFilter(new List<ElementFilter>()
+                                                //Get elements of Category
+                                                var allelement = new LogicalOrFilter(new List<ElementFilter>()
                                                     {
                                                         new ElementCategoryFilter(BuiltInCategory.OST_Floors),
                                                     });
-                                                    var eles = new FilteredElementCollector(doc)
-                                                        .WherePasses(allelement)
-                                                        .WhereElementIsNotElementType()
-                                                        .ToElements();
+                                                var eles = new FilteredElementCollector(doc)
+                                                    .WherePasses(allelement)
+                                                    .WhereElementIsNotElementType()
+                                                    .ToElements();
 
-                                                    //Get element intersection
-                                                    var boundingBox = wall.get_BoundingBox(activeView);
-                                                    if (boundingBox != null)
-                                                    {
-                                                        //var solids = ele.GetSolids();
-                                                        var outline = new Outline(boundingBox.Min, boundingBox.Max);
-                                                        var filter = new BoundingBoxIntersectsFilter(outline);
+                                                //Get element intersection
+                                                var boundingBox = wall.get_BoundingBox(null);
+                                                if (boundingBox != null)
+                                                {
+                                                    //var solids = ele.GetSolids();
+                                                    var outline = new Outline(boundingBox.Min, boundingBox.Max);
+                                                    var filter = new BoundingBoxIntersectsFilter(outline);
 
-                                                        //Get elements with 2 condition
-                                                        var combine = new LogicalAndFilter(new List<ElementFilter>()
+                                                    //Get elements with 2 condition
+                                                    var combine = new LogicalAndFilter(new List<ElementFilter>()
                                                         {
                                                             allelement,filter
                                                         });
 
-                                                        var elesIntersect = new FilteredElementCollector(doc)
-                                                            .WhereElementIsNotElementType()
-                                                            .WherePasses(combine)
-                                                            .ToElements();
+                                                    var elesIntersect = new FilteredElementCollector(doc)
+                                                        .WhereElementIsNotElementType()
+                                                        .WherePasses(combine)
+                                                        .ToElements();
 
-                                                        List<double> list_double = new List<double>();
-                                                        foreach (Floor ele in elesIntersect)
+                                                    List<double> list_double = new List<double>();
+                                                    foreach (Floor ele in elesIntersect)
+                                                    {
+                                                        // Level match
+                                                        ElementId lvlId = ele.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                        // Workset match
+                                                        Workset ws = doc.GetWorksetTable().GetWorkset(ele.WorksetId);
+                                                        if (lvlId == targetLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
                                                         {
-                                                            // Level match
-                                                            ElementId lvlId = ele.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
-                                                            // Workset match
-                                                            Workset ws = doc.GetWorksetTable().GetWorkset(ele.WorksetId);
-                                                            if (lvlId == targetLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
-                                                            {
-                                                                double floorBottomElevation = GetFloorBottomElevationGeometry(ele);
-                                                                //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
-                                                                list_double.Add(floorBottomElevation);
-                                                            }
+                                                            double floorBottomElevation = GetFloorBottomElevationGeometry(ele);
+                                                            //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
+                                                            list_double.Add(floorBottomElevation);
                                                         }
-                                                        double maxBottomElevation = list_double.Max();
+                                                    }
+                                                    double maxBottomElevation = list_double.Max();
 
-                                                        // Set wall top offset to match floor bottom elevation
-                                                        //double levelElevation = targetLevel.Elevation; // in feet
-                                                        double offset = maxBottomElevation - levelElevation;
-                                                        Parameter topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
-                                                        if (topOffsetParam != null && !topOffsetParam.IsReadOnly)
+                                                    // Set wall top offset to match floor bottom elevation
+                                                    //double levelElevation = targetLevel.Elevation; // in feet
+                                                    double offset = maxBottomElevation - levelElevation;
+                                                    Parameter topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+                                                    if (topOffsetParam != null && !topOffsetParam.IsReadOnly)
+                                                    {
+                                                        topOffsetParam.Set(offset);
+                                                    }
+                                                    doc.Regenerate();
+
+                                                    //CutWallByMultipleFloors(doc, wall, floors);
+
+
+                                                    foreach (Floor floor in elesIntersect)
+                                                    {
+                                                        // Level match
+                                                        ElementId lvlId = floor.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                        // Workset match
+                                                        Workset ws = doc.GetWorksetTable().GetWorkset(floor.WorksetId);
+                                                        if (lvlId == targetLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
                                                         {
-                                                            topOffsetParam.Set(offset);
-                                                        }
-                                                        doc.Regenerate();
-
-                                                        //CutWallByMultipleFloors(doc, wall, floors);
-
-
-                                                        foreach (Floor floor in elesIntersect)
-                                                        {
-                                                            // Level match
-                                                            ElementId lvlId = floor.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
-                                                            // Workset match
-                                                            Workset ws = doc.GetWorksetTable().GetWorkset(floor.WorksetId);
-                                                            if (lvlId == targetLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
+                                                            double thickness = maxBottomElevation - GetFloorBottomElevationGeometry(floor);
+                                                            if (thickness > 0)
                                                             {
-                                                                double thickness = maxBottomElevation - GetFloorBottomElevationGeometry(floor);
-                                                                if (thickness > 0)
-                                                                {
-                                                                    // Create solid from floor profile
-                                                                    // Get profile
-                                                                    IList<CurveLoop> profileLoops = GetFloorProfile(floor);
-                                                                    if (profileLoops == null) return;
+                                                                // Create solid from floor profile
+                                                                // Get profile
+                                                                IList<CurveLoop> profileLoops = GetFloorProfile(floor);
+                                                                if (profileLoops == null) return;
 
-                                                                    // Create solid
-                                                                    Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness);
+                                                                // Create solid
+                                                                Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness);
 
-                                                                    // Move it to correct elevation (bottom face position)
-                                                                    Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, maxBottomElevation));
-                                                                    Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
+                                                                // Move it to correct elevation (bottom face position)
+                                                                Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, maxBottomElevation));
+                                                                Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
 
-                                                                    ////get DirectShape
-                                                                    //GeometryObject[] geosolid = new GeometryObject[] { floorSolid };
-                                                                    //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
-                                                                    //ds.SetShape(geosolid);
+                                                                ////get DirectShape
+                                                                //GeometryObject[] geosolid = new GeometryObject[] { floorSolid };
+                                                                //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                                                                //ds.SetShape(geosolid);
 
-                                                                    allSolid1.Add(floorSolid);
-                                                                }
+                                                                allSolid1.Add(floorSolid);
                                                             }
                                                         }
                                                     }
-
-                                                    //TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
                                                 }
+
+                                                //TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
                                             }
                                         }
-                                        else
-                                        {
-                                            TaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Top Constraint level not found.");
-                                        }
                                     }
-                                    catch
+                                    else
                                     {
-                                        TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Top");
-
+                                        TaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Top Constraint level not found.");
                                     }
                                 }
-
-                                if (checkBox_Bot)
+                                catch
                                 {
-                                    try
+                                    TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Top");
+
+                                }
+                            }
+
+                            t1.Commit();
+                        }
+
+                        using (Transaction t2 = new Transaction(doc, "Change Bottom of Walls"))
+                        {
+                            t2.Start();
+
+                            if (checkBox_Bot)
+                            {
+                                try
+                                {
+                                    // 🔹 Get the top constraint parameter
+                                    Parameter baseConstraintParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT);
+                                    ElementId baseConstraintId = baseConstraintParam.AsElementId();
+                                    string baseConstraintName;
+                                    if (baseConstraintId != ElementId.InvalidElementId)
                                     {
-                                        // 🔹 Get the top constraint parameter
-                                        Parameter baseConstraintParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT);
-                                        ElementId baseConstraintId = baseConstraintParam.AsElementId();
-                                        string baseConstraintName;
-                                        if (baseConstraintId != ElementId.InvalidElementId)
+                                        Element level = doc.GetElement(baseConstraintId);
+                                        if (level != null)
                                         {
-                                            Element level = doc.GetElement(baseConstraintId);
-                                            if (level != null)
+                                            baseConstraintName = level.Name;
+                                            Level targetLevel = new FilteredElementCollector(doc)
+                                                .OfClass(typeof(Level))
+                                                .Cast<Level>()
+                                                .FirstOrDefault(l => l.Name.Equals(baseConstraintName, StringComparison.OrdinalIgnoreCase));
+                                            if (targetLevel != null)
                                             {
-                                                baseConstraintName = level.Name;
-                                                Level targetLevel = new FilteredElementCollector(doc)
-                                                    .OfClass(typeof(Level))
-                                                    .Cast<Level>()
-                                                    .FirstOrDefault(l => l.Name.Equals(baseConstraintName, StringComparison.OrdinalIgnoreCase));
-                                                if (targetLevel != null)
+                                                var floors = new FilteredElementCollector(doc)
+                                                    .OfClass(typeof(Floor))
+                                                    .OfCategory(BuiltInCategory.OST_Floors)
+                                                    .Cast<Floor>()
+                                                    .Where(f =>
+                                                    {
+                                                        // Level match
+                                                        ElementId lvlId = f.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                        if (lvlId != targetLevel.Id) return false;
+
+                                                        // Workset match
+                                                        Workset ws = doc.GetWorksetTable().GetWorkset(f.WorksetId);
+                                                        return ws != null && ws.Name.Equals(SelectedWorksetFloor.Name, StringComparison.OrdinalIgnoreCase);
+                                                    })
+                                                    .ToList();
+
+                                                List<double> _list_double = new List<double>();
+                                                foreach (Floor ele in floors)
                                                 {
-                                                    var floors = new FilteredElementCollector(doc)
-                                                        .OfClass(typeof(Floor))
-                                                        .OfCategory(BuiltInCategory.OST_Floors)
-                                                        .Cast<Floor>()
-                                                        .Where(f =>
+                                                    double floorTopElevation = GetFloorTopElevationByGeometry(ele);
+                                                    //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
+                                                    _list_double.Add(floorTopElevation);
+                                                }
+                                                double _minTopElevation = _list_double.Min();
+
+                                                // Set wall top offset to match floor bottom elevation
+                                                double levelElevation = targetLevel.Elevation; // in feet
+                                                double _offset = _minTopElevation - levelElevation;
+                                                Parameter _baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
+                                                if (_baseOffsetParam != null && !_baseOffsetParam.IsReadOnly)
+                                                {
+                                                    _baseOffsetParam.Set(_offset);
+                                                }
+                                                doc.Regenerate();
+
+                                                //Get elements of Category
+                                                var allelement = new LogicalOrFilter(new List<ElementFilter>()
+                                                    {
+                                                        new ElementCategoryFilter(BuiltInCategory.OST_Floors),
+                                                    });
+                                                var eles = new FilteredElementCollector(doc)
+                                                    .WherePasses(allelement)
+                                                    .WhereElementIsNotElementType()
+                                                    .ToElements();
+
+                                                //Get element intersection
+                                                var boundingBox = wall.get_BoundingBox(null);
+                                                if (boundingBox != null)
+                                                {
+                                                    //var solids = ele.GetSolids();
+                                                    var outline = new Outline(boundingBox.Min, boundingBox.Max);
+                                                    var filter = new BoundingBoxIntersectsFilter(outline);
+
+                                                    //Get elements with 2 condition
+                                                    var combine = new LogicalAndFilter(new List<ElementFilter>()
                                                         {
-                                                            // Level match
-                                                            ElementId lvlId = f.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
-                                                            if (lvlId != targetLevel.Id) return false;
+                                                            allelement,filter
+                                                        });
 
-                                                            // Workset match
-                                                            Workset ws = doc.GetWorksetTable().GetWorkset(f.WorksetId);
-                                                            return ws != null && ws.Name.Equals(SelectedWorksetFloor.Name, StringComparison.OrdinalIgnoreCase);
-                                                        })
-                                                        .ToList();
+                                                    var elesIntersect = new FilteredElementCollector(doc)
+                                                        .WhereElementIsNotElementType()
+                                                        .WherePasses(combine)
+                                                        .ToElements();
 
-                                                    List<double> _list_double = new List<double>();
-                                                    foreach (Floor ele in floors)
+                                                    List<double> list_double = new List<double>();
+                                                    foreach (Floor ele in elesIntersect)
                                                     {
                                                         // Level match
                                                         ElementId lvlId = ele.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
@@ -390,141 +449,75 @@ namespace WpfControlLibrary202506.Commands
                                                         {
                                                             double floorTopElevation = GetFloorTopElevationByGeometry(ele);
                                                             //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
-                                                            _list_double.Add(floorTopElevation);
+                                                            list_double.Add(floorTopElevation);
                                                         }
                                                     }
-                                                    double _minTopElevation = _list_double.Min();
+                                                    double minTopElevation = list_double.Min();
 
                                                     // Set wall top offset to match floor bottom elevation
-                                                    double levelElevation = targetLevel.Elevation; // in feet
-                                                    double _offset = _minTopElevation - levelElevation;
-                                                    Parameter _baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
-                                                    if (_baseOffsetParam != null && !_baseOffsetParam.IsReadOnly)
+                                                    //double levelElevation = targetLevel.Elevation; // in feet
+                                                    double offset = minTopElevation - levelElevation;
+                                                    Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
+                                                    if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
                                                     {
-                                                        _baseOffsetParam.Set(_offset);
+                                                        baseOffsetParam.Set(offset);
                                                     }
-                                                    //doc.Regenerate();
+                                                    doc.Regenerate();
 
-                                                    //Get elements of Category
-                                                    var allelement = new LogicalOrFilter(new List<ElementFilter>()
+                                                    foreach (Floor floor in elesIntersect)
                                                     {
-                                                        new ElementCategoryFilter(BuiltInCategory.OST_Floors),
-                                                    });
-                                                    var eles = new FilteredElementCollector(doc)
-                                                        .WherePasses(allelement)
-                                                        .WhereElementIsNotElementType()
-                                                        .ToElements();
-
-                                                    //Get element intersection
-                                                    var boundingBox = wall.get_BoundingBox(null);
-                                                    if (boundingBox != null)
-                                                    {
-                                                        //var solids = ele.GetSolids();
-                                                        var outline = new Outline(boundingBox.Min, boundingBox.Max);
-                                                        var filter = new BoundingBoxIntersectsFilter(outline);
-
-                                                        //Get elements with 2 condition
-                                                        var combine = new LogicalAndFilter(new List<ElementFilter>()
+                                                        // Level match
+                                                        ElementId lvlId = floor.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
+                                                        // Workset match
+                                                        Workset ws = doc.GetWorksetTable().GetWorkset(floor.WorksetId);
+                                                        if (lvlId == targetLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
                                                         {
-                                                            allelement,filter
-                                                        });
-
-                                                        var elesIntersect = new FilteredElementCollector(doc)
-                                                            .WhereElementIsNotElementType()
-                                                            .WherePasses(combine)
-                                                            .ToElements();
-
-                                                        List<double> list_double = new List<double>();
-                                                        foreach (Floor ele in elesIntersect)
-                                                        {
-                                                            // Level match
-                                                            ElementId lvlId = ele.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
-                                                            // Workset match
-                                                            Workset ws = doc.GetWorksetTable().GetWorkset(ele.WorksetId);
-                                                            if (lvlId == targetLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
+                                                            double thickness = GetFloorTopElevationByGeometry(floor) - minTopElevation;
+                                                            double value = GetFloorTopElevationByGeometry(floor) - GetFloorBottomElevationGeometry(floor);
+                                                            if (thickness > 0)
                                                             {
-                                                                double floorTopElevation = GetFloorTopElevationByGeometry(ele);
-                                                                //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
-                                                                list_double.Add(floorTopElevation);
-                                                            }
-                                                        }
-                                                        double minTopElevation = list_double.Min();
-                                                        double maxTopElevation = list_double.Max();
+                                                                // Create solid from floor profile
+                                                                // Get profile
+                                                                IList<CurveLoop> profileLoops = GetFloorProfile(floor);
+                                                                if (profileLoops == null) return;
 
-                                                        if (minTopElevation != _minTopElevation)
-                                                        {
-                                                            continue;
-                                                        }
-                                                        // Set wall top offset to match floor bottom elevation
-                                                        //double levelElevation = targetLevel.Elevation; // in feet
-                                                        double offset = minTopElevation - levelElevation;
-                                                        Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
-                                                        if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
-                                                        {
-                                                            baseOffsetParam.Set(offset);
-                                                        }
-                                                        doc.Regenerate();
+                                                                // Create solid
+                                                                Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness);
 
-                                                        //CutWallByMultipleFloors(doc, wall, floors);
+                                                                // Move it to correct elevation (bottom face position)
+                                                                Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, -thickness + value));
+                                                                Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
 
+                                                                ////get DirectShape
+                                                                //GeometryObject[] geosolid = new GeometryObject[] { movedSolid };
+                                                                //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                                                                //ds.SetShape(geosolid);
 
-                                                        foreach (Floor floor in elesIntersect)
-                                                        {
-                                                            // Level match
-                                                            ElementId lvlId = floor.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
-                                                            // Workset match
-                                                            Workset ws = doc.GetWorksetTable().GetWorkset(floor.WorksetId);
-                                                            if (lvlId == targetLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
-                                                            {
-                                                                double thickness = GetFloorTopElevationByGeometry(floor) - minTopElevation;
-                                                                double value = GetFloorTopElevationByGeometry(floor) - GetFloorBottomElevationGeometry(floor);
-                                                                if (thickness > 0)
-                                                                {
-                                                                    // Create solid from floor profile
-                                                                    // Get profile
-                                                                    IList<CurveLoop> profileLoops = GetFloorProfile(floor);
-                                                                    if (profileLoops == null) return;
-
-                                                                    // Create solid
-                                                                    Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness);
-
-                                                                    // Move it to correct elevation (bottom face position)
-                                                                    Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, -thickness + value));
-                                                                    Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
-
-                                                                    ////get DirectShape
-                                                                    //GeometryObject[] geosolid = new GeometryObject[] { movedSolid };
-                                                                    //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
-                                                                    //ds.SetShape(geosolid);
-
-                                                                    allSolid2.Add(movedSolid);
-                                                                }
+                                                                allSolid2.Add(movedSolid);
                                                             }
                                                         }
                                                     }
-
-                                                    //TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
                                                 }
+
+                                                //TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
                                             }
                                         }
-                                        else
-                                        {
-                                            TaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Base Constraint level not found.");
-                                        }
                                     }
-                                    catch
+                                    else
                                     {
-                                        TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Bottom");
-
+                                        TaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Base Constraint level not found.");
                                     }
                                 }
-                                doc.Regenerate();
+                                catch
+                                {
+                                    TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Bottom");
 
-
+                                }
                             }
 
-                            t.Commit();
+                            t2.Commit();
                         }
+
                         //Edit Profile of Wall
                         if (checkBox_Edit)
                         {
@@ -931,11 +924,16 @@ namespace WpfControlLibrary202506.Commands
 
         double GetFloorTopElevationByGeometry(Floor floor)
         {
-            Options opt = new Options();
-            opt.ComputeReferences = false;
-            opt.IncludeNonVisibleObjects = false;
+            Options opt = new Options
+            {
+                ComputeReferences = false,
+                IncludeNonVisibleObjects = false,
+                DetailLevel = ViewDetailLevel.Fine
+            };
 
             GeometryElement geomElem = floor.get_Geometry(opt);
+            if (geomElem == null) return double.MinValue;
+
             double maxZ = double.MinValue;
 
             foreach (GeometryObject geomObj in geomElem)
