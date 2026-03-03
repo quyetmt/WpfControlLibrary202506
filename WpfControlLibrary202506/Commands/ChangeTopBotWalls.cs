@@ -460,6 +460,8 @@ namespace WpfControlLibrary202506.Commands
                                                     Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                                                     if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
                                                     {
+                                                        double test = UnitUtils.ConvertFromInternalUnits(offset, UnitTypeId.Millimeters);
+                                                        TaskDialog.Show("Notes", test.ToString());
                                                         baseOffsetParam.Set(offset);
                                                     }
                                                     doc.Regenerate();
