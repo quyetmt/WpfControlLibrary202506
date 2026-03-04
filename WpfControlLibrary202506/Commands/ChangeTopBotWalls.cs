@@ -5,6 +5,7 @@ using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
 using Azure;
 using Microsoft.Azure.Cosmos.Linq;
+using Microsoft.Azure.Documents;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -42,7 +43,7 @@ namespace WpfControlLibrary202506.Commands
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             UIDocument uidoc = commandData.Application.ActiveUIDocument;
-            Document doc = uidoc.Document;
+            Autodesk.Revit.DB.Document doc = uidoc.Document;
             Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
 
             // Get all workset used for walls
@@ -131,7 +132,7 @@ namespace WpfControlLibrary202506.Commands
         public void Execute(UIApplication app)
         {
             UIDocument uidoc = app.ActiveUIDocument;
-            Document doc = uidoc.Document;
+            Autodesk.Revit.DB.Document doc = uidoc.Document;
             Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
 
             switch (Request_ChangeTopBotWalls.Take())
@@ -402,10 +403,13 @@ namespace WpfControlLibrary202506.Commands
                                                 // Set wall top offset to match floor bottom elevation
                                                 double levelElevation = targetLevel.Elevation; // in feet
                                                 double _offset = _minTopElevation - levelElevation;
+                                                double _offset_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(_offset, UnitTypeId.Millimeters));
+                                                //TaskDialog.Show("Notes", _offset_Mil.ToString());
+                                                double _offset_Ft = _offset_Mil/304.8;
                                                 Parameter _baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                                                 if (_baseOffsetParam != null && !_baseOffsetParam.IsReadOnly)
                                                 {
-                                                    _baseOffsetParam.Set(_offset);
+                                                    _baseOffsetParam.Set(_offset_Ft);
                                                 }
                                                 doc.Regenerate();
 
@@ -433,10 +437,15 @@ namespace WpfControlLibrary202506.Commands
                                                             allelement,filter
                                                         });
 
+                                                    //var elesIntersect = new FilteredElementCollector(doc)
+                                                    //    .WhereElementIsNotElementType()
+                                                    //    .WherePasses(combine)
+                                                    //    .ToElements();
+
                                                     var elesIntersect = new FilteredElementCollector(doc)
-                                                        .WhereElementIsNotElementType()
-                                                        .WherePasses(combine)
-                                                        .ToElements();
+                                                        .OfClass(typeof(Floor))
+                                                        .WherePasses(filter)
+                                                        .Cast<Floor>();
 
                                                     List<double> list_double = new List<double>();
                                                     foreach (Floor ele in elesIntersect)
@@ -458,10 +467,8 @@ namespace WpfControlLibrary202506.Commands
                                                     //double levelElevation = targetLevel.Elevation; // in feet
                                                     double offset = minTopElevation - levelElevation;
                                                     Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
-                                                    if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
+                                                    if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly && offset < _offset)
                                                     {
-                                                        double test = UnitUtils.ConvertFromInternalUnits(offset, UnitTypeId.Millimeters);
-                                                        TaskDialog.Show("Notes", test.ToString());
                                                         baseOffsetParam.Set(offset);
                                                     }
                                                     doc.Regenerate();
@@ -584,7 +591,7 @@ namespace WpfControlLibrary202506.Commands
 
         public void EditWallProfile(Wall wall, List<CurveLoop> profile)
         {
-            Document doc = wall.Document;
+            Autodesk.Revit.DB.Document doc = wall.Document;
 
             using (Transaction trans = new Transaction(doc, "Check to Edit Wall Profile"))
             {
@@ -705,7 +712,7 @@ namespace WpfControlLibrary202506.Commands
             return curveLoop;
         }
 
-        private static ModelCurve FindModelCurve(Document doc,Curve curve,SketchPlane sketchPlane)
+        private static ModelCurve FindModelCurve(Autodesk.Revit.DB.Document doc,Curve curve,SketchPlane sketchPlane)
         {
             return new FilteredElementCollector(doc)
                 .OfClass(typeof(ModelCurve))
