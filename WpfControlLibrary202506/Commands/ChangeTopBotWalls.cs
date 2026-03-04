@@ -467,7 +467,7 @@ namespace WpfControlLibrary202506.Commands
                                                     //double levelElevation = targetLevel.Elevation; // in feet
                                                     double offset = minTopElevation - levelElevation;
                                                     Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
-                                                    if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly && offset < _offset)
+                                                    if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
                                                     {
                                                         baseOffsetParam.Set(offset);
                                                     }
