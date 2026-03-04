@@ -187,6 +187,8 @@ namespace WpfControlLibrary202506.Commands
 
                             if (checkBox_Top)
                             {
+                                double topOffset_Origin = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET).AsDouble();
+
                                 try
                                 {
                                     // 🔹 Get the top constraint parameter
@@ -282,6 +284,11 @@ namespace WpfControlLibrary202506.Commands
                                                             //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
                                                             list_double.Add(floorBottomElevation);
                                                         }
+                                                        else
+                                                        {
+                                                            Parameter ttopOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+                                                            ttopOffsetParam.Set(topOffset_Origin);
+                                                        }
                                                     }
                                                     double maxBottomElevation = list_double.Max();
 
@@ -329,6 +336,10 @@ namespace WpfControlLibrary202506.Commands
                                                                 allSolid1.Add(floorSolid);
                                                             }
                                                         }
+                                                        else
+                                                        {
+                                                            allSolid2 = null;
+                                                        }
                                                     }
                                                 }
 
@@ -344,7 +355,6 @@ namespace WpfControlLibrary202506.Commands
                                 catch
                                 {
                                     TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Top");
-                                    break;
                                 }
                             }
 
@@ -357,6 +367,8 @@ namespace WpfControlLibrary202506.Commands
 
                             if (checkBox_Bot)
                             {
+                                double baseOffset_Origin = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET).AsDouble();
+
                                 try
                                 {
                                     // 🔹 Get the top constraint parameter
@@ -407,6 +419,7 @@ namespace WpfControlLibrary202506.Commands
                                                 //TaskDialog.Show("Notes", _offset_Mil.ToString());
                                                 double _offset_Ft = _offset_Mil/304.8;
                                                 Parameter _baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
+                                                //TaskDialog.Show("Notes", Math.Round(UnitUtils.ConvertFromInternalUnits(baseOffset_Origin, UnitTypeId.Millimeters)).ToString());
                                                 if (_baseOffsetParam != null && !_baseOffsetParam.IsReadOnly)
                                                 {
                                                     _baseOffsetParam.Set(_offset_Ft);
@@ -460,6 +473,11 @@ namespace WpfControlLibrary202506.Commands
                                                             //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
                                                             list_double.Add(floorTopElevation);
                                                         }
+                                                        else
+                                                        {
+                                                            Parameter bbaseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
+                                                            bbaseOffsetParam.Set(baseOffset_Origin);
+                                                        }
                                                     }
                                                     double minTopElevation = list_double.Min();
 
@@ -505,6 +523,10 @@ namespace WpfControlLibrary202506.Commands
                                                                 allSolid2.Add(movedSolid);
                                                             }
                                                         }
+                                                        else
+                                                        {
+                                                            allSolid2 = null;
+                                                        }
                                                     }
                                                 }
 
@@ -520,7 +542,6 @@ namespace WpfControlLibrary202506.Commands
                                 catch
                                 {
                                     TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Bottom");
-                                    break;
                                 }
                             }
 
@@ -582,7 +603,10 @@ namespace WpfControlLibrary202506.Commands
                             }
                             catch { }
 
-                            EditWallProfile(wall, profile);
+                            if (profile != null && profile.Count > 0)
+                            { 
+                                EditWallProfile(wall, profile);
+                            }
                         }
                     }
                     break;
