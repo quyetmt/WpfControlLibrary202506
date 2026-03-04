@@ -467,6 +467,8 @@ namespace WpfControlLibrary202506.Commands
                                                         .WherePasses(filter)
                                                         .Cast<Floor>();
 
+                                                    //TaskDialog.Show("Notes test", elesIntersect.Count().ToString());
+
                                                     if (elesIntersect == null || elesIntersect.Count() == 0)
                                                     {
                                                         Parameter bbaseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
@@ -538,8 +540,6 @@ namespace WpfControlLibrary202506.Commands
                                                         }
                                                     }
                                                 }
-
-                                                //TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
                                             }
                                         }
                                     }
