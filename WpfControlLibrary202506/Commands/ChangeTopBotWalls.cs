@@ -344,7 +344,7 @@ namespace WpfControlLibrary202506.Commands
                                 catch
                                 {
                                     TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Top");
-
+                                    break;
                                 }
                             }
 
@@ -520,7 +520,7 @@ namespace WpfControlLibrary202506.Commands
                                 catch
                                 {
                                     TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Bottom");
-
+                                    break;
                                 }
                             }
 
