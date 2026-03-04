@@ -340,10 +340,6 @@ namespace WpfControlLibrary202506.Commands
                                                                 allSolid1.Add(floorSolid);
                                                             }
                                                         }
-                                                        else
-                                                        {
-                                                            allSolid2 = null;
-                                                        }
                                                     }
                                                 }
 
@@ -527,10 +523,6 @@ namespace WpfControlLibrary202506.Commands
 
                                                                 allSolid2.Add(movedSolid);
                                                             }
-                                                        }
-                                                        else
-                                                        {
-                                                            allSolid2 = null;
                                                         }
                                                     }
                                                 }
