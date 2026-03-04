@@ -25,6 +25,7 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
 using System.Xml;
+using System.Xml.Linq;
 using WpfControlLibrary202506.Filters;
 using WpfControlLibrary202506.Windows;
 using static System.Windows.Forms.LinkLabel;
@@ -158,6 +159,9 @@ namespace WpfControlLibrary202506.Commands
 
                 //Use to Cloud framing tags error
                 case RequestId_ChangeTopBotWalls.ChangeTopBotWalls:
+
+                    List<ElementId> listId_Top = new List<ElementId>();
+                    List<ElementId> listId_Bottom = new List<ElementId>();
 
                     foreach (Wall wall in ListWalls_Selected)
                     {
@@ -354,7 +358,8 @@ namespace WpfControlLibrary202506.Commands
                                 }
                                 catch
                                 {
-                                    TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Top");
+                                    //TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Top");
+                                    listId_Top.Add(wall.Id);
                                 }
                             }
 
@@ -541,7 +546,8 @@ namespace WpfControlLibrary202506.Commands
                                 }
                                 catch
                                 {
-                                    TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Bottom");
+                                    //TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Bottom");
+                                    listId_Bottom.Add(wall.Id);
                                 }
                             }
 
@@ -608,6 +614,16 @@ namespace WpfControlLibrary202506.Commands
                                 EditWallProfile(wall, profile);
                             }
                         }
+                    }
+                    //Show warning if some walls fail to adjust top/bottom
+                    if (listId_Top.Count > 0 || listId_Bottom.Count > 0)
+                    {
+                        string message_Top = string.Join(Environment.NewLine, listId_Top.Select(e => e.ToString()));
+                        string message_Bottom = string.Join(Environment.NewLine, listId_Bottom.Select(e => e.ToString()));
+
+                        TaskDialog.Show("Element Ids Error", "The walls do not intersect the floors" + Environment.NewLine + "at the top:" 
+                            + Environment.NewLine + message_Top + Environment.NewLine +"The walls do not intersect the floors" + Environment.NewLine + "at the bottom:" 
+                            + Environment.NewLine + message_Bottom);
                     }
                     break;
             }
