@@ -275,6 +275,12 @@ namespace WpfControlLibrary202506.Commands
                                                         .WherePasses(combine)
                                                         .ToElements();
 
+                                                    if (elesIntersect == null || elesIntersect.Count() == 0)
+                                                    {
+                                                        Parameter ttopOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
+                                                        ttopOffsetParam.Set(topOffset_Origin);
+                                                    }
+
                                                     List<double> list_double = new List<double>();
                                                     foreach (Floor ele in elesIntersect)
                                                     {
@@ -460,6 +466,12 @@ namespace WpfControlLibrary202506.Commands
                                                         .OfClass(typeof(Floor))
                                                         .WherePasses(filter)
                                                         .Cast<Floor>();
+
+                                                    if (elesIntersect == null || elesIntersect.Count() == 0)
+                                                    {
+                                                        Parameter bbaseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
+                                                        bbaseOffsetParam.Set(baseOffset_Origin);
+                                                    }
 
                                                     List<double> list_double = new List<double>();
                                                     foreach (Floor ele in elesIntersect)
