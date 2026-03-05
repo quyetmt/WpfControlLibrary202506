@@ -482,7 +482,6 @@ namespace WpfControlLibrary202506.Commands
                                                                 {
                                                                     double thickness = GetFloorTopElevationByGeometry(floor) - minTopElevation;
                                                                     double value = GetFloorTopElevationByGeometry(floor) - GetFloorBottomElevationGeometry(floor);
-                                                                    //TaskDialog.Show("Notes Test", value.ToString());
                                                                     if (thickness > 0)
                                                                     {
                                                                         // Create solid from floor profile
