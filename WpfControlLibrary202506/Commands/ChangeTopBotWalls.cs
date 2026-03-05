@@ -482,7 +482,7 @@ namespace WpfControlLibrary202506.Commands
                                                                 {
                                                                     double thickness = GetFloorTopElevationByGeometry(floor) - minTopElevation;
                                                                     double value = GetFloorTopElevationByGeometry(floor) - GetFloorBottomElevationGeometry(floor);
-                                                                    TaskDialog.Show("Notes Test", value.ToString());
+                                                                    //TaskDialog.Show("Notes Test", value.ToString());
                                                                     if (thickness > 0)
                                                                     {
                                                                         // Create solid from floor profile
@@ -494,7 +494,7 @@ namespace WpfControlLibrary202506.Commands
                                                                         Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness);
 
                                                                         // Move it to correct elevation (bottom face position)
-                                                                        Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, -thickness + value));
+                                                                        Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, value - thickness));
                                                                         Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
 
                                                                         ////get DirectShape
@@ -848,6 +848,7 @@ namespace WpfControlLibrary202506.Commands
 
             return solid;
         }
+
         IList<CurveLoop> GetFloorProfile(Floor floor)
         {
             Options opt = new Options();
