@@ -291,16 +291,13 @@ namespace WpfControlLibrary202506.Commands
                                                             //double levelElevation = targetLevel.Elevation; // in feet
                                                             double offset = maxBottomElevation - levelElevation;
                                                             double offset_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(offset, UnitTypeId.Millimeters));
-                                                            var offset_Ft = offset_Mil / 304.8;
+                                                            double offset_Ft = offset_Mil / 304.8;
                                                             Parameter topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
                                                             if (topOffsetParam != null && !topOffsetParam.IsReadOnly)
                                                             {
                                                                 topOffsetParam.Set(offset_Ft);
                                                             }
                                                             doc.Regenerate();
-
-                                                            //CutWallByMultipleFloors(doc, wall, floors);
-
 
                                                             foreach (Floor floor in elesIntersect)
                                                             {
@@ -468,7 +465,7 @@ namespace WpfControlLibrary202506.Commands
                                                             //double levelElevation = targetLevel.Elevation; // in feet
                                                             double offset = minTopElevation - levelElevation;
                                                             double offset_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(offset, UnitTypeId.Millimeters));
-                                                            var offset_Ft = offset_Mil/304.8;
+                                                            double offset_Ft = offset_Mil/304.8;
                                                             Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                                                             if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
                                                             {
@@ -485,6 +482,7 @@ namespace WpfControlLibrary202506.Commands
                                                                 {
                                                                     double thickness = GetFloorTopElevationByGeometry(floor) - minTopElevation;
                                                                     double value = GetFloorTopElevationByGeometry(floor) - GetFloorBottomElevationGeometry(floor);
+                                                                    TaskDialog.Show("Notes Test", value.ToString());
                                                                     if (thickness > 0)
                                                                     {
                                                                         // Create solid from floor profile
