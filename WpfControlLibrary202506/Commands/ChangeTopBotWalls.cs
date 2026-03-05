@@ -290,10 +290,12 @@ namespace WpfControlLibrary202506.Commands
                                                             // Set wall top offset to match floor bottom elevation
                                                             //double levelElevation = targetLevel.Elevation; // in feet
                                                             double offset = maxBottomElevation - levelElevation;
+                                                            double offset_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(offset, UnitTypeId.Millimeters));
+                                                            var offset_Ft = offset_Mil / 304.8;
                                                             Parameter topOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
                                                             if (topOffsetParam != null && !topOffsetParam.IsReadOnly)
                                                             {
-                                                                topOffsetParam.Set(offset);
+                                                                topOffsetParam.Set(offset_Ft);
                                                             }
                                                             doc.Regenerate();
 
@@ -391,10 +393,8 @@ namespace WpfControlLibrary202506.Commands
                                                         double levelElevation = baseLevel.Elevation; // in feet
                                                         double _offset = _minTopElevation - levelElevation;
                                                         double _offset_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(_offset, UnitTypeId.Millimeters));
-                                                        //TaskDialog.Show("Notes", _offset_Mil.ToString());
                                                         double _offset_Ft = _offset_Mil / 304.8;
                                                         Parameter _baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
-                                                        //TaskDialog.Show("Notes", Math.Round(UnitUtils.ConvertFromInternalUnits(baseOffset_Origin, UnitTypeId.Millimeters)).ToString());
                                                         if (_baseOffsetParam != null && !_baseOffsetParam.IsReadOnly)
                                                         {
                                                             _baseOffsetParam.Set(_offset_Ft);
@@ -467,10 +467,12 @@ namespace WpfControlLibrary202506.Commands
                                                             // Set wall top offset to match floor bottom elevation
                                                             //double levelElevation = targetLevel.Elevation; // in feet
                                                             double offset = minTopElevation - levelElevation;
+                                                            double offset_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(offset, UnitTypeId.Millimeters));
+                                                            var offset_Ft = offset_Mil/304.8;
                                                             Parameter baseOffsetParam = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                                                             if (baseOffsetParam != null && !baseOffsetParam.IsReadOnly)
                                                             {
-                                                                baseOffsetParam.Set(offset);
+                                                                baseOffsetParam.Set(offset_Ft);
                                                             }
                                                             doc.Regenerate();
 
@@ -876,185 +878,185 @@ namespace WpfControlLibrary202506.Commands
             return null;
         }
 
-        bool CheckSurfaceIntersection(Element elem1, Element elem2)
-        {
-            Options opt = new Options();
-            opt.ComputeReferences = true;
-            opt.IncludeNonVisibleObjects = false;
-
-            // Get solids
-            Solid solid1 = GetSolid(elem1, opt);
-            Solid solid2 = GetSolid(elem2, opt);
-
-            if (solid1 == null || solid2 == null)
-                return false;
-
-            // Compute intersection
-            Solid intersectSolid = BooleanOperationsUtils.ExecuteBooleanOperation(
-                solid1, solid2, BooleanOperationsType.Intersect);
-
-            if (intersectSolid == null)
-                return false;
-
-            // If intersection has nonzero volume → intersect in 3D
-            if (intersectSolid.Volume > 1e-6)
-                return true;
-
-            // Optional: surface (face contact only) check
-            return CheckFaceIntersection(solid1, solid2);
-        }
-
-        // --- Helper: Get main solid of an element ---
-        Solid GetSolid(Element elem, Options opt)
+        private IEnumerable<Solid> GetSolids(Element elem, Options opt)
         {
             GeometryElement geoElem = elem.get_Geometry(opt);
-            if (geoElem == null) return null;
+            if (geoElem == null)
+                yield break;
 
             foreach (GeometryObject obj in geoElem)
             {
                 if (obj is Solid solid && solid.Volume > 1e-6)
-                    return solid;
-            }
-            return null;
-        }
-
-        // --- Optional: check if any faces are coplanar (surface touching only) ---
-        bool CheckFaceIntersection(Solid solid1, Solid solid2)
-        {
-            foreach (Face face1 in solid1.Faces)
-            {
-                PlanarFace pf1 = face1 as PlanarFace;
-                if (pf1 == null) continue;
-
-                foreach (Face face2 in solid2.Faces)
                 {
-                    PlanarFace pf2 = face2 as PlanarFace;
-                    if (pf2 == null) continue;
-
-                    // Check if two faces are nearly coplanar
-                    if (pf1.FaceNormal.IsAlmostEqualTo(-pf2.FaceNormal))
+                    yield return solid;
+                }
+                else if (obj is GeometryInstance gi)
+                {
+                    foreach (GeometryObject instObj in gi.GetInstanceGeometry())
                     {
-                        double dist = Math.Abs(pf1.Origin.Z - pf2.Origin.Z);
-                        if (dist < 1e-4)
-                            return true; // surfaces touch
+                        if (instObj is Solid instSolid && instSolid.Volume > 1e-6)
+                            yield return instSolid;
                     }
                 }
             }
-            return false;
         }
 
-
-        double GetFloorTopElevationByGeometry(Floor floor)
+        private double GetFloorTopElevationByGeometry(Element elem)
         {
-            Options options = new Options();
-            options.DetailLevel = ViewDetailLevel.Fine;
-            options.ComputeReferences = false;
-
-            GeometryElement geomElem = floor.get_Geometry(options);
             double maxZ = double.MinValue;
-            if (geomElem != null)
-            {
-                foreach (GeometryObject geomObj in geomElem)
-                {
-                    Solid solid = geomObj as Solid;
-                    if (solid != null && solid.Volume > 0)
-                    {
-                        foreach (Face face in solid.Faces)
-                        {
-                            Mesh mesh = face.Triangulate();
-                            foreach (XYZ vertex in mesh.Vertices)
-                            {
-                                if (vertex.Z > maxZ)
-                                    maxZ = vertex.Z;
-                            }
-                        }
-                    }
-                    else if (geomObj is GeometryInstance geomInst)
-                    {
-                        foreach (GeometryObject instObj in geomInst.GetInstanceGeometry())
-                        {
-                            Solid instSolid = instObj as Solid;
-                            if (instSolid != null && instSolid.Volume > 0)
-                            {
-                                foreach (Face face in instSolid.Faces)
-                                {
-                                    Mesh mesh = face.Triangulate();
-                                    foreach (XYZ vertex in mesh.Vertices)
-                                    {
-                                        if (vertex.Z > maxZ)
-                                            maxZ = vertex.Z;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            return maxZ; // internal units (feet)
-        }
 
-        double GetFloorBottomElevationGeometry(Floor floor)
-        {
             Options options = new Options();
             options.DetailLevel = ViewDetailLevel.Fine;
             options.ComputeReferences = false;
 
-            GeometryElement geomElem = floor.get_Geometry(options);
-            double minZ = double.MaxValue;
-            if (geomElem != null)
+            foreach (Solid solid in GetSolids(elem, options))
             {
-                foreach (GeometryObject geomObj in geomElem)
+                foreach (Face face in solid.Faces)
                 {
-                    Solid solid = geomObj as Solid;
-                    if (solid != null && solid.Volume > 0)
+                    Mesh mesh = face.Triangulate();
+
+                    foreach (XYZ vertex in mesh.Vertices)
                     {
-                        foreach (Face face in solid.Faces)
-                        {
-                            Mesh mesh = face.Triangulate();
-                            foreach (XYZ vertex in mesh.Vertices)
-                            {
-                                if (vertex.Z < minZ)
-                                    minZ = vertex.Z;
-                            }
-                        }
-                    }
-                    else if (geomObj is GeometryInstance geomInst)
-                    {
-                        foreach (GeometryObject instObj in geomInst.GetInstanceGeometry())
-                        {
-                            Solid instSolid = instObj as Solid;
-                            if (instSolid != null && instSolid.Volume > 0)
-                            {
-                                foreach (Face face in instSolid.Faces)
-                                {
-                                    Mesh mesh = face.Triangulate();
-                                    foreach (XYZ vertex in mesh.Vertices)
-                                    {
-                                        if (vertex.Z < minZ)
-                                            minZ = vertex.Z;
-                                    }
-                                }
-                            }
-                        }
+                        if (vertex.Z > maxZ)
+                            maxZ = vertex.Z;
                     }
                 }
             }
-            return minZ; // in feet
+
+            // Prevent returning double.MinValue
+            if (maxZ == double.MinValue)
+                return 0;
+
+            return maxZ;
         }
 
-        bool CheckSolidIntersection(Element e1, Element e2)
+        private double GetFloorBottomElevationGeometry(Element elem)
         {
-            Solid s1 = GetSolid(e1);
-            Solid s2 = GetSolid(e2);
+            double minZ = double.MaxValue;
 
-            if (s1 == null || s2 == null)
-                return false;
+            Options options = new Options();
+            options.DetailLevel = ViewDetailLevel.Fine;
+            options.ComputeReferences = false;
 
-            Solid intersectSolid = BooleanOperationsUtils.ExecuteBooleanOperation(
-                s1, s2, BooleanOperationsType.Intersect);
+            foreach (Solid solid in GetSolids(elem, options))
+            {
+                foreach (Face face in solid.Faces)
+                {
+                    Mesh mesh = face.Triangulate();
 
-            return (intersectSolid != null && intersectSolid.Volume > 1e-6);
+                    foreach (XYZ vertex in mesh.Vertices)
+                    {
+                        if (vertex.Z < minZ)
+                            minZ = vertex.Z;
+                    }
+                }
+            }
+
+            // Prevent returning double.MinValue
+            if (minZ == double.MaxValue)
+                return 0;
+
+            return minZ;
         }
+
+
+        //double GetFloorTopElevationByGeometry(Floor floor)
+        //{
+        //    Options options = new Options();
+        //    options.DetailLevel = ViewDetailLevel.Fine;
+        //    options.ComputeReferences = false;
+
+        //    GeometryElement geomElem = floor.get_Geometry(options);
+        //    double maxZ = double.MinValue;
+        //    if (geomElem != null)
+        //    {
+        //        foreach (GeometryObject geomObj in geomElem)
+        //        {
+        //            Solid solid = geomObj as Solid;
+        //            if (solid != null && solid.Volume > 1e-6)
+        //            {
+        //                foreach (Face face in solid.Faces)
+        //                {
+        //                    Mesh mesh = face.Triangulate();
+        //                    foreach (XYZ vertex in mesh.Vertices)
+        //                    {
+        //                        if (vertex.Z > maxZ)
+        //                            maxZ = vertex.Z;
+        //                    }
+        //                }
+        //            }
+        //            else if (geomObj is GeometryInstance geomInst)
+        //            {
+        //                foreach (GeometryObject instObj in geomInst.GetInstanceGeometry())
+        //                {
+        //                    Solid instSolid = instObj as Solid;
+        //                    if (instSolid != null && instSolid.Volume > 1e-6)
+        //                    {
+        //                        foreach (Face face in instSolid.Faces)
+        //                        {
+        //                            Mesh mesh = face.Triangulate();
+        //                            foreach (XYZ vertex in mesh.Vertices)
+        //                            {
+        //                                if (vertex.Z > maxZ)
+        //                                    maxZ = vertex.Z;
+        //                            }
+        //                        }
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+        //    return maxZ; // internal units (feet)
+        //}
+
+        //double GetFloorBottomElevationGeometry(Floor floor)
+        //{
+        //    Options options = new Options();
+        //    options.DetailLevel = ViewDetailLevel.Fine;
+        //    options.ComputeReferences = false;
+
+        //    GeometryElement geomElem = floor.get_Geometry(options);
+        //    double minZ = double.MaxValue;
+        //    if (geomElem != null)
+        //    {
+        //        foreach (GeometryObject geomObj in geomElem)
+        //        {
+        //            Solid solid = geomObj as Solid;
+        //            if (solid != null && solid.Volume > 1e-6)
+        //            {
+        //                foreach (Face face in solid.Faces)
+        //                {
+        //                    Mesh mesh = face.Triangulate();
+        //                    foreach (XYZ vertex in mesh.Vertices)
+        //                    {
+        //                        if (vertex.Z < minZ)
+        //                            minZ = vertex.Z;
+        //                    }
+        //                }
+        //            }
+        //            else if (geomObj is GeometryInstance geomInst)
+        //            {
+        //                foreach (GeometryObject instObj in geomInst.GetInstanceGeometry())
+        //                {
+        //                    Solid instSolid = instObj as Solid;
+        //                    if (instSolid != null && instSolid.Volume > 1e-6)
+        //                    {
+        //                        foreach (Face face in instSolid.Faces)
+        //                        {
+        //                            Mesh mesh = face.Triangulate();
+        //                            foreach (XYZ vertex in mesh.Vertices)
+        //                            {
+        //                                if (vertex.Z < minZ)
+        //                                    minZ = vertex.Z;
+        //                            }
+        //                        }
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+        //    return minZ; // in feet
+        //}
 
         Solid GetSolid(Element elem)
         {
