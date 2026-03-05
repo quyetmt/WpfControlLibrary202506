@@ -14,6 +14,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Reflection.Emit;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -209,16 +210,7 @@ namespace WpfControlLibrary202506.Commands
                                                             .OfClass(typeof(Floor))
                                                             .OfCategory(BuiltInCategory.OST_Floors)
                                                             .Cast<Floor>()
-                                                            .Where(f =>
-                                                            {
-                                                                // Level match
-                                                                ElementId lvlId = f.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
-                                                                if (lvlId != topLevel.Id) return false;
-
-                                                                // Workset match
-                                                                Workset ws = doc.GetWorksetTable().GetWorkset(f.WorksetId);
-                                                                return ws != null && ws.Name.Equals(SelectedWorksetFloor.Name, StringComparison.OrdinalIgnoreCase);
-                                                            })
+                                                            .Where(f => f.LevelId == levelId && f.WorksetId == SelectedWorksetFloor.Id)
                                                             .ToList();
 
                                                         List<double> _list_double = new List<double>();
@@ -281,8 +273,7 @@ namespace WpfControlLibrary202506.Commands
                                                                 // Level match
                                                                 ElementId lvlId = ele.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
                                                                 // Workset match
-                                                                Workset ws = doc.GetWorksetTable().GetWorkset(ele.WorksetId);
-                                                                if (lvlId == topLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
+                                                                if (lvlId == topLevel.Id && ele.WorksetId == SelectedWorksetFloor.Id)
                                                                 {
                                                                     double floorBottomElevation = GetFloorBottomElevationGeometry(ele);
                                                                     //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
@@ -314,8 +305,7 @@ namespace WpfControlLibrary202506.Commands
                                                                 // Level match
                                                                 ElementId lvlId = floor.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
                                                                 // Workset match
-                                                                Workset ws = doc.GetWorksetTable().GetWorkset(floor.WorksetId);
-                                                                if (lvlId == topLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
+                                                                if (lvlId == topLevel.Id && floor.WorksetId == SelectedWorksetFloor.Id)
                                                                 {
                                                                     double thickness = maxBottomElevation - GetFloorBottomElevationGeometry(floor);
                                                                     if (thickness > 0)
@@ -385,16 +375,7 @@ namespace WpfControlLibrary202506.Commands
                                                             .OfClass(typeof(Floor))
                                                             .OfCategory(BuiltInCategory.OST_Floors)
                                                             .Cast<Floor>()
-                                                            .Where(f =>
-                                                            {
-                                                                // Level match
-                                                                ElementId lvlId = f.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
-                                                                if (lvlId != baseLevel.Id) return false;
-
-                                                                // Workset match
-                                                                Workset ws = doc.GetWorksetTable().GetWorkset(f.WorksetId);
-                                                                return ws != null && ws.Name.Equals(SelectedWorksetFloor.Name, StringComparison.OrdinalIgnoreCase);
-                                                            })
+                                                            .Where(f => f.LevelId == levelId && f.WorksetId == SelectedWorksetFloor.Id)
                                                             .ToList();
 
                                                         List<double> _list_double = new List<double>();
@@ -469,8 +450,7 @@ namespace WpfControlLibrary202506.Commands
                                                                 // Level match
                                                                 ElementId lvlId = ele.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
                                                                 // Workset match
-                                                                Workset ws = doc.GetWorksetTable().GetWorkset(ele.WorksetId);
-                                                                if (lvlId == baseLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
+                                                                if (lvlId == baseLevel.Id && ele.WorksetId == SelectedWorksetFloor.Id)
                                                                 {
                                                                     double floorTopElevation = GetFloorTopElevationByGeometry(ele);
                                                                     //double floorBottomElevation = UnitUtils.ConvertFromInternalUnits(elevFt, UnitTypeId.Meters);
@@ -499,8 +479,7 @@ namespace WpfControlLibrary202506.Commands
                                                                 // Level match
                                                                 ElementId lvlId = floor.get_Parameter(BuiltInParameter.LEVEL_PARAM).AsElementId();
                                                                 // Workset match
-                                                                Workset ws = doc.GetWorksetTable().GetWorkset(floor.WorksetId);
-                                                                if (lvlId == baseLevel.Id && ws != null && ws.Name.Equals(SelectedWorksetFloor.Name))
+                                                                if (lvlId == baseLevel.Id && floor.WorksetId == SelectedWorksetFloor.Id)
                                                                 {
                                                                     double thickness = GetFloorTopElevationByGeometry(floor) - minTopElevation;
                                                                     double value = GetFloorTopElevationByGeometry(floor) - GetFloorBottomElevationGeometry(floor);
