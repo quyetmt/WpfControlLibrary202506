@@ -506,10 +506,10 @@ namespace WpfControlLibrary202506.Commands
                                                                         Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, -_thickness_Ft));
                                                                         Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
 
-                                                                        //get DirectShape
-                                                                        GeometryObject[] geosolid = new GeometryObject[] { movedSolid };
-                                                                        DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
-                                                                        ds.SetShape(geosolid);
+                                                                        ////get DirectShape
+                                                                        //GeometryObject[] geosolid = new GeometryObject[] { movedSolid };
+                                                                        //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                                                                        //ds.SetShape(geosolid);
 
                                                                         allSolid2.Add(movedSolid);
                                                                     }
