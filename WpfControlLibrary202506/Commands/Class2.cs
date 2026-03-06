@@ -261,6 +261,8 @@
 
 // Start a SketchEditScope to enter the sketch editing environment
 using Autodesk.Revit.DB;
+using System;
+using System.Collections.Generic;
 using System.Windows.Controls;
 using WpfControlLibrary202506.Commands;
 using static WpfControlLibrary202506.Commands.RequestHandler_ChangeTopBotWalls;
@@ -430,4 +432,115 @@ using static WpfControlLibrary202506.Commands.RequestHandler_ChangeTopBotWalls;
 //        //sketchEditScope.Commit(new FailuresPreprocessor());
 //        sketchEditScope.Commit(new SketchFailuresPreprocessor());
 //    }
+//}
+
+
+//private Solid UnionAllSolids(List<Solid> solids)
+//{
+//    if (solids == null || solids.Count == 0)
+//        return null;
+
+//    Solid result = solids.First();
+
+//    foreach (Solid s in solids.Skip(1))
+//    {
+//        // Add validation before boolean operations
+//        if (s == null || s.Volume < 1e-6)
+//            continue;
+
+//        try
+//        {
+//            Solid temp = BooleanOperationsUtils.ExecuteBooleanOperation(
+//                result,
+//                s,
+//                BooleanOperationsType.Union);
+
+//            // Verify result is valid before updating
+//            if (temp != null && temp.Volume > 1e-6)
+//            {
+//                result = temp;
+//            }
+//        }
+//        catch (Exception ex)
+//        {
+//            System.Diagnostics.Debug.WriteLine($"Union failed: {ex.Message}");
+//            // Skip invalid or non-intersecting solids
+//        }
+//    }
+
+//    return result;
+//}
+
+//Solid CreateSolidFromFloorProfile(IList<CurveLoop> profileLoops, double thickness)
+//{
+//    if (profileLoops == null || profileLoops.Count == 0)
+//        return null;
+
+//    // Validate thickness
+//    if (thickness <= 1e-6)
+//        return null;
+
+//    try
+//    {
+//        XYZ extrusionDir = XYZ.BasisZ;
+//        Solid solid = GeometryCreationUtilities.CreateExtrusionGeometry(profileLoops, extrusionDir, thickness);
+
+//        // Validate created solid
+//        if (solid == null || solid.Volume <= 1e-6)
+//            return null;
+
+//        return solid;
+//    }
+//    catch
+//    {
+//        return null;
+//    }
+//}
+
+//private double GetFloorTopElevationByGeometry(Element elem)
+//{
+//    double maxZ = double.MinValue;
+
+//    Options options = new Options();
+//    options.DetailLevel = ViewDetailLevel.Fine;
+//    options.ComputeReferences = false;
+
+//    try
+//    {
+//        foreach (Solid solid in GetSolids(elem, options))
+//        {
+//            if (solid == null || solid.Faces.IsEmpty)
+//                continue;
+
+//            foreach (Face face in solid.Faces)
+//            {
+//                if (face == null)
+//                    continue;
+
+//                try
+//                {
+//                    Mesh mesh = face.Triangulate();
+//                    if (mesh == null || mesh.Vertices.IsEmpty)
+//                        continue;
+
+//                    foreach (XYZ vertex in mesh.Vertices)
+//                    {
+//                        if (vertex.Z > maxZ)
+//                            maxZ = vertex.Z;
+//                    }
+//                }
+//                catch
+//                {
+//                    // Skip faces that fail to triangulate
+//                    continue;
+//                }
+//            }
+//        }
+//    }
+//    catch
+//    {
+//        return 0;
+//    }
+
+//    return (maxZ == double.MinValue) ? 0 : maxZ;
 //}

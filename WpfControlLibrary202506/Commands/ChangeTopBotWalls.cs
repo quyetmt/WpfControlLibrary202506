@@ -855,6 +855,31 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
+        //private Solid UnionAllSolids(List<Solid> solids)
+        //{
+        //    if (solids == null || solids.Count == 0)
+        //        return null;
+
+        //    Solid result = solids.First();
+
+        //    foreach (Solid s in solids.Skip(1))
+        //    {
+        //        try
+        //        {
+        //            result = BooleanOperationsUtils.ExecuteBooleanOperation(
+        //                result,
+        //                s,
+        //                BooleanOperationsType.Union);
+        //        }
+        //        catch
+        //        {
+        //            // Skip invalid or non-intersecting solids
+        //        }
+        //    }
+
+        //    return result;
+        //}
+
         private Solid UnionAllSolids(List<Solid> solids)
         {
             if (solids == null || solids.Count == 0)
@@ -864,15 +889,26 @@ namespace WpfControlLibrary202506.Commands
 
             foreach (Solid s in solids.Skip(1))
             {
+                // Add validation before boolean operations
+                if (s == null || s.Volume < 1e-6)
+                    continue;
+
                 try
                 {
-                    result = BooleanOperationsUtils.ExecuteBooleanOperation(
+                    Solid temp = BooleanOperationsUtils.ExecuteBooleanOperation(
                         result,
                         s,
                         BooleanOperationsType.Union);
+
+                    // Verify result is valid before updating
+                    if (temp != null && temp.Volume > 1e-6)
+                    {
+                        result = temp;
+                    }
                 }
-                catch
+                catch (Exception ex)
                 {
+                    System.Diagnostics.Debug.WriteLine($"Union failed: {ex.Message}");
                     // Skip invalid or non-intersecting solids
                 }
             }
@@ -880,18 +916,44 @@ namespace WpfControlLibrary202506.Commands
             return result;
         }
 
+        //Solid CreateSolidFromFloorProfile(IList<CurveLoop> profileLoops, double thickness)
+        //{
+        //    if (profileLoops == null || profileLoops.Count == 0)
+        //        return null;
+
+        //    // Extrusion direction: Up (Z axis)
+        //    XYZ extrusionDir = XYZ.BasisZ;
+
+        //    // Create the solid by extruding the profile
+        //    Solid solid = GeometryCreationUtilities.CreateExtrusionGeometry(profileLoops, extrusionDir, thickness);
+
+        //    return solid;
+        //}
+
         Solid CreateSolidFromFloorProfile(IList<CurveLoop> profileLoops, double thickness)
         {
             if (profileLoops == null || profileLoops.Count == 0)
                 return null;
 
-            // Extrusion direction: Up (Z axis)
-            XYZ extrusionDir = XYZ.BasisZ;
+            // Validate thickness
+            if (thickness <= 1e-6)
+                return null;
 
-            // Create the solid by extruding the profile
-            Solid solid = GeometryCreationUtilities.CreateExtrusionGeometry(profileLoops, extrusionDir, thickness);
+            try
+            {
+                XYZ extrusionDir = XYZ.BasisZ;
+                Solid solid = GeometryCreationUtilities.CreateExtrusionGeometry(profileLoops, extrusionDir, thickness);
 
-            return solid;
+                // Validate created solid
+                if (solid == null || solid.Volume <= 1e-6)
+                    return null;
+
+                return solid;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         IList<CurveLoop> GetFloorProfile(Floor floor)
@@ -945,6 +1007,35 @@ namespace WpfControlLibrary202506.Commands
             }
         }
 
+        //private double GetFloorTopElevationByGeometry(Element elem)
+        //{
+        //    double maxZ = double.MinValue;
+
+        //    Options options = new Options();
+        //    options.DetailLevel = ViewDetailLevel.Fine;
+        //    options.ComputeReferences = false;
+
+        //    foreach (Solid solid in GetSolids(elem, options))
+        //    {
+        //        foreach (Face face in solid.Faces)
+        //        {
+        //            Mesh mesh = face.Triangulate();
+
+        //            foreach (XYZ vertex in mesh.Vertices)
+        //            {
+        //                if (vertex.Z > maxZ)
+        //                    maxZ = vertex.Z;
+        //            }
+        //        }
+        //    }
+
+        //    // Prevent returning double.MinValue
+        //    if (maxZ == double.MinValue)
+        //        return 0;
+
+        //    return maxZ;
+        //}
+
         private double GetFloorTopElevationByGeometry(Element elem)
         {
             double maxZ = double.MinValue;
@@ -953,25 +1044,44 @@ namespace WpfControlLibrary202506.Commands
             options.DetailLevel = ViewDetailLevel.Fine;
             options.ComputeReferences = false;
 
-            foreach (Solid solid in GetSolids(elem, options))
+            try
             {
-                foreach (Face face in solid.Faces)
+                foreach (Solid solid in GetSolids(elem, options))
                 {
-                    Mesh mesh = face.Triangulate();
+                    if (solid == null || solid.Faces.IsEmpty)
+                        continue;
 
-                    foreach (XYZ vertex in mesh.Vertices)
+                    foreach (Face face in solid.Faces)
                     {
-                        if (vertex.Z > maxZ)
-                            maxZ = vertex.Z;
+                        if (face == null)
+                            continue;
+
+                        try
+                        {
+                            Mesh mesh = face.Triangulate();
+                            if (mesh == null || mesh.Vertices == null || mesh.Vertices.Count == 0)
+                                continue;
+
+                            foreach (XYZ vertex in mesh.Vertices)
+                            {
+                                if (vertex.Z > maxZ)
+                                    maxZ = vertex.Z;
+                            }
+                        }
+                        catch
+                        {
+                            // Skip faces that fail to triangulate
+                            continue;
+                        }
                     }
                 }
             }
-
-            // Prevent returning double.MinValue
-            if (maxZ == double.MinValue)
+            catch
+            {
                 return 0;
+            }
 
-            return maxZ;
+            return (maxZ == double.MinValue) ? 0 : maxZ;
         }
 
         private double GetFloorBottomElevationGeometry(Element elem)
@@ -1002,7 +1112,6 @@ namespace WpfControlLibrary202506.Commands
 
             return minZ;
         }
-
 
         //double GetFloorTopElevationByGeometry(Floor floor)
         //{
