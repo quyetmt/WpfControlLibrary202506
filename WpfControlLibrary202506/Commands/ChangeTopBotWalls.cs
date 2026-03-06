@@ -482,7 +482,13 @@ namespace WpfControlLibrary202506.Commands
                                                                 {
                                                                     double thickness = GetFloorTopElevationByGeometry(floor) - minTopElevation;
                                                                     double thickness_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(thickness, UnitTypeId.Millimeters));
+                                                                    //TaskDialog.Show("Notes Test", thickness_Mil.ToString());
                                                                     double thickness_Ft = thickness_Mil / 304.8;
+
+                                                                    double _thickness = GetFloorBottomElevationGeometry(floor) - minTopElevation;
+                                                                    double _thickness_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(thickness, UnitTypeId.Millimeters));
+                                                                    double _thickness_Ft = thickness_Mil / 304.8;
+
                                                                     double value = GetFloorTopElevationByGeometry(floor) - GetFloorBottomElevationGeometry(floor);
                                                                     double value_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(value, UnitTypeId.Millimeters));
                                                                     double value_Ft = thickness_Mil / 304.8;
@@ -497,7 +503,7 @@ namespace WpfControlLibrary202506.Commands
                                                                         Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness_Ft);
 
                                                                         // Move it to correct elevation (bottom face position)
-                                                                        Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, value_Ft - thickness_Ft));
+                                                                        Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, -_thickness_Ft));
                                                                         Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
 
                                                                         //get DirectShape
