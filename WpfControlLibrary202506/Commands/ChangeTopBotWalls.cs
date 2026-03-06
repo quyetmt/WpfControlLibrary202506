@@ -494,24 +494,54 @@ namespace WpfControlLibrary202506.Commands
                                                                     double value_Ft = thickness_Mil / 304.8;
                                                                     if (thickness > 0)
                                                                     {
-                                                                        // Create solid from floor profile
-                                                                        // Get profile
-                                                                        IList<CurveLoop> profileLoops = GetFloorProfile(floor);
-                                                                        if (profileLoops == null) return;
+                                                                        if (_thickness > 0)
+                                                                        {
+                                                                            double thickness1 = thickness + value;
+                                                                            double thickness1_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(thickness1, UnitTypeId.Millimeters));
+                                                                            double thickness1_Ft = thickness1_Mil / 304.8;
+                                                                            // Create solid from floor profile
+                                                                            // Get profile
+                                                                            IList<CurveLoop> profileLoops = GetFloorProfile(floor);
+                                                                            if (profileLoops == null) return;
 
-                                                                        // Create solid
-                                                                        Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness_Ft);
+                                                                            // Create solid
+                                                                            Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness1_Ft);
 
-                                                                        // Move it to correct elevation (bottom face position)
-                                                                        Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, -_thickness_Ft));
-                                                                        Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
+                                                                            // Move it to correct elevation (bottom face position)
+                                                                            Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, -_thickness_Ft));
+                                                                            Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
 
-                                                                        ////get DirectShape
-                                                                        //GeometryObject[] geosolid = new GeometryObject[] { movedSolid };
-                                                                        //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
-                                                                        //ds.SetShape(geosolid);
+                                                                            ////get DirectShape
+                                                                            //GeometryObject[] geosolid = new GeometryObject[] { movedSolid };
+                                                                            //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                                                                            //ds.SetShape(geosolid);
 
-                                                                        allSolid2.Add(movedSolid);
+                                                                            allSolid2.Add(movedSolid);
+                                                                        }
+                                                                        if (_thickness <= 0)
+                                                                        {
+                                                                            double thickness1 = thickness + value;
+                                                                            double thickness1_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(thickness1, UnitTypeId.Millimeters));
+                                                                            double thickness1_Ft = thickness1_Mil / 304.8;
+                                                                            // Create solid from floor profile
+                                                                            // Get profile
+                                                                            IList<CurveLoop> profileLoops = GetFloorProfile(floor);
+                                                                            if (profileLoops == null) return;
+
+                                                                            // Create solid
+                                                                            Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness1_Ft);
+
+                                                                            // Move it to correct elevation (bottom face position)
+                                                                            Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, -thickness_Ft));
+                                                                            Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
+
+                                                                            ////get DirectShape
+                                                                            //GeometryObject[] geosolid = new GeometryObject[] { movedSolid };
+                                                                            //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                                                                            //ds.SetShape(geosolid);
+
+                                                                            allSolid2.Add(movedSolid);
+                                                                        }
                                                                     }
                                                                 }
                                                             }
