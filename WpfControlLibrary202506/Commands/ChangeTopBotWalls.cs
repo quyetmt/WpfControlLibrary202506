@@ -481,7 +481,11 @@ namespace WpfControlLibrary202506.Commands
                                                                 if (lvlId == baseLevel.Id && floor.WorksetId == SelectedWorksetFloor.Id)
                                                                 {
                                                                     double thickness = GetFloorTopElevationByGeometry(floor) - minTopElevation;
+                                                                    double thickness_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(thickness, UnitTypeId.Millimeters));
+                                                                    double thickness_Ft = thickness_Mil / 304.8;
                                                                     double value = GetFloorTopElevationByGeometry(floor) - GetFloorBottomElevationGeometry(floor);
+                                                                    double value_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(value, UnitTypeId.Millimeters));
+                                                                    double value_Ft = thickness_Mil / 304.8;
                                                                     if (thickness > 0)
                                                                     {
                                                                         // Create solid from floor profile
@@ -490,16 +494,16 @@ namespace WpfControlLibrary202506.Commands
                                                                         if (profileLoops == null) return;
 
                                                                         // Create solid
-                                                                        Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness);
+                                                                        Solid floorSolid = CreateSolidFromFloorProfile(profileLoops, thickness_Ft);
 
                                                                         // Move it to correct elevation (bottom face position)
-                                                                        Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, value - thickness));
+                                                                        Autodesk.Revit.DB.Transform move = Autodesk.Revit.DB.Transform.CreateTranslation(new XYZ(0, 0, value_Ft - thickness_Ft));
                                                                         Solid movedSolid = SolidUtils.CreateTransformed(floorSolid, move);
 
-                                                                        ////get DirectShape
-                                                                        //GeometryObject[] geosolid = new GeometryObject[] { movedSolid };
-                                                                        //DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
-                                                                        //ds.SetShape(geosolid);
+                                                                        //get DirectShape
+                                                                        GeometryObject[] geosolid = new GeometryObject[] { movedSolid };
+                                                                        DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                                                                        ds.SetShape(geosolid);
 
                                                                         allSolid2.Add(movedSolid);
                                                                     }
@@ -582,7 +586,7 @@ namespace WpfControlLibrary202506.Commands
                             catch { }
 
                             if (profile != null && profile.Count > 0)
-                            { 
+                            {
                                 EditWallProfile(wall, profile);
                             }
                         }
