@@ -161,6 +161,8 @@ namespace WpfControlLibrary202506.Commands
                 //Use to Cloud framing tags error
                 case RequestId_ChangeTopBotWalls.ChangeTopBotWalls:
 
+                    Stopwatch sw = Stopwatch.StartNew();
+
                     List<ElementId> listId_Top = new List<ElementId>();
                     List<ElementId> listId_Bottom = new List<ElementId>();
 
@@ -637,6 +639,10 @@ namespace WpfControlLibrary202506.Commands
                             + Environment.NewLine + message_Top + Environment.NewLine +"The walls do not intersect the floors" + Environment.NewLine + "at the bottom:" 
                             + Environment.NewLine + message_Bottom);
                     }
+                    ////Show time
+                    //sw.Stop();
+                    //TaskDialog.Show("Completed",$"Execution time: {sw.Elapsed.TotalSeconds} seconds");
+
                     break;
             }
         }
