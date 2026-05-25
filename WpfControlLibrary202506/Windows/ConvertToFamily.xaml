@@ -22,14 +22,28 @@
             <Label
                 Content="1. Pick Model In-Place :"
                 Margin="0,0,0,0"
-                FontWeight="Bold" Foreground="Green"
+                FontWeight="Bold" Foreground="Black"
                 Height="30"
                 />
 
             <Label
-                Content="2. Revision Cloud Framing Tags Error :"
+                Content="2. Name of Family :"
                 Margin="0,0,0,0"
-                FontWeight="Bold" Foreground="Green"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
+                />
+
+            <Label
+                Content="3. Category of Family :"
+                Margin="0,0,0,0"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
+                />
+
+            <Label
+                Content="4. Material of Family :"
+                Margin="0,0,0,0"
+                FontWeight="Bold" Foreground="Black"
                 Height="30"
                 />
 
