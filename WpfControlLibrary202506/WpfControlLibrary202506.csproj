@@ -342,6 +342,9 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <Compile Include="Windows\ConvertToFamily.xaml.cs">
+      <DependentUpon>ConvertToFamily.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Windows\WPF_ChangeAnnotation.xaml.cs">
       <DependentUpon>WPF_ChangeAnnotation.xaml</DependentUpon>
     </Compile>
@@ -366,6 +369,10 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <Page Include="Windows\ConvertToFamily.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Windows\WPF_ChangeAnnotation.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
