@@ -41,13 +41,19 @@ namespace WpfControlLibrary202506.Commands
     {
         public static ExternalEvent externalEvent; //Not change
         public static RequestHandler_ConvertToFamily handler_ConvertToFamily;
-        public static WpfControlLibrary202506.Windows.ConvertToFamily convertToFamily;
+        public static ConvertToFamily convertToFamily;
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             UIDocument uidoc = commandData.Application.ActiveUIDocument;
             Autodesk.Revit.DB.Document doc = uidoc.Document;
             Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
+
+            if (convertToFamily != null && convertToFamily.IsVisible)
+            {
+                convertToFamily.Focus();
+                return Result.Succeeded;
+            }
 
             handler_ConvertToFamily = new RequestHandler_ConvertToFamily();
             externalEvent = ExternalEvent.Create(handler_ConvertToFamily);
@@ -79,9 +85,9 @@ namespace WpfControlLibrary202506.Commands
                         tran.Start();
 
                         //Get Element by PickObject follow Category
-                        Reference pickElement = (Reference)uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
+                        Reference pickElement = uidoc.Selection.PickObject(ObjectType.Element, "Pick Model In-Place");
                         Element ele_ModelInPlace = doc.GetElement(pickElement);
-                        TaskDialog.Show("Element Name", ele_ModelInPlace.Name.ToString());
+                        TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
 
                         tran.Commit();
                     }
