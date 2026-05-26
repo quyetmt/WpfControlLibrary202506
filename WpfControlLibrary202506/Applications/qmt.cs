@@ -42,7 +42,6 @@ namespace WpfControlLibrary202506.Applications
             RibbonPanel panel1 = application.CreateRibbonPanel(nametab, namepanel1);
             RibbonPanel panel_MatchGrids = application.CreateRibbonPanel(nametab,namepanel_MatchGrids);
             RibbonPanel panel_ChangeTopBotWalls = application.CreateRibbonPanel(nametab, namepanel_Model);
-            RibbonPanel panel_ConvertToFamily = application.CreateRibbonPanel(nametab, namepanel_Model);
 
             //Creating button
             PushButtonData button1 = new PushButtonData("btnButton1", "Change" + Environment.NewLine + "Annotation", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModelessCommand");
@@ -59,7 +58,7 @@ namespace WpfControlLibrary202506.Applications
             button_MatchGrids.LargeImage = bitimage_MatchGrids;
 
             //Creating button
-            PushButtonData button_ChangeTopBotWalls = new PushButtonData("button_MatchGrids", "Change" + Environment.NewLine + "Top & Bot Walls", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ChangeTopBotWalls");
+            PushButtonData button_ChangeTopBotWalls = new PushButtonData("button_ChangeTopBotWalls", "Change" + Environment.NewLine + "Top & Bot Walls", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ChangeTopBotWalls");
             button_ChangeTopBotWalls.ToolTip = "Change Top & Bottom of Walls follow level Floors.";
             button_ChangeTopBotWalls.LongDescription = "Please select Walls in Model.";
             //Add icon for button
@@ -87,9 +86,11 @@ namespace WpfControlLibrary202506.Applications
 
             //Add button to panel
             PushButton btn_ChangeTopBotWalls = panel_ChangeTopBotWalls.AddItem(button_ChangeTopBotWalls) as PushButton;
+            //Creating line vertical between two button
+            panel_ChangeTopBotWalls.AddSeparator();
 
             //Add button to panel
-            PushButton btn_ConvertToFamily = panel_ConvertToFamily.AddItem(button_ConvertToFamily) as PushButton;
+            PushButton btn_ConvertToFamily = panel_ChangeTopBotWalls.AddItem(button_ConvertToFamily) as PushButton;
 
             return Result.Succeeded;
         }
