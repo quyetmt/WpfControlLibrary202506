@@ -15,6 +15,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Reflection.Emit;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -29,58 +30,30 @@ using System.Xml;
 using System.Xml.Linq;
 using WpfControlLibrary202506.Filters;
 using WpfControlLibrary202506.Windows;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace WpfControlLibrary202506.Commands
 {
     [Transaction(TransactionMode.Manual)]
     [Regeneration(RegenerationOption.Manual)]
-    internal class ConvertToFamily : IExternalCommand
+    internal class ConvertToFamilyCommand : IExternalCommand
     {
         public static ExternalEvent externalEvent; //Not change
         public static RequestHandler_ConvertToFamily handler_ConvertToFamily;
-        public static ConvertToFamily convertToFamily;
-        private bool IsVisible;
-
-        // Add this constructor
-        public ConvertToFamily(ExternalEvent externalEvent, RequestHandler_ConvertToFamily handler, ExternalCommandData commandData)
-        {
-            // Initialize as needed, e.g.:
-            ConvertToFamily.externalEvent = externalEvent;
-            ConvertToFamily.handler_ConvertToFamily = handler;
-            // Optionally store commandData if needed
-        }
+        public static WpfControlLibrary202506.Windows.ConvertToFamily convertToFamily;
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             UIDocument uidoc = commandData.Application.ActiveUIDocument;
             Autodesk.Revit.DB.Document doc = uidoc.Document;
-            //Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
+            Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
 
-            if (convertToFamily != null && convertToFamily.IsVisible)
-            {
-                convertToFamily.Focus();
-                return Result.Succeeded;
-            }
             handler_ConvertToFamily = new RequestHandler_ConvertToFamily();
             externalEvent = ExternalEvent.Create(handler_ConvertToFamily);
             convertToFamily = new ConvertToFamily(externalEvent, handler_ConvertToFamily, commandData);
             convertToFamily.Show();
 
             return Result.Succeeded;
-        }
-
-        private void Focus()
-        {
-            throw new NotImplementedException();
-        }
-
-        // Add this method to fix CS1061
-        public void Show()
-        {
-            // Implement the logic to display the UI or window as needed.
-            // If this class is meant to show a WPF Window, you should inherit from Window.
-            // For now, just set IsVisible to true as a placeholder.
-            IsVisible = true;
         }
     }
 

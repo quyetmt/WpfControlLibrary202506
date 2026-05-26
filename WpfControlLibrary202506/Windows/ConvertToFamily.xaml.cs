@@ -25,14 +25,14 @@ namespace WpfControlLibrary202506.Windows
     public partial class ConvertToFamily : Window
     {
         private ExternalEvent _externalEvent;//not change
-        private RequestHandler_ConvertToFamily _handler;
+        private RequestHandler_ConvertToFamily _handler_ConvertToFamily;
         private Element _element;
         public ConvertToFamily(ExternalEvent externalEvent, RequestHandler_ConvertToFamily handler_ConvertToFamily, ExternalCommandData commandData)
         {
             InitializeComponent();
             _externalEvent = externalEvent;
-            _handler = handler_ConvertToFamily;
-            _handler.CommandData = commandData;
+            _handler_ConvertToFamily = handler_ConvertToFamily;
+            _handler_ConvertToFamily.CommandData = commandData;
 
             //Show form under Revit
             WindowInteropHelper helper = new WindowInteropHelper(this);
