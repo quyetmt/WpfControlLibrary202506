@@ -39,6 +39,7 @@ namespace WpfControlLibrary202506.Windows
             IntPtr revitHandle = commandData.Application.MainWindowHandle;
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
+
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
@@ -56,6 +57,11 @@ namespace WpfControlLibrary202506.Windows
         private void Button_Click_Cancel(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+
+        private void txtFamilyName_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
         }
     }
 }
