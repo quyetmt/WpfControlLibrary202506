@@ -65,7 +65,7 @@ namespace WpfControlLibrary202506.Applications
             button_ChangeTopBotWalls.LargeImage = bitimage_ChangeTopBotWalls;
 
             //Creating button
-            PushButtonData button_ConvertToFamily = new PushButtonData("button_ConvertToFamily", "Model In-Place" + Environment.NewLine + " Convert To Family", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ChangeTopBotWalls");
+            PushButtonData button_ConvertToFamily = new PushButtonData("button_ConvertToFamily", "Model In-Place" + Environment.NewLine + " Convert To Family", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ConvertToFamily");
             button_ConvertToFamily.ToolTip = "Convert Model In-Place To Family Revit.";
             button_ConvertToFamily.LongDescription = "Please select Model In-Place in Model.";
             //Add icon for button

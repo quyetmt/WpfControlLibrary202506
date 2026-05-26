@@ -323,6 +323,7 @@
     <Compile Include="Applications\qmt.cs" />
     <Compile Include="Commands\ChangeTopBotWalls.cs" />
     <Compile Include="Commands\Class2.cs" />
+    <Compile Include="Commands\ConvertToFamily.cs" />
     <Compile Include="Commands\DatumPlaneSpecsInView.cs" />
     <Compile Include="Commands\MatchGrids.cs" />
     <Compile Include="Commands\ModelessCommand.cs" />

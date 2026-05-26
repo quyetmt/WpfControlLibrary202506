@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,10 +10,12 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using WpfControlLibrary202506.Commands;
 
 namespace WpfControlLibrary202506.Windows
 {
@@ -20,9 +24,21 @@ namespace WpfControlLibrary202506.Windows
     /// </summary>
     public partial class ConvertToFamily : Window
     {
-        public ConvertToFamily()
+        private ExternalEvent _externalEvent;//not change
+        private RequestHandler_ConvertToFamily _handler;
+        private Element _element;
+        public ConvertToFamily(ExternalEvent externalEvent, RequestHandler_ConvertToFamily handler_ConvertToFamily, ExternalCommandData commandData)
         {
             InitializeComponent();
+            _externalEvent = externalEvent;
+            _handler = handler_ConvertToFamily;
+            _handler.CommandData = commandData;
+
+            //Show form under Revit
+            WindowInteropHelper helper = new WindowInteropHelper(this);
+            IntPtr revitHandle = commandData.Application.MainWindowHandle;
+            helper.Owner = revitHandle;
+            ShowInTaskbar = true;
         }
     }
 }
