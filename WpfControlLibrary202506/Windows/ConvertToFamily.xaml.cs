@@ -40,6 +40,8 @@ namespace WpfControlLibrary202506.Windows
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
 
+            txtFamilyName.Text = "Family Name";
+
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
