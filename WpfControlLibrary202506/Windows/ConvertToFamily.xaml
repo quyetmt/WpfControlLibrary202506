@@ -5,9 +5,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfControlLibrary202506.Windows"
              mc:Ignorable="d" 
-             d:DesignHeight="225" d:DesignWidth="600"
-        Title="Convert Model In-Place To Family" Height="225" Width="400"
-        MinWidth="400" MinHeight="225"
+             d:DesignHeight="250" d:DesignWidth="600"
+        Title="Convert Model In-Place To Family" Height="225" Width="600"
+        MinWidth="400" MinHeight="250"
         WindowStartupLocation="CenterScreen"
         FontWeight="Bold" Foreground="Blue"
         >
@@ -99,10 +99,10 @@
             >
             <Button
                 Content="Apply" 
-                Margin="0,0,107.5,-30"
+                Margin="0,0,112,-30"
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Right"
-                Width="100" Height="30"
+                Width="105" Height="30"
                 VerticalContentAlignment="Center"
                 />
             <Button
@@ -110,7 +110,7 @@
                 Margin="0,0,0,0"
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Right"
-                Width="100" Height="30"
+                Width="105" Height="30"
                 VerticalContentAlignment="Center"
                 />
 
