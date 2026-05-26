@@ -68,7 +68,7 @@ namespace WpfControlLibrary202506.Commands
     {
         public Request_ConvertToFamily Request_ConvertToFamily { get; set; } = new Request_ConvertToFamily();
         public ExternalCommandData CommandData { get; set; } //Not change
-        public Element element { get; set; }
+        public List<Element> list_Elements { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -85,9 +85,12 @@ namespace WpfControlLibrary202506.Commands
                         tran.Start();
 
                         //Get Element by PickObject follow Category
-                        Reference pickElement = uidoc.Selection.PickObject(ObjectType.Element, "Pick Model In-Place");
-                        Element ele_ModelInPlace = doc.GetElement(pickElement);
-                        TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
+                        IList<Reference> pickElements = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
+                        foreach (Reference pickElement in pickElements) 
+                        {
+                            Element ele_ModelInPlace = doc.GetElement(pickElement);
+                            TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
+                        }
 
                         tran.Commit();
                     }

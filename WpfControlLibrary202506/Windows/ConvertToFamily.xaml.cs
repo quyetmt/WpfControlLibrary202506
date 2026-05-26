@@ -26,7 +26,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_ConvertToFamily _handler_ConvertToFamily;
-        private Element _element;
+        private List<Element> _listElements;
         public ConvertToFamily(ExternalEvent externalEvent, RequestHandler_ConvertToFamily handler_ConvertToFamily, ExternalCommandData commandData)
         {
             InitializeComponent();
