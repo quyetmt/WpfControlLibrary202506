@@ -67,7 +67,7 @@
                 Margin="0,0,0,0"
                 FontWeight="Bold" Foreground="Red"
                 VerticalContentAlignment="Center"
-                Height="30"
+                Height="30" Click="Button_Click"
                 />
 
             <TextBox
@@ -103,7 +103,7 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Right"
                 Width="105" Height="30"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" Click="Button_Click_Apply"
                 />
             <Button
                 Content="Cancel" 
@@ -111,7 +111,7 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Right"
                 Width="105" Height="30"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" Click="Button_Click_Cancel"
                 />
 
         </StackPanel>

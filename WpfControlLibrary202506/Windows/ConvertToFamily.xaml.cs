@@ -40,5 +40,22 @@ namespace WpfControlLibrary202506.Windows
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
         }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            _handler_ConvertToFamily.Request_ConvertToFamily.Make(RequestId_ConvertToFamily.ConvertToFamily);
+            _externalEvent.Raise();
+        }
+
+        private void Button_Click_Apply(object sender, RoutedEventArgs e)
+        {
+            _handler_ConvertToFamily.Request_ConvertToFamily.Make(RequestId_ConvertToFamily.ConvertToFamily);
+            _externalEvent.Raise();
+        }
+
+        private void Button_Click_Cancel(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
     }
 }

@@ -31,6 +31,7 @@ using System.Xml.Linq;
 using WpfControlLibrary202506.Filters;
 using WpfControlLibrary202506.Windows;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using MessageBox = System.Windows.Forms.MessageBox;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -73,13 +74,14 @@ namespace WpfControlLibrary202506.Commands
                 //Use to Cloud framing tags error
                 case RequestId_ConvertToFamily.ConvertToFamily:
 
-                    using (Transaction tran = new Transaction(doc, "Select Walls"))
+                    using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
                     {
                         tran.Start();
 
                         //Get Element by PickObject follow Category
                         Reference pickElement = (Reference)uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
                         Element ele_ModelInPlace = doc.GetElement(pickElement);
+                        TaskDialog.Show("Element Name", ele_ModelInPlace.Name.ToString());
 
                         tran.Commit();
                     }

@@ -232,7 +232,8 @@ namespace WpfControlLibrary202506.Commands
     {
         None,
         SelectFramingTag,
-        CloudFramingTagError
+        CloudFramingTagError,
+        ConvertToFamily
     }
 
     public class Request
