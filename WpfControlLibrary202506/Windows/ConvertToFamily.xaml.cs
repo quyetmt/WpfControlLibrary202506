@@ -18,7 +18,7 @@ namespace WpfControlLibrary202506.Windows
     /// <summary>
     /// Interaction logic for ConvertToFamily.xaml
     /// </summary>
-    public partial class ConvertToFamily : UserControl
+    public partial class ConvertToFamily : Window
     {
         public ConvertToFamily()
         {

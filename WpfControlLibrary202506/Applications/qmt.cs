@@ -36,11 +36,13 @@ namespace WpfControlLibrary202506.Applications
             BitmapSource bt1image = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MoveTextDimensions-32.png"));
             BitmapSource bitimage_MatchGrids = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MatchGrid_30.png"));
             BitmapSource bitimage_ChangeTopBotWalls = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ChangeTopBotWalls.png"));
+            BitmapSource bitimage_ConvertToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ChangeTopBotWalls.png"));
 
             //Creating panel name is "App Created by Quyet"
             RibbonPanel panel1 = application.CreateRibbonPanel(nametab, namepanel1);
             RibbonPanel panel_MatchGrids = application.CreateRibbonPanel(nametab,namepanel_MatchGrids);
             RibbonPanel panel_ChangeTopBotWalls = application.CreateRibbonPanel(nametab, namepanel_Model);
+            RibbonPanel panel_ConvertToFamily = application.CreateRibbonPanel(nametab, namepanel_Model);
 
             //Creating button
             PushButtonData button1 = new PushButtonData("btnButton1", "Change" + Environment.NewLine + "Annotation", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModelessCommand");
@@ -63,6 +65,13 @@ namespace WpfControlLibrary202506.Applications
             //Add icon for button
             button_ChangeTopBotWalls.LargeImage = bitimage_ChangeTopBotWalls;
 
+            //Creating button
+            PushButtonData button_ConvertToFamily = new PushButtonData("button_ConvertToFamily", "Model In-Place" + Environment.NewLine + " Convert To Family", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ChangeTopBotWalls");
+            button_ConvertToFamily.ToolTip = "Convert Model In-Place To Family Revit.";
+            button_ConvertToFamily.LongDescription = "Please select Model In-Place in Model.";
+            //Add icon for button
+            button_ConvertToFamily.LargeImage = bitimage_ConvertToFamily;
+
             //Add button to panel
             PushButton btn1 = panel1.AddItem(button1) as PushButton;
 
@@ -78,6 +87,9 @@ namespace WpfControlLibrary202506.Applications
 
             //Add button to panel
             PushButton btn_ChangeTopBotWalls = panel_ChangeTopBotWalls.AddItem(button_ChangeTopBotWalls) as PushButton;
+
+            //Add button to panel
+            PushButton btn_ConvertToFamily = panel_ConvertToFamily.AddItem(button_ConvertToFamily) as PushButton;
 
             return Result.Succeeded;
         }
