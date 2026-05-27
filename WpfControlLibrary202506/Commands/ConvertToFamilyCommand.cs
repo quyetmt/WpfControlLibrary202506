@@ -93,6 +93,8 @@ namespace WpfControlLibrary202506.Commands
                             list_Elements.Add(ele_ModelInPlace);
                             //TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
                         }
+
+                        //Set Element Name to TextBox in WPF
                         ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
                         convertToFamily.SetFamilyName(list_Elements[0].Name);
 
