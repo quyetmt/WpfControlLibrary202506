@@ -86,12 +86,15 @@ namespace WpfControlLibrary202506.Commands
                         tran.Start();
                         //Get Element by PickObject follow Category
                         IList<Reference> pickObjects = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
+
                         foreach (Reference pickElement in pickObjects) 
                         {
                             Element ele_ModelInPlace = doc.GetElement(pickElement);
                             list_Elements.Add(ele_ModelInPlace);
                             //TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
                         }
+                        ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
+                        convertToFamily.SetFamilyName(list_Elements[0].Name);
 
                         tran.Commit();
                     }
@@ -111,7 +114,6 @@ namespace WpfControlLibrary202506.Commands
 
     public class Request_ConvertToFamily
     {
-        internal readonly RequestId_ConvertToFamily Id;
         private volatile RequestId_ConvertToFamily _request = RequestId_ConvertToFamily.None;
 
         public void Make(RequestId_ConvertToFamily request) => _request = request;
