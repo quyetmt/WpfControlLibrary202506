@@ -62,7 +62,7 @@
             Orientation="Vertical"
             Margin="160,15,12.5,5"
             >
-            <Button
+            <Button x:Name="pickElements"
                 Content="Pick Model In-Place" 
                 Margin="0,0,0,0"
                 FontWeight="Bold" Foreground="Red"

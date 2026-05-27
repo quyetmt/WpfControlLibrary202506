@@ -1,5 +1,6 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using Microsoft.Azure.Cosmos.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,6 +28,7 @@ namespace WpfControlLibrary202506.Windows
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_ConvertToFamily _handler_ConvertToFamily;
         private List<Element> _listElements;
+
         public ConvertToFamily(ExternalEvent externalEvent, RequestHandler_ConvertToFamily handler_ConvertToFamily, ExternalCommandData commandData)
         {
             InitializeComponent();
@@ -39,13 +41,11 @@ namespace WpfControlLibrary202506.Windows
             IntPtr revitHandle = commandData.Application.MainWindowHandle;
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
-
-            txtFamilyName.Text = "Family Name";
-
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
+
             _handler_ConvertToFamily.Request_ConvertToFamily.Make(RequestId_ConvertToFamily.ConvertToFamily);
             _externalEvent.Raise();
         }
@@ -63,7 +63,6 @@ namespace WpfControlLibrary202506.Windows
 
         private void txtFamilyName_TextChanged(object sender, TextChangedEventArgs e)
         {
-
         }
     }
 }

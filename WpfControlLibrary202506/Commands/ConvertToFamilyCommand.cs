@@ -69,6 +69,7 @@ namespace WpfControlLibrary202506.Commands
         public Request_ConvertToFamily Request_ConvertToFamily { get; set; } = new Request_ConvertToFamily();
         public ExternalCommandData CommandData { get; set; } //Not change
         public List<Element> list_Elements { get; set; }
+        public ConvertToFamily fa { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -83,14 +84,16 @@ namespace WpfControlLibrary202506.Commands
                     using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
                     {
                         tran.Start();
-
                         //Get Element by PickObject follow Category
-                        IList<Reference> pickElements = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
-                        foreach (Reference pickElement in pickElements) 
+                        IList<Reference> pickObjects = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
+                        var list_Elements = new List<Element>();
+                        foreach (Reference pickElement in pickObjects) 
                         {
                             Element ele_ModelInPlace = doc.GetElement(pickElement);
+                            list_Elements.Add(ele_ModelInPlace);
                             TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
                         }
+                        fa.txtFamilyName.Text = list_Elements.FirstOrDefault().Name + "_Family";
 
                         tran.Commit();
                     }
