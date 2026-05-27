@@ -69,7 +69,6 @@ namespace WpfControlLibrary202506.Commands
         public Request_ConvertToFamily Request_ConvertToFamily { get; set; } = new Request_ConvertToFamily();
         public ExternalCommandData CommandData { get; set; } //Not change
         public List<Element> list_Elements { get; set; }
-        public ConvertToFamily fa { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -79,21 +78,20 @@ namespace WpfControlLibrary202506.Commands
             switch (Request_ConvertToFamily.Take())
             {
                 //Use to Cloud framing tags error
-                case RequestId_ConvertToFamily.ConvertToFamily:
+                case RequestId_ConvertToFamily.SelectModel:
 
+                    list_Elements.Clear();
                     using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
                     {
                         tran.Start();
                         //Get Element by PickObject follow Category
                         IList<Reference> pickObjects = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
-                        var list_Elements = new List<Element>();
                         foreach (Reference pickElement in pickObjects) 
                         {
                             Element ele_ModelInPlace = doc.GetElement(pickElement);
                             list_Elements.Add(ele_ModelInPlace);
-                            TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
+                            //TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
                         }
-                        fa.txtFamilyName.Text = list_Elements.FirstOrDefault().Name + "_Family";
 
                         tran.Commit();
                     }
@@ -108,11 +106,12 @@ namespace WpfControlLibrary202506.Commands
     public enum RequestId_ConvertToFamily
     {
         None,
-        ConvertToFamily
+        SelectModel
     }
 
     public class Request_ConvertToFamily
     {
+        internal readonly RequestId_ConvertToFamily Id;
         private volatile RequestId_ConvertToFamily _request = RequestId_ConvertToFamily.None;
 
         public void Make(RequestId_ConvertToFamily request) => _request = request;

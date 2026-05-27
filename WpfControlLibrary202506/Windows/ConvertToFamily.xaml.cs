@@ -27,7 +27,7 @@ namespace WpfControlLibrary202506.Windows
     {
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_ConvertToFamily _handler_ConvertToFamily;
-        private List<Element> _listElements;
+        private List<Element> _listElements = new List<Element>();
 
         public ConvertToFamily(ExternalEvent externalEvent, RequestHandler_ConvertToFamily handler_ConvertToFamily, ExternalCommandData commandData)
         {
@@ -41,19 +41,19 @@ namespace WpfControlLibrary202506.Windows
             IntPtr revitHandle = commandData.Application.MainWindowHandle;
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
+
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-
-            _handler_ConvertToFamily.Request_ConvertToFamily.Make(RequestId_ConvertToFamily.ConvertToFamily);
+            _handler_ConvertToFamily.Request_ConvertToFamily.Make(RequestId_ConvertToFamily.SelectModel);
+            _handler_ConvertToFamily.list_Elements = _listElements;
             _externalEvent.Raise();
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
-            _handler_ConvertToFamily.Request_ConvertToFamily.Make(RequestId_ConvertToFamily.ConvertToFamily);
-            _externalEvent.Raise();
+            //TaskDialog.Show("Element Name", _listElements.FirstOrDefault()?.Name);
         }
 
         private void Button_Click_Cancel(object sender, RoutedEventArgs e)
@@ -63,6 +63,7 @@ namespace WpfControlLibrary202506.Windows
 
         private void txtFamilyName_TextChanged(object sender, TextChangedEventArgs e)
         {
+            TaskDialog.Show("Element Name", _listElements.FirstOrDefault()?.Name);
         }
     }
 }
