@@ -109,10 +109,14 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-                        //string templatePath = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English_I\Generic Model.rft";
+                        //string templatePath = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English\Generic Model.rft";
                         //Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
 
-                        TaskDialog.Show("Family Name", $"Family Name: {list_Elements[0].Name}");
+                        //Create Name for Family
+                        ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
+                        var familyName = convertToFamily.txtFamilyName.Text;
+
+                        TaskDialog.Show("Family Name", $"Family Name: {familyName}");
 
                         //List<Solid> solids = GetSolids(list_Elements[0]);
 
