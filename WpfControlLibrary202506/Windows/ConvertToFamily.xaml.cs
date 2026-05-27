@@ -48,7 +48,6 @@ namespace WpfControlLibrary202506.Windows
             _handler_ConvertToFamily.Request_ConvertToFamily.Make(RequestId_ConvertToFamily.SelectModel);
             _handler_ConvertToFamily.list_Elements = _listElements;
             _externalEvent.Raise();
-            //TaskDialog.Show("Element Name", _listElements.FirstOrDefault()?.Name);
         }
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
