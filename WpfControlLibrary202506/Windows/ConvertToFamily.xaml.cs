@@ -52,7 +52,8 @@ namespace WpfControlLibrary202506.Windows
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
-
+            _handler_ConvertToFamily.Request_ConvertToFamily.Make(RequestId_ConvertToFamily.Convert);
+            _externalEvent.Raise();
         }
 
         private void Button_Click_Cancel(object sender, RoutedEventArgs e)

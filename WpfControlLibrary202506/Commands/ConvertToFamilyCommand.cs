@@ -77,7 +77,7 @@ namespace WpfControlLibrary202506.Commands
 
             switch (Request_ConvertToFamily.Take())
             {
-                //Use to Cloud framing tags error
+                //Use to pick Model In-Place in model
                 case RequestId_ConvertToFamily.SelectModel:
 
                     list_Elements.Clear();
@@ -102,7 +102,79 @@ namespace WpfControlLibrary202506.Commands
                     }
                     break;
 
+                //Use to convert Model In-Place to Family Revit
+                case RequestId_ConvertToFamily.Convert:
+
+                    using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
+                    {
+                        tran.Start();
+
+                        //string templatePath = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English_I\Generic Model.rft";
+                        //Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
+
+                        TaskDialog.Show("Family Name", $"Family Name: {list_Elements[0].Name}");
+
+                        //List<Solid> solids = GetSolids(list_Elements[0]);
+
+                        //using (Transaction t = new Transaction(famDoc, "Create Geometry"))
+                        //{
+                        //    t.Start();
+
+                        //    foreach (Solid solid in solids)
+                        //    {
+                        //        FreeFormElement.Create(famDoc, solid);
+                        //    }
+
+                        //    t.Commit();
+                        //}
+
+                        //tran.Commit();
+                    }
+                    break;
+
             }
+        }
+
+        private List<Solid> GetSolids(Element element)
+        {
+            List<Solid> solids =
+                new List<Solid>();
+
+            Options opt = new Options();
+
+            opt.DetailLevel =
+                ViewDetailLevel.Fine;
+
+            GeometryElement geoElement =
+                element.get_Geometry(opt);
+
+            foreach (GeometryObject geoObj
+                in geoElement)
+            {
+                if (geoObj is Solid solid
+                    && solid.Volume > 0)
+                {
+                    solids.Add(solid);
+                }
+
+                else if (geoObj is GeometryInstance geoInst)
+                {
+                    GeometryElement instGeo =
+                        geoInst.GetInstanceGeometry();
+
+                    foreach (GeometryObject instObj
+                        in instGeo)
+                    {
+                        if (instObj is Solid instSolid
+                            && instSolid.Volume > 0)
+                        {
+                            solids.Add(instSolid);
+                        }
+                    }
+                }
+            }
+
+            return solids;
         }
 
         public string GetName() => "Modeless WPF RequestHandler";
@@ -111,7 +183,8 @@ namespace WpfControlLibrary202506.Commands
     public enum RequestId_ConvertToFamily
     {
         None,
-        SelectModel
+        SelectModel,
+        Convert
     }
 
     public class Request_ConvertToFamily
