@@ -115,14 +115,31 @@ namespace WpfControlLibrary202506.Commands
                         //Create Name for Family
                         ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
                         var familyName = convertToFamily.txtFamilyName.Text;
-                        var famDoc = convertToFamily.selectFamilyTemplate.SelectedItem;
+                        var famDoc = convertToFamily.selectFamilyTemplate.SelectedItem as Autodesk.Revit.DB.Document;
+                        if (famDoc == null)
+                        {
+                            TaskDialog.Show("Error", "Selected family template is not a valid Revit Document.");
+                            return;
+                        }
                         var element = list_Elements[0];
 
                         List<Solid> solids = GetSolids(element);
                         foreach (Solid solid in solids) 
                         {
+                            if (solid != null && solid.Volume > 0)
+                            {
+                                FreeFormElement.Create((Autodesk.Revit.DB.Document)famDoc, solid);
+                            }
                             TaskDialog.Show("Solid", $"Solid Volume: {solid.Volume}");
                         }
+
+                        string savePath = @"C:\Temp\ModelInPlace.rfa";
+
+                        SaveAsOptions opt = new SaveAsOptions();
+
+                        opt.OverwriteExistingFile = true;
+
+                        famDoc.SaveAs(savePath, opt);
 
                         TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 
