@@ -32,6 +32,7 @@ using WpfControlLibrary202506.Filters;
 using WpfControlLibrary202506.Windows;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using MessageBox = System.Windows.Forms.MessageBox;
+using Path = System.IO.Path;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -109,7 +110,7 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-                        //string templatePath = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English\Generic Model.rft";
+                        //string templatePath = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English\Metric Generic Model.rft";
                         //Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
 
                         //Create Name for Family
@@ -117,6 +118,15 @@ namespace WpfControlLibrary202506.Commands
                         var familyName = convertToFamily.txtFamilyName.Text;
 
                         TaskDialog.Show("Family Name", $"Family Name: {familyName}");
+
+                        string templateFolder = @"C:\ProgramData\Autodesk\RVT 2025\Family Templates\English";
+                        List<string> templates = Directory.GetFiles(templateFolder,"*.rft",SearchOption.AllDirectories).ToList();
+                        foreach (string file in templates)
+                        {
+                            string name = Path.GetFileName(file);
+
+                            TaskDialog.Show("Template",name);
+                        }
 
                         //List<Solid> solids = GetSolids(list_Elements[0]);
 
