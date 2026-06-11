@@ -116,11 +116,17 @@ namespace WpfControlLibrary202506.Commands
                         ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
                         var familyName = convertToFamily.txtFamilyName.Text;
                         var famDoc = convertToFamily.selectFamilyTemplate.SelectedItem;
+                        var element = list_Elements[0];
+
+                        List<Solid> solids = GetSolids(element);
+                        foreach (Solid solid in solids) 
+                        {
+                            TaskDialog.Show("Solid", $"Solid Volume: {solid.Volume}");
+                        }
 
                         TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 
                         TaskDialog.Show("Family Name", $"Family Name: {familyName}");
-
 
 
                         //List<Solid> solids = GetSolids(list_Elements[0]);
