@@ -70,6 +70,7 @@ namespace WpfControlLibrary202506.Commands
         public Request_ConvertToFamily Request_ConvertToFamily { get; set; } = new Request_ConvertToFamily();
         public ExternalCommandData CommandData { get; set; } //Not change
         public List<Element> list_Elements { get; set; }
+        public List<string> list_Templates { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -103,6 +104,20 @@ namespace WpfControlLibrary202506.Commands
                     }
                     break;
 
+                //Use to pick Model In-Place in model
+                case RequestId_ConvertToFamily.SelectFamilyTemplate:
+
+                    list_Elements.Clear();
+                    using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
+                    {
+                        tran.Start();
+
+
+
+                        tran.Commit();
+                    }
+                    break;
+
                 //Use to convert Model In-Place to Family Revit
                 case RequestId_ConvertToFamily.Convert:
 
@@ -110,8 +125,7 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-                        //string templatePath = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English\Metric Generic Model.rft";
-                        //Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
+
 
                         //Create Name for Family
                         ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
@@ -119,14 +133,7 @@ namespace WpfControlLibrary202506.Commands
 
                         TaskDialog.Show("Family Name", $"Family Name: {familyName}");
 
-                        string templateFolder = @"C:\ProgramData\Autodesk\RVT 2025\Family Templates\English";
-                        List<string> templates = Directory.GetFiles(templateFolder,"*.rft",SearchOption.AllDirectories).ToList();
-                        foreach (string file in templates)
-                        {
-                            string name = Path.GetFileName(file);
 
-                            TaskDialog.Show("Template",name);
-                        }
 
                         //List<Solid> solids = GetSolids(list_Elements[0]);
 
@@ -198,6 +205,7 @@ namespace WpfControlLibrary202506.Commands
     {
         None,
         SelectModel,
+        SelectFamilyTemplate,
         Convert
     }
 
