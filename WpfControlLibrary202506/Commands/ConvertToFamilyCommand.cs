@@ -70,7 +70,6 @@ namespace WpfControlLibrary202506.Commands
         public Request_ConvertToFamily Request_ConvertToFamily { get; set; } = new Request_ConvertToFamily();
         public ExternalCommandData CommandData { get; set; } //Not change
         public List<Element> list_Elements { get; set; }
-        public List<string> list_Templates { get; set; }
 
         public void Execute(UIApplication app)
         {
@@ -104,20 +103,6 @@ namespace WpfControlLibrary202506.Commands
                     }
                     break;
 
-                //Use to pick Model In-Place in model
-                case RequestId_ConvertToFamily.SelectFamilyTemplate:
-
-                    list_Elements.Clear();
-                    using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
-                    {
-                        tran.Start();
-
-
-
-                        tran.Commit();
-                    }
-                    break;
-
                 //Use to convert Model In-Place to Family Revit
                 case RequestId_ConvertToFamily.Convert:
 
@@ -130,6 +115,9 @@ namespace WpfControlLibrary202506.Commands
                         //Create Name for Family
                         ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
                         var familyName = convertToFamily.txtFamilyName.Text;
+                        var famDoc = convertToFamily.selectFamilyTemplate.SelectedItem;
+
+                        TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 
                         TaskDialog.Show("Family Name", $"Family Name: {familyName}");
 
@@ -205,7 +193,6 @@ namespace WpfControlLibrary202506.Commands
     {
         None,
         SelectModel,
-        SelectFamilyTemplate,
         Convert
     }
 

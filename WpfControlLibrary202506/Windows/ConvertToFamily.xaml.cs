@@ -30,7 +30,6 @@ namespace WpfControlLibrary202506.Windows
         private ExternalEvent _externalEvent;//not change
         private RequestHandler_ConvertToFamily _handler_ConvertToFamily;
         private List<Element> _listElements = new List<Element>();
-        private List<string> _listTemplates = new List<string>();
 
         public ConvertToFamily(ExternalEvent externalEvent, RequestHandler_ConvertToFamily handler_ConvertToFamily, ExternalCommandData commandData)
         {
@@ -45,9 +44,9 @@ namespace WpfControlLibrary202506.Windows
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
 
+            //Get family template
             //string templatePath = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English\Metric Generic Model.rft";
             //Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
-
             string templateFolder = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English";
             List<string> list_Templates = Directory.GetFiles(templateFolder, "*.rft", SearchOption.AllDirectories).ToList();
             selectFamilyTemplate.ItemsSource = list_Templates;
@@ -62,7 +61,7 @@ namespace WpfControlLibrary202506.Windows
                     break;
                 }
             }
-            selectFamilyTemplate.ItemsSource = list_Templates;
+
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
