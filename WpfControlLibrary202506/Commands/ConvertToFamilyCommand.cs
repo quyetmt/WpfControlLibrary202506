@@ -147,7 +147,20 @@ namespace WpfControlLibrary202506.Commands
                                 t.Commit();
                             }
 
-                            string savePath = $@"D:\Temp\{familyName}.rfa";
+                            Family existingFamily = new FilteredElementCollector(doc).OfClass(typeof(Family)).Cast<Family>().FirstOrDefault(f => f.Name.Equals(familyName,StringComparison.OrdinalIgnoreCase));
+
+                            string familyName_New = null;
+
+                            if (existingFamily != null) 
+                            {
+                                familyName_New = $"{convertToFamily.txtFamilyName.Text}_{DateTime.Today:yyyyMMdd}";
+                            }
+                            else
+                            {
+                                familyName_New = familyName;
+                            }
+
+                            string savePath = $@"D:\Temp\{familyName_New}.rfa";
 
                             SaveAsOptions opt = new SaveAsOptions();
 
@@ -158,6 +171,7 @@ namespace WpfControlLibrary202506.Commands
                             famDoc.Close(false);
 
                             Family loadedFamily;
+
 
                             if (!doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily))
                             {
