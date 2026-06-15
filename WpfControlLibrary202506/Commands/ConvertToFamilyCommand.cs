@@ -137,39 +137,57 @@ namespace WpfControlLibrary202506.Commands
                         string savePath = $@"D:\Temp\{familyName}.rfa";
 
                         SaveAsOptions opt = new SaveAsOptions();
+                        //opt.OverwriteExistingFile = true;
 
-                        opt.OverwriteExistingFile = true;
+                        //famDoc.SaveAs(savePath, opt);
+
+                        //Family loadedFamily;
+                        //doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily);
 
                         famDoc.SaveAs(savePath, opt);
 
-                        Family loadedFamily;
-                        doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily);
-
-                        FamilySymbol symbol = doc.GetElement(loadedFamily.GetFamilySymbolIds().First()) as FamilySymbol;
-
-                        //using (Transaction t = new Transaction(doc, "Place Family"))
-                        //{
-                        //    t.Start();
-
-                        //    if (!symbol.IsActive)
-                        //    {
-                        //        symbol.Activate();
-                        //        doc.Regenerate();
-                        //    }
-
-                        //    doc.Create.NewFamilyInstance(XYZ.Zero, symbol, StructuralType.NonStructural);
-
-                        //    t.Commit();
-                        //}
-
-
                         famDoc.Close(false);
+
+                        Family loadedFamily;
+
+                        if (!doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily))
+                        {
+                            TaskDialog.Show("Error", "LoadFamily failed.");
+                            return;
+                        }
+
+                        FamilySymbol symbol = loadedFamily.GetFamilySymbolIds().Select(id => doc.GetElement(id)).OfType<FamilySymbol>().FirstOrDefault();
+                        try
+                        {
+                            if (symbol == null)
+                            {
+                                TaskDialog.Show("Error", "No family symbol found in the loaded family.");
+                                return;
+                            }
+
+                            //Element sourceElement = list_Elements.First();
+                            //BoundingBoxXYZ bbox = sourceElement.get_BoundingBox(null);
+                            //XYZ center = (bbox.Min + bbox.Max) / 2.0;
+
+                            if (!symbol.IsActive)
+                            {
+                                symbol.Activate();
+                                doc.Regenerate();
+                            }
+
+                            FamilyInstance instance = doc.Create.NewFamilyInstance(XYZ.Zero, symbol, StructuralType.NonStructural);
+                        }
+                        catch (Exception ex)
+                        {
+                            TaskDialog.Show("Error", $"An error occurred while retrieving the family symbol: {ex.Message}");
+                            return;
+                        }
 
                         TaskDialog.Show("Success", "Convert Complete");
 
-                        TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
+                        //TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 
-                        TaskDialog.Show("Family Name", $"Family Name: {familyName}");
+                        //TaskDialog.Show("Family Name", $"Family Name: {familyName}");
 
                         tran.Commit();
                     }
