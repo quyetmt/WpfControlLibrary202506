@@ -138,12 +138,6 @@ namespace WpfControlLibrary202506.Commands
                         string savePath = $@"D:\Temp\{familyName}.rfa";
 
                         SaveAsOptions opt = new SaveAsOptions();
-                        //opt.OverwriteExistingFile = true;
-
-                        //famDoc.SaveAs(savePath, opt);
-
-                        //Family loadedFamily;
-                        //doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily);
 
                         famDoc.SaveAs(savePath, opt);
 
