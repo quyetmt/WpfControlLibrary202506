@@ -129,6 +129,7 @@ namespace WpfControlLibrary202506.Commands
                                 {
                                     FreeFormElement.Create(famDoc, solid);
                                 }
+                                doc.Delete(element.Id); // Optionally delete the original element from the project after extracting its geometry
                             }
 
                             t.Commit();
