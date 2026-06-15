@@ -1,6 +1,7 @@
 ﻿using Audit.Core;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
 using Azure;
@@ -184,26 +185,31 @@ namespace WpfControlLibrary202506.Commands
                         Family loadedFamily;
                         doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily);
 
+                        FamilySymbol symbol = doc.GetElement(loadedFamily.GetFamilySymbolIds().First()) as FamilySymbol;
+
+                        //using (Transaction t = new Transaction(doc, "Place Family"))
+                        //{
+                        //    t.Start();
+
+                        //    if (!symbol.IsActive)
+                        //    {
+                        //        symbol.Activate();
+                        //        doc.Regenerate();
+                        //    }
+
+                        //    doc.Create.NewFamilyInstance(XYZ.Zero, symbol, StructuralType.NonStructural);
+
+                        //    t.Commit();
+                        //}
+
+
                         famDoc.Close(false);
+
+                        TaskDialog.Show("Success", "Convert Complete");
 
                         TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 
                         TaskDialog.Show("Family Name", $"Family Name: {familyName}");
-
-
-                        //List<Solid> solids = GetSolids(list_Elements[0]);
-
-                        //using (Transaction t = new Transaction(famDoc, "Create Geometry"))
-                        //{
-                        //    t.Start();
-
-                        //    foreach (Solid solid in solids)
-                        //    {
-                        //        FreeFormElement.Create(famDoc, solid);
-                        //    }
-
-                        //    t.Commit();
-                        //}
 
                         tran.Commit();
                     }
