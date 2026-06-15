@@ -153,18 +153,25 @@ namespace WpfControlLibrary202506.Commands
 
                         Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
 
-                        var element = list_Elements[0];
+                        //var element = list_Elements[0];
                         //Element element = list_Elements.First();
 
                         //List<Solid> solids = GetSolids(element);
-                        //foreach (Solid solid in solids)
-                        //{
-                        //    if (solid != null && solid.Volume > 0)
-                        //    {
-                        //        FreeFormElement.Create((Autodesk.Revit.DB.Document)famDoc, solid);
-                        //    }
-                        //    TaskDialog.Show("Solid", $"Solid Volume: {solid.Volume}");
-                        //}
+
+                        using (Transaction t = new Transaction(famDoc, "Create Geometry"))
+                        {
+                            t.Start();
+                            foreach (Element element in list_Elements)
+                            {
+                                List<Solid> solids = GetSolids(element);
+                                foreach (Solid solid in solids)
+                                {
+                                    FreeFormElement.Create(famDoc, solid);
+                                }
+                            }
+
+                            t.Commit();
+                        }
 
                         string savePath = $@"D:\Temp\{familyName}.rfa";
 
