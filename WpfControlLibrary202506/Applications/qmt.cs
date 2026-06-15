@@ -36,7 +36,7 @@ namespace WpfControlLibrary202506.Applications
             BitmapSource bt1image = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MoveTextDimensions-32.png"));
             BitmapSource bitimage_MatchGrids = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MatchGrid_30.png"));
             BitmapSource bitimage_ChangeTopBotWalls = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ChangeTopBotWalls.png"));
-            BitmapSource bitimage_ConvertToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ChangeTopBotWalls.png"));
+            BitmapSource bitimage_ConvertToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ConvertToFamilyRevit.png"));
 
             //Creating panel name is "App Created by Quyet"
             RibbonPanel panel1 = application.CreateRibbonPanel(nametab, namepanel1);
