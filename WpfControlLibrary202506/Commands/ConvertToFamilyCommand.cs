@@ -115,49 +115,9 @@ namespace WpfControlLibrary202506.Commands
                         ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
                         string familyName = convertToFamily.txtFamilyName.Text;
 
-                        var template = convertToFamily.selectFamilyTemplate.SelectedItem;
+                        string template = convertToFamily.selectFamilyTemplate.SelectedItem as string;
 
-                        if (template == null)
-                        {
-                            TaskDialog.Show("Error", "Select template first.");
-                            return;
-                        }
-
-                        // FIX: Try to cast template to a type that has a Path property, or get the path string directly
-                        // If selectFamilyTemplate.SelectedItem is a ComboBoxItem or similar, extract the path accordingly
-                        string templatePath = null;
-
-                        // Try to handle common cases
-                        if (template is string pathStr)
-                        {
-                            templatePath = pathStr;
-                        }
-                        else if (template is ComboBoxItem comboBoxItem && comboBoxItem.Content is string comboPath)
-                        {
-                            templatePath = comboPath;
-                        }
-                        else if (template != null)
-                        {
-                            // Try reflection as a fallback if you know the property name
-                            var prop = template.GetType().GetProperty("Path");
-                            if (prop != null)
-                            {
-                                templatePath = prop.GetValue(template) as string;
-                            }
-                        }
-
-                        if (string.IsNullOrEmpty(templatePath))
-                        {
-                            TaskDialog.Show("Error", "Could not determine template path.");
-                            return;
-                        }
-
-                        Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
-
-                        //var element = list_Elements[0];
-                        //Element element = list_Elements.First();
-
-                        //List<Solid> solids = GetSolids(element);
+                        Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(template);
 
                         using (Transaction t = new Transaction(famDoc, "Create Geometry"))
                         {
