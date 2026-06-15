@@ -118,75 +118,91 @@ namespace WpfControlLibrary202506.Commands
 
                         string templatePath = convertToFamily.selectFamilyTemplate.SelectedItem as string;
 
-                        Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
-
-                        using (Transaction t = new Transaction(famDoc, "Create Geometry"))
-                        {
-                            t.Start();
-                            foreach (Element element in list_Elements)
-                            {
-                                List<Solid> solids = GetSolids(element);
-                                XYZ center = GetSolidsCenter(solids);
-                                Transform moveToOrigin = Transform.CreateTranslation(new XYZ(-center.X, -center.Y, -center.Z));
-                                foreach (Solid solid in solids)
-                                {
-                                    Solid movedSolid = SolidUtils.CreateTransformed(solid, moveToOrigin);
-                                    FreeFormElement.Create(famDoc, movedSolid);
-                                }
-                                doc.Delete(element.Id); // Optionally delete the original element from the project after extracting its geometry
-                            }
-
-                            t.Commit();
-                        }
-
-                        string savePath = $@"D:\Temp\{familyName}.rfa";
-
-                        SaveAsOptions opt = new SaveAsOptions();
-
-                        famDoc.SaveAs(savePath, opt);
-
-                        famDoc.Close(false);
-
-                        Family loadedFamily;
-
-                        if (!doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily))
-                        {
-                            TaskDialog.Show("Error", "LoadFamily failed.");
-                            return;
-                        }
-
-                        FamilySymbol symbol = loadedFamily.GetFamilySymbolIds().Select(id => doc.GetElement(id)).OfType<FamilySymbol>().FirstOrDefault();
                         try
                         {
-                            if (symbol == null)
+                            if (string.IsNullOrEmpty(templatePath) || !File.Exists(templatePath))
                             {
-                                TaskDialog.Show("Error", "No family symbol found in the loaded family.");
+                                TaskDialog.Show("Error", "Please select a valid family template.");
                                 return;
                             }
 
-                            //Element sourceElement = list_Elements.First();
-                            //BoundingBoxXYZ bbox = sourceElement.get_BoundingBox(null);
-                            //XYZ center = (bbox.Min + bbox.Max) / 2.0;
+                            Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
 
-                            if (!symbol.IsActive)
+                            using (Transaction t = new Transaction(famDoc, "Create Geometry"))
                             {
-                                symbol.Activate();
-                                doc.Regenerate();
+                                t.Start();
+                                foreach (Element element in list_Elements)
+                                {
+                                    List<Solid> solids = GetSolids(element);
+                                    XYZ center = GetSolidsCenter(solids);
+                                    Transform moveToOrigin = Transform.CreateTranslation(new XYZ(-center.X, -center.Y, -center.Z));
+                                    foreach (Solid solid in solids)
+                                    {
+                                        Solid movedSolid = SolidUtils.CreateTransformed(solid, moveToOrigin);
+                                        FreeFormElement.Create(famDoc, movedSolid);
+                                    }
+                                    doc.Delete(element.Id); // Optionally delete the original element from the project after extracting its geometry
+                                }
+
+                                t.Commit();
                             }
 
-                            FamilyInstance instance = doc.Create.NewFamilyInstance(XYZ.Zero, symbol, StructuralType.NonStructural);
+                            string savePath = $@"D:\Temp\{familyName}.rfa";
+
+                            SaveAsOptions opt = new SaveAsOptions();
+
+                            opt.OverwriteExistingFile = true;
+
+                            famDoc.SaveAs(savePath, opt);
+
+                            famDoc.Close(false);
+
+                            Family loadedFamily;
+
+                            if (!doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily))
+                            {
+                                TaskDialog.Show("Error", "LoadFamily failed.");
+                                return;
+                            }
+
+                            FamilySymbol symbol = loadedFamily.GetFamilySymbolIds().Select(id => doc.GetElement(id)).OfType<FamilySymbol>().FirstOrDefault();
+                            try
+                            {
+                                if (symbol == null)
+                                {
+                                    TaskDialog.Show("Error", "No family symbol found in the loaded family.");
+                                    return;
+                                }
+
+                                //Element sourceElement = list_Elements.First();
+                                //BoundingBoxXYZ bbox = sourceElement.get_BoundingBox(null);
+                                //XYZ center = (bbox.Min + bbox.Max) / 2.0;
+
+                                if (!symbol.IsActive)
+                                {
+                                    symbol.Activate();
+                                    doc.Regenerate();
+                                }
+
+                                FamilyInstance instance = doc.Create.NewFamilyInstance(XYZ.Zero, symbol, StructuralType.NonStructural);
+                            }
+                            catch (Exception ex)
+                            {
+                                TaskDialog.Show("Error", $"An error occurred while retrieving the family symbol: {ex.Message}");
+                                return;
+                            }
+
+                            TaskDialog.Show("Success", "Convert Complete");
+
+                            //TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
+
+                            //TaskDialog.Show("Family Name", $"Family Name: {familyName}");
                         }
-                        catch (Exception ex)
+                        catch
                         {
-                            TaskDialog.Show("Error", $"An error occurred while retrieving the family symbol: {ex.Message}");
+                            // If an exception occurs, just return to exit the case block.
                             return;
-                        }
-
-                        TaskDialog.Show("Success", "Convert Complete");
-
-                        //TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
-
-                        //TaskDialog.Show("Family Name", $"Family Name: {familyName}");
+                        } 
 
                         tran.Commit();
                     }
