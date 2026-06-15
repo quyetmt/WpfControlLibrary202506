@@ -160,7 +160,16 @@ namespace WpfControlLibrary202506.Commands
                                 familyName_New = familyName;
                             }
 
-                            string savePath = $@"D:\Temp\{familyName_New}.rfa";
+                            //Create folder to save family
+                            //string folderPath = @"C:\Autodesk\TempConvertToFamily";
+                            string folderPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "TempConvertToFamily");
+
+                            if (!Directory.Exists(folderPath))
+                            {
+                                Directory.CreateDirectory(folderPath);
+                            }
+
+                            string savePath = $@"{folderPath}\{familyName_New}.rfa";
 
                             SaveAsOptions opt = new SaveAsOptions();
 
