@@ -181,11 +181,10 @@ namespace WpfControlLibrary202506.Commands
 
                         famDoc.SaveAs(savePath, opt);
 
-                        //Family family;
+                        Family loadedFamily;
+                        doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily);
 
-                        ////famDoc.LoadFamily(doc, new FamilyLoadOption(), out family);
-
-                        //famDoc.Close(false);
+                        famDoc.Close(false);
 
                         TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 
@@ -253,6 +252,22 @@ namespace WpfControlLibrary202506.Commands
             }
 
             return solids;
+        }
+
+        public class FamilyLoadOption  : IFamilyLoadOptions
+        {
+            public bool OnFamilyFound(bool familyInUse, out bool overwriteParameterValues)
+            {
+                overwriteParameterValues = true;
+                return true;
+            }
+
+            public bool OnSharedFamilyFound(Family sharedFamily, bool familyInUse, out FamilySource source, out bool overwriteParameterValues)
+            {
+                source = FamilySource.Family;
+                overwriteParameterValues = true;
+                return true;
+            }
         }
 
         public string GetName() => "Modeless WPF RequestHandler";
