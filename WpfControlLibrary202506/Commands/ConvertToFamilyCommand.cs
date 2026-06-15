@@ -115,9 +115,9 @@ namespace WpfControlLibrary202506.Commands
                         ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
                         string familyName = convertToFamily.txtFamilyName.Text;
 
-                        string template = convertToFamily.selectFamilyTemplate.SelectedItem as string;
+                        string templatePath = convertToFamily.selectFamilyTemplate.SelectedItem as string;
 
-                        Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(template);
+                        Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
 
                         using (Transaction t = new Transaction(famDoc, "Create Geometry"))
                         {
