@@ -34,6 +34,7 @@ using WpfControlLibrary202506.Windows;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using MessageBox = System.Windows.Forms.MessageBox;
 using Path = System.IO.Path;
+using Transform = Autodesk.Revit.DB.Transform;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -125,9 +126,12 @@ namespace WpfControlLibrary202506.Commands
                             foreach (Element element in list_Elements)
                             {
                                 List<Solid> solids = GetSolids(element);
+                                XYZ center = GetSolidsCenter(solids);
+                                Transform moveToOrigin = Transform.CreateTranslation(new XYZ(-center.X, -center.Y, -center.Z));
                                 foreach (Solid solid in solids)
                                 {
-                                    FreeFormElement.Create(famDoc, solid);
+                                    Solid movedSolid = SolidUtils.CreateTransformed(solid, moveToOrigin);
+                                    FreeFormElement.Create(famDoc, movedSolid);
                                 }
                                 doc.Delete(element.Id); // Optionally delete the original element from the project after extracting its geometry
                             }
@@ -247,6 +251,35 @@ namespace WpfControlLibrary202506.Commands
                 overwriteParameterValues = true;
                 return true;
             }
+        }
+
+        private XYZ GetSolidsCenter(List<Solid> solids)
+        {
+            double minX = double.MaxValue;
+            double minY = double.MaxValue;
+            double minZ = double.MaxValue;
+
+            double maxX = double.MinValue;
+            double maxY = double.MinValue;
+            double maxZ = double.MinValue;
+
+            foreach (Solid solid in solids)
+            {
+                BoundingBoxXYZ bb = solid.GetBoundingBox();
+
+                minX = Math.Min(minX, bb.Min.X);
+                minY = Math.Min(minY, bb.Min.Y);
+                minZ = Math.Min(minZ, bb.Min.Z);
+
+                maxX = Math.Max(maxX, bb.Max.X);
+                maxY = Math.Max(maxY, bb.Max.Y);
+                maxZ = Math.Max(maxZ, bb.Max.Z);
+            }
+
+            return new XYZ(
+                (minX + maxX) / 2.0,
+                (minY + maxY) / 2.0,
+                (minZ + maxZ) / 2.0);
         }
 
         public string GetName() => "Modeless WPF RequestHandler";
