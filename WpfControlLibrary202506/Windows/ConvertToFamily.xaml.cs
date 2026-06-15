@@ -47,7 +47,7 @@ namespace WpfControlLibrary202506.Windows
             //Get family template
             //string templatePath = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English\Metric Generic Model.rft";
             //Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
-            string templateFolder = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English";
+            string templateFolder = @"C:\ProgramData\Autodesk\RVT 2022\Family Templates\English";
             List<string> list_Templates = Directory.GetFiles(templateFolder, "*.rft", SearchOption.AllDirectories).ToList();
             selectFamilyTemplate.ItemsSource = list_Templates;
 

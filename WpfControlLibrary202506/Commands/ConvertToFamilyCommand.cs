@@ -110,36 +110,75 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-
-
                         //Create Name for Family
                         ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
-                        var familyName = convertToFamily.txtFamilyName.Text;
-                        var famDoc = convertToFamily.selectFamilyTemplate.SelectedItem as Autodesk.Revit.DB.Document;
-                        if (famDoc == null)
+                        string familyName = convertToFamily.txtFamilyName.Text;
+
+                        var template = convertToFamily.selectFamilyTemplate.SelectedItem;
+
+                        if (template == null)
                         {
-                            TaskDialog.Show("Error", "Selected family template is not a valid Revit Document.");
+                            TaskDialog.Show("Error", "Select template first.");
                             return;
                         }
-                        var element = list_Elements[0];
 
-                        List<Solid> solids = GetSolids(element);
-                        foreach (Solid solid in solids) 
+                        // FIX: Try to cast template to a type that has a Path property, or get the path string directly
+                        // If selectFamilyTemplate.SelectedItem is a ComboBoxItem or similar, extract the path accordingly
+                        string templatePath = null;
+
+                        // Try to handle common cases
+                        if (template is string pathStr)
                         {
-                            if (solid != null && solid.Volume > 0)
+                            templatePath = pathStr;
+                        }
+                        else if (template is ComboBoxItem comboBoxItem && comboBoxItem.Content is string comboPath)
+                        {
+                            templatePath = comboPath;
+                        }
+                        else if (template != null)
+                        {
+                            // Try reflection as a fallback if you know the property name
+                            var prop = template.GetType().GetProperty("Path");
+                            if (prop != null)
                             {
-                                FreeFormElement.Create((Autodesk.Revit.DB.Document)famDoc, solid);
+                                templatePath = prop.GetValue(template) as string;
                             }
-                            TaskDialog.Show("Solid", $"Solid Volume: {solid.Volume}");
                         }
 
-                        string savePath = @"C:\Temp\ModelInPlace.rfa";
+                        if (string.IsNullOrEmpty(templatePath))
+                        {
+                            TaskDialog.Show("Error", "Could not determine template path.");
+                            return;
+                        }
+
+                        Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
+
+                        var element = list_Elements[0];
+                        //Element element = list_Elements.First();
+
+                        //List<Solid> solids = GetSolids(element);
+                        //foreach (Solid solid in solids)
+                        //{
+                        //    if (solid != null && solid.Volume > 0)
+                        //    {
+                        //        FreeFormElement.Create((Autodesk.Revit.DB.Document)famDoc, solid);
+                        //    }
+                        //    TaskDialog.Show("Solid", $"Solid Volume: {solid.Volume}");
+                        //}
+
+                        string savePath = $@"D:\Temp\{familyName}.rfa";
 
                         SaveAsOptions opt = new SaveAsOptions();
 
                         opt.OverwriteExistingFile = true;
 
                         famDoc.SaveAs(savePath, opt);
+
+                        //Family family;
+
+                        ////famDoc.LoadFamily(doc, new FamilyLoadOption(), out family);
+
+                        //famDoc.Close(false);
 
                         TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 
@@ -160,7 +199,7 @@ namespace WpfControlLibrary202506.Commands
                         //    t.Commit();
                         //}
 
-                        //tran.Commit();
+                        tran.Commit();
                     }
                     break;
 
