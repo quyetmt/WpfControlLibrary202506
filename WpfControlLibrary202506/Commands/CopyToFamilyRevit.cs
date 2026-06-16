@@ -107,7 +107,7 @@ namespace WpfControlLibrary202506.Commands
                 //Use to convert Model In-Place to Family Revit
                 case RequestId_CopyToFamily.Convert:
 
-                    using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
+                    using (Transaction tran = new Transaction(doc, "Copy Model In-Place To Family Revit"))
                     {
                         tran.Start();
 
