@@ -90,5 +90,11 @@ namespace WpfControlLibrary202506.Windows
         {
             Close();
         }
+
+        // method to update textbox
+        public void Set_FamilyName(string text)
+        {
+            txt_FamilyName.Text = text;
+        }
     }
 }

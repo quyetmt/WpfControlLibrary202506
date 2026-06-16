@@ -97,8 +97,8 @@ namespace WpfControlLibrary202506.Commands
                         }
 
                         //Set Element Name to TextBox in WPF
-                        ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
-                        convertToFamily.SetFamilyName(list_Elements[0].Name);
+                        CopyToFamily copyToFamily = CopyToFamilyRevit.copyToFamily;
+                        copyToFamily.Set_FamilyName(list_Elements[0].Name);
 
                         tran.Commit();
                     }
@@ -112,10 +112,10 @@ namespace WpfControlLibrary202506.Commands
                         tran.Start();
 
                         //Create Name for Family
-                        ConvertToFamily convertToFamily = ConvertToFamilyCommand.convertToFamily;
-                        string familyName = convertToFamily.txtFamilyName.Text;
+                        CopyToFamily copyToFamily = CopyToFamilyRevit.copyToFamily;
+                        string familyName = copyToFamily.txt_FamilyName.Text;
 
-                        string templatePath = convertToFamily.selectFamilyTemplate.SelectedItem as string;
+                        string templatePath = copyToFamily.select_FamilyTemplate.SelectedItem as string;
 
                         try
                         {
@@ -152,7 +152,7 @@ namespace WpfControlLibrary202506.Commands
 
                             if (existingFamily != null)
                             {
-                                familyName_New = $"{convertToFamily.txtFamilyName.Text}_{DateTime.Today:yyyyMMdd}";
+                                familyName_New = $"{copyToFamily.txt_FamilyName.Text}_{DateTime.Today:yyyyMMdd}";
                             }
                             else
                             {
