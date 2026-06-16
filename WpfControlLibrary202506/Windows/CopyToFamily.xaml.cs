@@ -43,11 +43,31 @@ namespace WpfControlLibrary202506.Windows
             IntPtr revitHandle = commandData.Application.MainWindowHandle;
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
+
+            //Get family template
+            //string templatePath = @"C:\ProgramData\Autodesk\RVT 2024\Family Templates\English\Metric Generic Model.rft";
+            //Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
+            string templateFolder = @"C:\ProgramData\Autodesk\RVT 2022\Family Templates\English";
+            List<string> list_Templates = Directory.GetFiles(templateFolder, "*.rft", SearchOption.AllDirectories).ToList();
+            select_FamilyTemplate.ItemsSource = list_Templates;
+
+            //selectFamilyTemplate.SelectedIndex = 15;
+            foreach (string file in list_Templates)
+            {
+                string name = Path.GetFileName(file);
+                if (name == "Metric Generic Model.rft")
+                {
+                    select_FamilyTemplate.SelectedItem = file;
+                    break;
+                }
+            }
         }
 
         private void pickModelInPlace_Click(object sender, RoutedEventArgs e)
         {
-
+            _handler_CopyToFamily.Request_CopyToFamily.Make(RequestId_CopyToFamily.SelectModel);
+            _handler_CopyToFamily.list_Elements = _listElements;
+            _externalEvent.Raise();
         }
 
         private void txt_FamilyName_TextChanged(object sender, TextChangedEventArgs e)
@@ -60,14 +80,15 @@ namespace WpfControlLibrary202506.Windows
 
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
-
+            _handler_CopyToFamily.Request_CopyToFamily.Make(RequestId_CopyToFamily.Convert);
+            _externalEvent.Raise();
         }
 
-        private void Button_Click_1(object sender, RoutedEventArgs e)
+        private void Button_Click_Cancel(object sender, RoutedEventArgs e)
         {
-
+            Close();
         }
     }
 }

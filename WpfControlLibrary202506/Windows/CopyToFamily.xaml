@@ -103,7 +103,7 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Right"
                 Width="105" Height="30"
-                VerticalContentAlignment="Center" Click="Button_Click"
+                VerticalContentAlignment="Center" Click="Button_Click_Apply"
                 />
             <Button
                 Content="Cancel" 
@@ -111,7 +111,7 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Right"
                 Width="105" Height="30"
-                VerticalContentAlignment="Center" Click="Button_Click_1"
+                VerticalContentAlignment="Center" Click="Button_Click_Cancel"
                 />
 
         </StackPanel>
