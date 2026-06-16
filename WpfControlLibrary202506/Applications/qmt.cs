@@ -42,7 +42,7 @@ namespace WpfControlLibrary202506.Applications
             //Creating panel name is "App Created by Quyet"
             RibbonPanel panel1 = application.CreateRibbonPanel(nametab, namepanel1);
             RibbonPanel panel_MatchGrids = application.CreateRibbonPanel(nametab,namepanel_MatchGrids);
-            RibbonPanel panel_ChangeTopBotWalls = application.CreateRibbonPanel(nametab, namepanel_Model);
+            RibbonPanel panel_Modeling = application.CreateRibbonPanel(nametab, namepanel_Model);
 
             //Creating button
             PushButtonData button1 = new PushButtonData("btnButton1", "Change" + Environment.NewLine + "Annotation", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModelessCommand");
@@ -93,15 +93,16 @@ namespace WpfControlLibrary202506.Applications
             //panel_MatchGrids.AddSeparator();
 
             //Add button to panel
-            PushButton btn_ChangeTopBotWalls = panel_ChangeTopBotWalls.AddItem(button_ChangeTopBotWalls) as PushButton;
+            PushButton btn_ChangeTopBotWalls = panel_Modeling.AddItem(button_ChangeTopBotWalls) as PushButton;
             //Creating line vertical between two button
-            panel_ChangeTopBotWalls.AddSeparator();
+            panel_Modeling.AddSeparator();
 
             //Add button to panel
-            PushButton btn_ConvertToFamily = panel_ChangeTopBotWalls.AddItem(button_ConvertToFamily) as PushButton;
+            PushButton btn_ConvertToFamily = panel_Modeling.AddItem(button_ConvertToFamily) as PushButton;
+            panel_Modeling.AddSeparator();
 
             //Add button to panel
-            PushButton btn_CopyToFamily = panel_ChangeTopBotWalls.AddItem(button_CopyToFamily) as PushButton;
+            PushButton btn_CopyToFamily = panel_Modeling.AddItem(button_CopyToFamily) as PushButton;
 
             return Result.Succeeded;
         }
