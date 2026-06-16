@@ -37,6 +37,7 @@ namespace WpfControlLibrary202506.Applications
             BitmapSource bitimage_MatchGrids = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MatchGrid_30.png"));
             BitmapSource bitimage_ChangeTopBotWalls = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ChangeTopBotWalls.png"));
             BitmapSource bitimage_ConvertToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ConvertToFamilyRevit.png"));
+            BitmapSource bitimage_CopyToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ConvertToFamilyRevit.png"));
 
             //Creating panel name is "App Created by Quyet"
             RibbonPanel panel1 = application.CreateRibbonPanel(nametab, namepanel1);
@@ -71,6 +72,13 @@ namespace WpfControlLibrary202506.Applications
             //Add icon for button
             button_ConvertToFamily.LargeImage = bitimage_ConvertToFamily;
 
+            //Creating button
+            PushButtonData button_CopyToFamily = new PushButtonData("button_CopyToFamily", "Model In-Place" + Environment.NewLine + " Copy To Family", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.CopyToFamilyRevit");
+            button_CopyToFamily.ToolTip = "Copy Model In-Place To Family Revit.";
+            button_CopyToFamily.LongDescription = "Please select Model In-Place in Model.";
+            //Add icon for button
+            button_CopyToFamily.LargeImage = bitimage_CopyToFamily;
+
             //Add button to panel
             PushButton btn1 = panel1.AddItem(button1) as PushButton;
 
@@ -91,6 +99,9 @@ namespace WpfControlLibrary202506.Applications
 
             //Add button to panel
             PushButton btn_ConvertToFamily = panel_ChangeTopBotWalls.AddItem(button_ConvertToFamily) as PushButton;
+
+            //Add button to panel
+            PushButton btn_CopyToFamily = panel_ChangeTopBotWalls.AddItem(button_CopyToFamily) as PushButton;
 
             return Result.Succeeded;
         }

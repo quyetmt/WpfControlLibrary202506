@@ -324,6 +324,7 @@
     <Compile Include="Commands\ChangeTopBotWalls.cs" />
     <Compile Include="Commands\Class2.cs" />
     <Compile Include="Commands\ConvertToFamilyCommand.cs" />
+    <Compile Include="Commands\CopyToFamilyRevit.cs" />
     <Compile Include="Commands\DatumPlaneSpecsInView.cs" />
     <Compile Include="Commands\MatchGrids.cs" />
     <Compile Include="Commands\ModelessCommand.cs" />
@@ -345,6 +346,9 @@
     </Compile>
     <Compile Include="Windows\ConvertToFamily.xaml.cs">
       <DependentUpon>ConvertToFamily.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windows\CopyToFamily.xaml.cs">
+      <DependentUpon>CopyToFamily.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\WPF_ChangeAnnotation.xaml.cs">
       <DependentUpon>WPF_ChangeAnnotation.xaml</DependentUpon>
@@ -371,6 +375,10 @@
   </ItemGroup>
   <ItemGroup>
     <Page Include="Windows\ConvertToFamily.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\CopyToFamily.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
