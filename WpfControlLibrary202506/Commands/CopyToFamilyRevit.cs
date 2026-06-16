@@ -235,36 +235,28 @@ namespace WpfControlLibrary202506.Commands
 
         private List<Solid> GetSolids(Element element)
         {
-            List<Solid> solids =
-                new List<Solid>();
+            List<Solid> solids = new List<Solid>();
 
             Options opt = new Options();
 
-            opt.DetailLevel =
-                ViewDetailLevel.Fine;
+            opt.DetailLevel = ViewDetailLevel.Fine;
 
-            GeometryElement geoElement =
-                element.get_Geometry(opt);
+            GeometryElement geoElement = element.get_Geometry(opt);
 
-            foreach (GeometryObject geoObj
-                in geoElement)
+            foreach (GeometryObject geoObj in geoElement)
             {
-                if (geoObj is Solid solid
-                    && solid.Volume > 0)
+                if (geoObj is Solid solid && solid.Volume > 0)
                 {
                     solids.Add(solid);
                 }
 
                 else if (geoObj is GeometryInstance geoInst)
                 {
-                    GeometryElement instGeo =
-                        geoInst.GetInstanceGeometry();
+                    GeometryElement instGeo = geoInst.GetInstanceGeometry();
 
-                    foreach (GeometryObject instObj
-                        in instGeo)
+                    foreach (GeometryObject instObj in instGeo)
                     {
-                        if (instObj is Solid instSolid
-                            && instSolid.Volume > 0)
+                        if (instObj is Solid instSolid && instSolid.Volume > 0)
                         {
                             solids.Add(instSolid);
                         }
