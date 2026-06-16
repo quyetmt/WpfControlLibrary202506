@@ -102,7 +102,7 @@ namespace WpfControlLibrary202506.Applications
             panel_Modeling.AddSeparator();
 
             //Add button to panel
-            PushButton btn_CopyToFamily = panel_Modeling.AddItem(button_CopyToFamily) as PushButton;
+            //PushButton btn_CopyToFamily = panel_Modeling.AddItem(button_CopyToFamily) as PushButton;
 
             return Result.Succeeded;
         }

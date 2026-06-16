@@ -215,7 +215,7 @@ namespace WpfControlLibrary202506.Commands
                                 return;
                             }
 
-                            TaskDialog.Show("Success", "Convert Complete");
+                            TaskDialog.Show("Success", $"Family saved:\n{savePath}");
 
                             //TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 

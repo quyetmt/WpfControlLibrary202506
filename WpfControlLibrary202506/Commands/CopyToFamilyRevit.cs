@@ -68,6 +68,8 @@ namespace WpfControlLibrary202506.Commands
 
     public class RequestHandler_CopyToFamily : IExternalEventHandler
     {
+        private Autodesk.Revit.DB.View projectDoc;
+
         public Request_CopyToFamily Request_CopyToFamily { get; set; } = new Request_CopyToFamily();
         public ExternalCommandData CommandData { get; set; } //Not change
         public List<Element> list_Elements { get; set; }
@@ -127,9 +129,13 @@ namespace WpfControlLibrary202506.Commands
 
                             Autodesk.Revit.DB.Document famDoc = app.Application.NewFamilyDocument(templatePath);
 
+
                             using (Transaction t = new Transaction(famDoc, "Create Geometry"))
                             {
                                 t.Start();
+
+                                //ICollection<ElementId> ids = new List<ElementId>(){modelInPlace.Id};
+
                                 foreach (Element element in list_Elements)
                                 {
                                     List<Solid> solids = GetSolids(element);
@@ -141,6 +147,10 @@ namespace WpfControlLibrary202506.Commands
                                         FreeFormElement.Create(famDoc, movedSolid);
                                     }
                                     doc.Delete(element.Id); // Optionally delete the original element from the project after extracting its geometry
+
+                                    //ICollection<ElementId> ids = new List<ElementId>() { element.Id };
+                                    ////CopyPasteOptions options = new CopyPasteOptions();
+                                    //ICollection<ElementId> newIds = ElementTransformUtils.CopyElements(doc, ids, famDoc, Transform.Identity, new CopyPasteOptions());
                                 }
 
                                 t.Commit();
@@ -214,7 +224,7 @@ namespace WpfControlLibrary202506.Commands
                                 return;
                             }
 
-                            TaskDialog.Show("Success", "Convert Complete");
+                            TaskDialog.Show("Success", $"Family saved:\n{savePath}");
 
                             //TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 

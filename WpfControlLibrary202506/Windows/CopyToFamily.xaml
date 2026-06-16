@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:WpfControlLibrary202506.Windows"
              mc:Ignorable="d" 
              d:DesignHeight="250" d:DesignWidth="600"
-        Title="Change Model In-Place To Family" Height="225" Width="600"
+        Title="Copy Model In-Place To Family" Height="225" Width="600"
         MinWidth="400" MinHeight="250"
         WindowStartupLocation="CenterScreen"
         FontWeight="Bold" Foreground="Blue"
