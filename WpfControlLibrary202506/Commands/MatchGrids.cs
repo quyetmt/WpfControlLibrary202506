@@ -181,6 +181,7 @@ namespace WpfControlLibrary202506.Commands
                                         // Move grid guide line to plane of the view
                                         Transform trans = Transform.CreateTranslation(dist);
                                         Curve transCurve = curve.CreateTransformed(trans);
+
                                         // Set grid line extensions in view
                                         grid.SetCurveInView(DatumExtentType.ViewSpecific, view_Target, transCurve);
                                     }
