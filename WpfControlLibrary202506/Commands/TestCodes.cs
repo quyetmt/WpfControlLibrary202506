@@ -58,7 +58,7 @@ namespace WpfControlLibrary202506.Commands
                     foreach (Reference pickElement in pickObjects)
                     {
                         Element ele_ModelInPlace = doc.GetElement(pickElement);
-                        TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
+                        TaskDialog.Show("Element Info", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
                     }
 
                     tran.Commit();
