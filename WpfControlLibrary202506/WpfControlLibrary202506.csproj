@@ -328,6 +328,7 @@
     <Compile Include="Commands\DatumPlaneSpecsInView.cs" />
     <Compile Include="Commands\MatchGrids.cs" />
     <Compile Include="Commands\ModelessCommand.cs" />
+    <Compile Include="Commands\TestCodes.cs" />
     <Compile Include="Filters\ArchitecturalWallFilter.cs" />
     <Compile Include="Filters\CategoryFilter.cs" />
     <Compile Include="Filters\FramingTagFilter.cs" />

@@ -68,8 +68,6 @@ namespace WpfControlLibrary202506.Commands
 
     public class RequestHandler_CopyToFamily : IExternalEventHandler
     {
-        private Autodesk.Revit.DB.View projectDoc;
-
         public Request_CopyToFamily Request_CopyToFamily { get; set; } = new Request_CopyToFamily();
         public ExternalCommandData CommandData { get; set; } //Not change
         public List<Element> list_Elements { get; set; }
