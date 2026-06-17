@@ -364,7 +364,7 @@ namespace WpfControlLibrary202506.Commands
                                     foreach (View view_Target in ViewTargets)
                                     {
                                         Transform transform = GetTransformBetweenViews(ViewSelected, view_Target);
-                                        ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, transform, cp);
+                                        ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, Transform.Identity, cp);
                                     }
                                 }
 
