@@ -73,9 +73,9 @@ namespace WpfControlLibrary202506.Applications
             button_ConvertToFamily.LargeImage = bitimage_ConvertToFamily;
 
             //Creating button
-            PushButtonData button_CopyToFamily = new PushButtonData("button_CopyToFamily", "Model In-Place" + Environment.NewLine + " Copy To Family", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.TestCodes");
-            button_CopyToFamily.ToolTip = "Copy Model In-Place To Family Revit.";
-            button_CopyToFamily.LongDescription = "Please select Model In-Place in Model.";
+            PushButtonData button_CopyToFamily = new PushButtonData("button_CopyToFamily", "Test Codes", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.TestCodes");
+            button_CopyToFamily.ToolTip = "ToolTip: Test Codes.";
+            button_CopyToFamily.LongDescription = "Description: Test Codes.";
             //Add icon for button
             button_CopyToFamily.LargeImage = bitimage_CopyToFamily;
 
