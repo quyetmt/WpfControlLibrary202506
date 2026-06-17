@@ -73,7 +73,7 @@ namespace WpfControlLibrary202506.Applications
             button_ConvertToFamily.LargeImage = bitimage_ConvertToFamily;
 
             //Creating button
-            PushButtonData button_CopyToFamily = new PushButtonData("button_CopyToFamily", "Model In-Place" + Environment.NewLine + " Copy To Family", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.CopyToFamilyRevit");
+            PushButtonData button_CopyToFamily = new PushButtonData("button_CopyToFamily", "Model In-Place" + Environment.NewLine + " Copy To Family", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.TestCodes");
             button_CopyToFamily.ToolTip = "Copy Model In-Place To Family Revit.";
             button_CopyToFamily.LongDescription = "Please select Model In-Place in Model.";
             //Add icon for button
@@ -102,7 +102,7 @@ namespace WpfControlLibrary202506.Applications
             panel_Modeling.AddSeparator();
 
             //Add button to panel
-            //PushButton btn_CopyToFamily = panel_Modeling.AddItem(button_CopyToFamily) as PushButton;
+            PushButton btn_CopyToFamily = panel_Modeling.AddItem(button_CopyToFamily) as PushButton;
 
             return Result.Succeeded;
         }
