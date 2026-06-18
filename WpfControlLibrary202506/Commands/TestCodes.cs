@@ -35,6 +35,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using MessageBox = System.Windows.Forms.MessageBox;
 using Path = System.IO.Path;
 using Transform = Autodesk.Revit.DB.Transform;
+using View = Autodesk.Revit.DB.View;
 
 namespace WpfControlLibrary202506.Commands
 {
@@ -46,19 +47,23 @@ namespace WpfControlLibrary202506.Commands
         {
             UIDocument uidoc = commandData.Application.ActiveUIDocument;
             Autodesk.Revit.DB.Document doc = uidoc.Document;
-            Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
+            //Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
             try
             {
                 using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
                 {
                     tran.Start();
-                    //Get Element by PickObject follow Category
-                    IList<Reference> pickObjects = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
+                    // Get the selected element IDs
+                    ICollection<ElementId> selectedIds = uidoc.Selection.GetElementIds();
 
-                    foreach (Reference pickElement in pickObjects)
+                    foreach (ElementId id in selectedIds)
                     {
-                        Element ele_ModelInPlace = doc.GetElement(pickElement);
-                        TaskDialog.Show("Element Info", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
+                        Element e = doc.GetElement(id);
+
+                        if (e is View view)
+                        {
+                            TaskDialog.Show("Selected View", $"{view.Name}\n{view.ViewType}");
+                        }
                     }
 
                     tran.Commit();
