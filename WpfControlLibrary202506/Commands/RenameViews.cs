@@ -81,7 +81,7 @@ namespace WpfControlLibrary202506.Commands
                         return Result.Cancelled;
                     }
 
-                    string searchText = renameViewForm.FindText.Trim();
+                    string searchText = renameViewForm.FindText;
                     string replaceText = renameViewForm.ReplaceText.Trim();
                     string endText = renameViewForm.EndText.Trim();
 
@@ -93,11 +93,20 @@ namespace WpfControlLibrary202506.Commands
                         {
                             if (!view.Name.Contains(searchText)) continue;
 
-                            string newName = view.Name.Replace(searchText, replaceText) + endText;
+                            //string newName = view.Name.Replace(searchText, replaceText) + endText;
 
                             try
                             {
-                                view.Name = newName;
+                                //view.Name = newName;
+
+                                if (!string.IsNullOrEmpty(searchText))
+                                {
+                                    view.Name = view.Name.Replace(searchText, replaceText) + endText;
+                                }
+                                else
+                                {
+                                    view.Name = view.Name + endText;
+                                }
                             }
                             catch
                             {
