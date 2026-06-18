@@ -62,7 +62,7 @@ namespace WpfControlLibrary202506.Commands
 
                         if (e is View view)
                         {
-                            TaskDialog.Show("Selected View", $"{view.Name}\n{view.ViewType}");
+                            TaskDialog.Show("Selected View", $"{view.ViewType}\n{view.Name}");
                         }
                     }
 
