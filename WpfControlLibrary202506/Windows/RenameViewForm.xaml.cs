@@ -27,9 +27,10 @@ namespace WpfControlLibrary202506.Windows
     /// </summary>
     public partial class RenameViewForm : Window
     {
-        public RenameViewForm()
+        public RenameViewForm(List<ViewInfos> viewInfos)
         {
             InitializeComponent();
+            dataGrid_ViewNames.ItemsSource = viewInfos;
         }
 
         private void Button_Apply(object sender, RoutedEventArgs e)
@@ -43,5 +44,10 @@ namespace WpfControlLibrary202506.Windows
             DialogResult = false;
             Close();
         }
+    }
+    public class ViewInfos
+    {
+        public string ViewName { get; set; }
+        public ElementId ViewId { get; set; }
     }
 }

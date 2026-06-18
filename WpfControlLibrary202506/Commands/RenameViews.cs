@@ -61,12 +61,25 @@ namespace WpfControlLibrary202506.Commands
                         return Result.Cancelled;
                     }
 
-                    RenameViewForm renameViewForm = new RenameViewForm();
+                    List<ViewInfos> viewInfos = new List<ViewInfos>();
+                    foreach (ElementId id in selectedIds)
+                    {
+                        View view = doc.GetElement(id) as View;
+                        if (view == null || view.IsTemplate) continue;
+                        viewInfos.Add(new ViewInfos
+                        {
+                            ViewName = view.Name,
+                            ViewId = view.Id
+                        });
+                    }
 
+                    // Show the rename view form
+                    RenameViewForm renameViewForm = new RenameViewForm(viewInfos);
                     bool? result = renameViewForm.ShowDialog();
-
                     if (result != true)
+                    {
                         return Result.Cancelled;
+                    }
 
                     string searchText = " - Dependent ";
                     string replaceText = "_kw(";
