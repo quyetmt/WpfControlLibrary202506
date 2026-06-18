@@ -40,6 +40,7 @@ namespace WpfControlLibrary202506.Windows
 
         private void Button_Cancel(object sender, RoutedEventArgs e)
         {
+            DialogResult = false;
             Close();
         }
     }

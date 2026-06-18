@@ -42,7 +42,6 @@ namespace WpfControlLibrary202506.Commands
     [Regeneration(RegenerationOption.Manual)]
     internal class RenameViews : IExternalCommand
     {
-        public static RenameViewForm renameViewForm;
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             UIDocument uidoc = commandData.Application.ActiveUIDocument;
@@ -50,7 +49,7 @@ namespace WpfControlLibrary202506.Commands
             //Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
             try
             {
-                using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
+                using (Transaction tran = new Transaction(doc, "Rename Views"))
                 {
                     tran.Start();
                     // Get the selected element IDs
@@ -62,21 +61,12 @@ namespace WpfControlLibrary202506.Commands
                         return Result.Cancelled;
                     }
 
-                    if (renameViewForm != null && renameViewForm.IsVisible)
-                    {
-                        renameViewForm.Focus();
-                        return Result.Succeeded;
-                    }
-
-                    renameViewForm = new RenameViewForm();
-                    renameViewForm.Show();
+                    RenameViewForm renameViewForm = new RenameViewForm();
 
                     bool? result = renameViewForm.ShowDialog();
 
                     if (result != true)
-                    {
                         return Result.Cancelled;
-                    }
 
                     string searchText = " - Dependent ";
                     string replaceText = "_kw(";
