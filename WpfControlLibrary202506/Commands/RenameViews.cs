@@ -42,6 +42,7 @@ namespace WpfControlLibrary202506.Commands
     [Regeneration(RegenerationOption.Manual)]
     internal class RenameViews : IExternalCommand
     {
+        public static RenameViewForm renameViewForm;
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             UIDocument uidoc = commandData.Application.ActiveUIDocument;
@@ -58,6 +59,22 @@ namespace WpfControlLibrary202506.Commands
                     if (selectedIds.Count == 0)
                     {
                         TaskDialog.Show("Rename Views", "Please select one or more views in Project Browser.");
+                        return Result.Cancelled;
+                    }
+
+                    if (renameViewForm != null && renameViewForm.IsVisible)
+                    {
+                        renameViewForm.Focus();
+                        return Result.Succeeded;
+                    }
+
+                    renameViewForm = new RenameViewForm();
+                    renameViewForm.Show();
+
+                    bool? result = renameViewForm.ShowDialog();
+
+                    if (result != true)
+                    {
                         return Result.Cancelled;
                     }
 

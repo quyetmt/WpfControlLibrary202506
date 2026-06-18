@@ -352,6 +352,9 @@
     <Compile Include="Windows\CopyToFamily.xaml.cs">
       <DependentUpon>CopyToFamily.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Windows\RenameViewForm.xaml.cs">
+      <DependentUpon>RenameViewForm.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Windows\WPF_ChangeAnnotation.xaml.cs">
       <DependentUpon>WPF_ChangeAnnotation.xaml</DependentUpon>
     </Compile>
@@ -381,6 +384,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\CopyToFamily.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\RenameViewForm.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
