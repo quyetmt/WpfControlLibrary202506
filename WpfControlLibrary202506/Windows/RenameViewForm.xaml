@@ -5,9 +5,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfControlLibrary202506.Windows"
              mc:Ignorable="d" 
-             d:DesignHeight="400" d:DesignWidth="600"
-        Title="Rename Views" Height="40" Width="600"
-        MinWidth="400" MinHeight="250"
+             d:DesignHeight="400" d:DesignWidth="500"
+        Title="Rename Views" Height="400" Width="500"
+        MinWidth="300" MinHeight="300"
         WindowStartupLocation="CenterScreen"
         FontWeight="Bold" Foreground="Blue"
         >

@@ -27,10 +27,17 @@ namespace WpfControlLibrary202506.Windows
     /// </summary>
     public partial class RenameViewForm : Window
     {
+        public string FindText => txt_Find.Text;
+        public string ReplaceText => txt_Replace.Text;
+        public string EndText => txt_EndNames.Text;
+
         public RenameViewForm(List<ViewInfos> viewInfos)
         {
             InitializeComponent();
             dataGrid_ViewNames.ItemsSource = viewInfos;
+            txt_Find.Text = " - Dependent ";
+            txt_Replace.Text = "_kw(";
+            txt_EndNames.Text = ")";
         }
 
         private void Button_Apply(object sender, RoutedEventArgs e)

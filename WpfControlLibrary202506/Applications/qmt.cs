@@ -38,6 +38,7 @@ namespace WpfControlLibrary202506.Applications
             BitmapSource bitimage_ChangeTopBotWalls = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ChangeTopBotWalls.png"));
             BitmapSource bitimage_ConvertToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ConvertToFamilyRevit.png"));
             BitmapSource bitimage_CopyToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.TestCodes.png"));
+            BitmapSource bitimage_RenameViews = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.Rename.png"));
 
             //Creating panel name is "App Created by Quyet"
             RibbonPanel panel1 = application.CreateRibbonPanel(nametab, namepanel1);
@@ -79,6 +80,13 @@ namespace WpfControlLibrary202506.Applications
             //Add icon for button
             button_CopyToFamily.LargeImage = bitimage_CopyToFamily;
 
+            //Creating button
+            PushButtonData button_RenameViews = new PushButtonData("button_RenameViews", "Rename Views", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.RenameViews");
+            button_RenameViews.ToolTip = "ToolTip: Rename Views.";
+            button_RenameViews.LongDescription = "Description: Rename Views.";
+            //Add icon for button
+            button_RenameViews.LargeImage = bitimage_RenameViews;
+
             //Add button to panel
             PushButton btn1 = panel1.AddItem(button1) as PushButton;
 
@@ -90,7 +98,10 @@ namespace WpfControlLibrary202506.Applications
             //Add button to panel
             PushButton btn_Matchgrids = panel_MatchGrids.AddItem(button_MatchGrids) as PushButton;
             //Creating line vertical between two button
-            //panel_MatchGrids.AddSeparator();
+            panel_MatchGrids.AddSeparator();
+
+            //Add button to panel
+            PushButton btn_RenameViews = panel_MatchGrids.AddItem(button_RenameViews) as PushButton;
 
             //Add button to panel
             PushButton btn_ChangeTopBotWalls = panel_Modeling.AddItem(button_ChangeTopBotWalls) as PushButton;

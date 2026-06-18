@@ -422,6 +422,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\TestCodes.png" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Rename.png" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>xcopy "$(ProjectDir)Addin2024\*.*" "%25APPDATA%25\Autodesk\Revit\Addins\2024\" /Y /I

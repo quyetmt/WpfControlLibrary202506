@@ -81,8 +81,9 @@ namespace WpfControlLibrary202506.Commands
                         return Result.Cancelled;
                     }
 
-                    string searchText = " - Dependent ";
-                    string replaceText = "_kw(";
+                    string searchText = renameViewForm.FindText.Trim();
+                    string replaceText = renameViewForm.ReplaceText.Trim();
+                    string endText = renameViewForm.EndText.Trim();
 
                     foreach (ElementId id in selectedIds)
                     {
@@ -90,10 +91,9 @@ namespace WpfControlLibrary202506.Commands
 
                         if (e is View view)
                         {
-                            if (!view.Name.Contains(searchText))
-                                continue;
+                            if (!view.Name.Contains(searchText)) continue;
 
-                            string newName = view.Name.Replace(searchText, replaceText) + ")";
+                            string newName = view.Name.Replace(searchText, replaceText) + endText;
 
                             try
                             {
