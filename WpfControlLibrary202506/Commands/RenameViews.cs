@@ -112,6 +112,10 @@ namespace WpfControlLibrary202506.Commands
                             {
                                 // Duplicate name or invalid name
                             }
+                            //viewInfos.Add(new ViewInfos
+                            //{
+                            //    NewViewName = view.Name
+                            //});
                         }
                     }
                     TaskDialog.Show("Selected View", "Finished renaming views.");

@@ -51,10 +51,16 @@ namespace WpfControlLibrary202506.Windows
             DialogResult = false;
             Close();
         }
+
+        private void dataGrid_ViewNames_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
     }
     public class ViewInfos
     {
         public string ViewName { get; set; }
         public ElementId ViewId { get; set; }
+        public string NewViewName { get; set; }
     }
 }

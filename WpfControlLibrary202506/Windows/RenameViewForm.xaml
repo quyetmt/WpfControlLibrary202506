@@ -90,7 +90,7 @@
             Background="White"
             BorderThickness="0"
             GridLinesVisibility="None"
-            BorderBrush="Gray"
+            BorderBrush="Gray" SelectionChanged="dataGrid_ViewNames_SelectionChanged"
             />
 
         <StackPanel
