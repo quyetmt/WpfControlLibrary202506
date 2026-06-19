@@ -62,11 +62,7 @@ namespace WpfControlLibrary202506.Windows
 
         private void dataGrid_ViewNames_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            foreach (var item in _viewInfos)
-            {
-                var NewName = item.ViewName.Replace(FindText, ReplaceText) + EndText;
-                item.NewViewName = NewName;
-            }
+
         }
 
         private void txt_Find_TextChanged(object sender, TextChangedEventArgs e)
