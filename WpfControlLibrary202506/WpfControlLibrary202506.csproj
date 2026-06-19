@@ -429,7 +429,27 @@
   <PropertyGroup>
     <PostBuildEvent>xcopy "$(ProjectDir)Addin2024\*.*" "%25APPDATA%25\Autodesk\Revit\Addins\2024\" /Y /I
 
-copy /Y "$(TargetPath)" "%25APPDATA%25\Autodesk\Revit\Addins\2024\"</PostBuildEvent>
+copy /Y "$(TargetPath)" "%25APPDATA%25\Autodesk\Revit\Addins\2024\"
+
+xcopy "$(ProjectDir)Addin2024\*.*" "%25APPDATA%25\Autodesk\Revit\Addins\2022\" /Y /I
+
+copy /Y "$(TargetPath)" "%25APPDATA%25\Autodesk\Revit\Addins\2022\"
+
+xcopy "$(ProjectDir)Addin2024\*.*" "%25APPDATA%25\Autodesk\Revit\Addins\2023\" /Y /I
+
+copy /Y "$(TargetPath)" "%25APPDATA%25\Autodesk\Revit\Addins\2023\"
+
+xcopy "$(ProjectDir)Addin2024\*.*" "%25APPDATA%25\Autodesk\Revit\Addins\2025\" /Y /I
+
+copy /Y "$(TargetPath)" "%25APPDATA%25\Autodesk\Revit\Addins\2025\"
+
+xcopy "$(ProjectDir)Addin2024\*.*" "%25APPDATA%25\Autodesk\Revit\Addins\2026\" /Y /I
+
+copy /Y "$(TargetPath)" "%25APPDATA%25\Autodesk\Revit\Addins\2026\"
+
+xcopy "$(ProjectDir)Addin2024\*.*" "%25APPDATA%25\Autodesk\Revit\Addins\2027\" /Y /I
+
+copy /Y "$(TargetPath)" "%25APPDATA%25\Autodesk\Revit\Addins\2027\"</PostBuildEvent>
   </PropertyGroup>
   <Import Project="..\packages\Microsoft.Azure.DocumentDB.2.22.0\build\Microsoft.Azure.DocumentDB.targets" Condition="Exists('..\packages\Microsoft.Azure.DocumentDB.2.22.0\build\Microsoft.Azure.DocumentDB.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
