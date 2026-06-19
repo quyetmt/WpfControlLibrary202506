@@ -46,12 +46,6 @@ namespace WpfControlLibrary202506.Windows
             dataGrid_ViewNames.ItemsSource = _viewInfos;
 
             UpdatePreview();
-
-            //foreach (var item in viewInfos)
-            //{
-            //    var NewName = item.ViewName.Replace(FindText, ReplaceText) + EndText;
-            //    item.NewViewName = NewName;
-            //}
         }
 
         private void Button_Apply(object sender, RoutedEventArgs e)
@@ -73,6 +67,27 @@ namespace WpfControlLibrary202506.Windows
                 var NewName = item.ViewName.Replace(FindText, ReplaceText) + EndText;
                 item.NewViewName = NewName;
             }
+        }
+
+        private void txt_Find_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_viewInfos == null)
+                return;
+            UpdatePreview();
+        }
+
+        private void txt_Replace_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_viewInfos == null)
+                return;
+            UpdatePreview();
+        }
+
+        private void txt_EndNames_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_viewInfos == null)
+                return;
+            UpdatePreview();
         }
 
         private void UpdatePreview()
@@ -97,27 +112,6 @@ namespace WpfControlLibrary202506.Windows
 
                 item.NewViewName = newName;
             }
-        }
-
-        private void txt_Find_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            if (_viewInfos == null)
-                return;
-            UpdatePreview();
-        }
-
-        private void txt_Replace_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            if (_viewInfos == null)
-                return;
-            UpdatePreview();
-        }
-
-        private void txt_EndNames_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            if (_viewInfos == null)
-                return;
-            UpdatePreview();
         }
     }
     public class ViewInfos : INotifyPropertyChanged
