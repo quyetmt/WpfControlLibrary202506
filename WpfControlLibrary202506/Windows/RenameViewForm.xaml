@@ -61,7 +61,7 @@
                 Margin="0,0,0,0"
                 FontWeight="Bold" Foreground="Black"
                 Height="30"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" TextChanged="txt_Find_TextChanged"
                 />
 
             <TextBox
@@ -69,7 +69,7 @@
                 Margin="0,5,0,0"
                 FontWeight="Bold" Foreground="Black"
                 Height="30"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" TextChanged="txt_Replace_TextChanged"
                 />
 
             <TextBox
@@ -77,7 +77,7 @@
                 Margin="0,5,0,0"
                 FontWeight="Bold" Foreground="Black"
                 Height="30"
-                VerticalContentAlignment="Center"
+                VerticalContentAlignment="Center" TextChanged="txt_EndNames_TextChanged"
                 />
 
         </StackPanel>
@@ -91,7 +91,8 @@
             BorderThickness="0"
             GridLinesVisibility="None"
             BorderBrush="Gray" SelectionChanged="dataGrid_ViewNames_SelectionChanged"
-            />
+            >
+        </DataGrid>
 
         <StackPanel
             VerticalAlignment="Bottom"
