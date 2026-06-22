@@ -55,36 +55,70 @@ namespace WpfControlLibrary202506.Commands
                 {
                     tran.Start();
 
-                    Reference reference = uidoc.Selection.PickObject(ObjectType.Element, "Pick Revit Link");
-                    RevitLinkInstance link = doc.GetElement(reference) as RevitLinkInstance;
-                    if (link == null)
-                        return Result.Failed;
+                    Reference reference =
+    uidoc.Selection.PickObject(
+        Autodesk.Revit.UI.Selection.ObjectType.LinkedElement,
+        "Select element in linked model");
 
-                    Document linkDoc = link.GetLinkDocument();
+                    RevitLinkInstance linkInstance =
+                        doc.GetElement(reference.ElementId)
+                        as RevitLinkInstance;
 
-                    if (linkDoc == null)
+                    Document linkDoc =
+                        linkInstance.GetLinkDocument();
+
+                    Element linkedElement = linkDoc.GetElement(reference.ElementId) as Element;
+                        linkDoc.GetElement(reference.LinkedElementId);
+
+                    TaskDialog.Show(
+                        "Selected",
+                        $"{linkedElement.Id}\n{linkedElement.Name}");
+
+                    FamilyInstance fi =
+    linkedElement as FamilyInstance;
+
+                    if (fi != null)
                     {
-                        TaskDialog.Show("Error", "Linked document is not loaded.");
-                        return Result.Failed;
+                        string familyName =
+                            fi.Symbol.Family.Name;
+
+                        TaskDialog.Show(
+                            "Family Name",
+                            familyName);
                     }
 
-                    IList<Element> eles = new FilteredElementCollector(linkDoc)
-                        .WhereElementIsNotElementType()
-                        .ToElements();
 
-                    var familyInstances = new FilteredElementCollector(linkDoc)
-                        .OfClass(typeof(FamilyInstance))
-                        .Cast<FamilyInstance>()
-                        .ToList();
 
-                    foreach (Element element in familyInstances)
-                    {
-                        string name = element.Name;
-                        ElementId id = element.Id;
+                    //Reference reference = uidoc.Selection.PickObject(ObjectType.Element, "Pick Revit Link");
+                    //RevitLinkInstance link = doc.GetElement(reference) as RevitLinkInstance;
+                    //if (link == null)
+                    //    return Result.Failed;
 
-                        Debug.WriteLine($"{id} - {name}");
-                        TaskDialog.Show("Family Instance", $"ID: {id}\nName: {name}");
-                    }
+                    //Document linkDoc = link.GetLinkDocument();
+
+                    //if (linkDoc == null)
+                    //{
+                    //    TaskDialog.Show("Error", "Linked document is not loaded.");
+                    //    return Result.Failed;
+                    //}
+
+                    //IList<Element> eles = new FilteredElementCollector(linkDoc)
+                    //    .WhereElementIsNotElementType()
+                    //    .ToElements();
+
+                    //var familyInstances = new FilteredElementCollector(linkDoc)
+                    //    .OfClass(typeof(FamilyInstance))
+                    //    .Cast<FamilyInstance>()
+                    //    .ToList();
+
+                    //foreach (Element element in familyInstances)
+                    //{
+                    //    string name = element.Name;
+                    //    ElementId id = element.Id;
+
+                    //    Debug.WriteLine($"{id} - {name}");
+                    //    TaskDialog.Show("Family Instance", $"ID: {id}\nName: {name}");
+                    //}
 
 
                     //BoundingBoxXYZ cropBox = activeView.CropBox;
