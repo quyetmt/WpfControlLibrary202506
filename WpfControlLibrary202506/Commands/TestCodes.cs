@@ -32,6 +32,7 @@ using System.Xml.Linq;
 using WpfControlLibrary202506.Filters;
 using WpfControlLibrary202506.Windows;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using Document = Autodesk.Revit.DB.Document;
 using MessageBox = System.Windows.Forms.MessageBox;
 using Path = System.IO.Path;
 using Transform = Autodesk.Revit.DB.Transform;
@@ -46,25 +47,58 @@ namespace WpfControlLibrary202506.Commands
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             UIDocument uidoc = commandData.Application.ActiveUIDocument;
-            Autodesk.Revit.DB.Document doc = uidoc.Document;
-            //Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
+            Document doc = uidoc.Document;
+            View activeView = uidoc.ActiveView;
             try
             {
-                using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
+                using (Transaction tran = new Transaction(doc, "Creating Parts for Elements"))
                 {
                     tran.Start();
-                    // Get the selected element IDs
-                    ICollection<ElementId> selectedIds = uidoc.Selection.GetElementIds();
 
-                    foreach (ElementId id in selectedIds)
+                    Reference reference = uidoc.Selection.PickObject(ObjectType.Element, "Pick Revit Link");
+                    RevitLinkInstance link = doc.GetElement(reference) as RevitLinkInstance;
+                    if (link == null)
+                        return Result.Failed;
+
+                    Document linkDoc = link.GetLinkDocument();
+
+                    if (linkDoc == null)
                     {
-                        Element e = doc.GetElement(id);
-
-                        if (e is View view)
-                        {
-                            TaskDialog.Show("Selected View", $"{view.ViewType}\n{view.Name}");
-                        }
+                        TaskDialog.Show("Error", "Linked document is not loaded.");
+                        return Result.Failed;
                     }
+
+                    IList<Element> eles = new FilteredElementCollector(linkDoc)
+                        .WhereElementIsNotElementType()
+                        .ToElements();
+
+                    var familyInstances = new FilteredElementCollector(linkDoc)
+                        .OfClass(typeof(FamilyInstance))
+                        .Cast<FamilyInstance>()
+                        .ToList();
+
+                    foreach (Element element in familyInstances)
+                    {
+                        string name = element.Name;
+                        ElementId id = element.Id;
+
+                        Debug.WriteLine($"{id} - {name}");
+                        TaskDialog.Show("Family Instance", $"ID: {id}\nName: {name}");
+                    }
+
+
+                    //BoundingBoxXYZ cropBox = activeView.CropBox;
+
+                    //Outline outline = new Outline(cropBox.Min, cropBox.Max);
+
+                    //BoundingBoxIntersectsFilter filter = new BoundingBoxIntersectsFilter(outline);
+
+                    //var list_Element = new FilteredElementCollector(linkDoc)
+                    //    .WherePasses(filter)
+                    //    .WhereElementIsNotElementType()
+                    //    .ToElements();
+
+                    //TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {list_Element.Count}");
 
                     tran.Commit();
                 }
