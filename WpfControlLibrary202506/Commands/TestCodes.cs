@@ -100,12 +100,6 @@ namespace WpfControlLibrary202506.Commands
                         {
                             Solid formwork = BooleanOperationsUtils.ExecuteBooleanOperation(solid_Formwork, union, BooleanOperationsType.Difference);
 
-                            if (formwork == null || formwork.Volume < 1e-6)
-                            {
-                                TaskDialog.Show("Formwork Creation", "Formwork creation failed or resulted in an empty solid.");
-                                continue;
-                            }
-
                             //get DirectShape
                             GeometryObject[] geosolid = new GeometryObject[] { formwork };
                             DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
