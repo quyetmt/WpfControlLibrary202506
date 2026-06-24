@@ -76,7 +76,7 @@ namespace WpfControlLibrary202506.Commands
                 TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {visibleLinkedElements.Count}");
 
 
-                List<Solid> resultSolids = new List<Solid>();
+                //List<Solid> resultSolids = new List<Solid>();
                 //var otherElements = new List<Element>();
 
                 using (Transaction tran = new Transaction(doc, "Creating Formworks"))
@@ -85,6 +85,7 @@ namespace WpfControlLibrary202506.Commands
 
                     foreach (Element element in visibleLinkedElements)
                     {
+                        List<Solid> resultSolids = new List<Solid>();
                         List<Element> otherElements = visibleLinkedElements.Where(x => x.Id != element.Id).ToList();
 
                         foreach (Element otherElement in otherElements)
@@ -112,7 +113,7 @@ namespace WpfControlLibrary202506.Commands
                             faces.Add(face);
                         }
 
-                        TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
+                        //TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
 
 
                     }
