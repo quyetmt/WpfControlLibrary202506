@@ -55,84 +55,34 @@ namespace WpfControlLibrary202506.Commands
                 {
                     tran.Start();
 
-                    Reference reference =
-    uidoc.Selection.PickObject(
-        Autodesk.Revit.UI.Selection.ObjectType.LinkedElement,
-        "Select element in linked model");
+                    Reference reference = uidoc.Selection.PickObject(ObjectType.Element, "Pick Revit Link");
+                    RevitLinkInstance link = doc.GetElement(reference) as RevitLinkInstance;
+                    if (link == null)
+                        return Result.Failed;
 
-                    RevitLinkInstance linkInstance =
-                        doc.GetElement(reference.ElementId)
-                        as RevitLinkInstance;
+                    Document linkDoc = link.GetLinkDocument();
 
-                    Document linkDoc =
-                        linkInstance.GetLinkDocument();
-
-                    Element linkedElement = linkDoc.GetElement(reference.ElementId) as Element;
-                        linkDoc.GetElement(reference.LinkedElementId);
-
-                    TaskDialog.Show(
-                        "Selected",
-                        $"{linkedElement.Id}\n{linkedElement.Name}");
-
-                    FamilyInstance fi =
-    linkedElement as FamilyInstance;
-
-                    if (fi != null)
+                    if (linkDoc == null)
                     {
-                        string familyName =
-                            fi.Symbol.Family.Name;
-
-                        TaskDialog.Show(
-                            "Family Name",
-                            familyName);
+                        TaskDialog.Show("Error", "Linked document is not loaded.");
+                        return Result.Failed;
                     }
 
+                    var familyInstances = new FilteredElementCollector(linkDoc, activeView.Id)
+                        .OfClass(typeof(FamilyInstance))
+                        .WhereElementIsNotElementType()
+                        .Cast<FamilyInstance>()
+                        .ToList();
 
+                    TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {familyInstances.Count}");
 
-                    //Reference reference = uidoc.Selection.PickObject(ObjectType.Element, "Pick Revit Link");
-                    //RevitLinkInstance link = doc.GetElement(reference) as RevitLinkInstance;
-                    //if (link == null)
-                    //    return Result.Failed;
+                    foreach (Element element in familyInstances)
+                    {
+                        string name = element.Name;
+                        ElementId id = element.Id;
 
-                    //Document linkDoc = link.GetLinkDocument();
-
-                    //if (linkDoc == null)
-                    //{
-                    //    TaskDialog.Show("Error", "Linked document is not loaded.");
-                    //    return Result.Failed;
-                    //}
-
-                    //IList<Element> eles = new FilteredElementCollector(linkDoc)
-                    //    .WhereElementIsNotElementType()
-                    //    .ToElements();
-
-                    //var familyInstances = new FilteredElementCollector(linkDoc)
-                    //    .OfClass(typeof(FamilyInstance))
-                    //    .Cast<FamilyInstance>()
-                    //    .ToList();
-
-                    //foreach (Element element in familyInstances)
-                    //{
-                    //    string name = element.Name;
-                    //    ElementId id = element.Id;
-
-                    //    Debug.WriteLine($"{id} - {name}");
-                    //    TaskDialog.Show("Family Instance", $"ID: {id}\nName: {name}");
-                    //}
-
-
-                    //BoundingBoxXYZ cropBox = activeView.CropBox;
-
-                    //Outline outline = new Outline(cropBox.Min, cropBox.Max);
-
-                    //BoundingBoxIntersectsFilter filter = new BoundingBoxIntersectsFilter(outline);
-
-                    //var list_Element = new FilteredElementCollector(linkDoc)
-                    //    .WherePasses(filter)
-                    //    .WhereElementIsNotElementType()
-                    //    .ToElements();
-
-                    //TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {list_Element.Count}");
+                        //TaskDialog.Show("Family Instance", $"ID: {id}\nName: {name}");
+                    }
 
                     tran.Commit();
                 }
