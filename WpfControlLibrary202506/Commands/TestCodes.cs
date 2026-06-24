@@ -77,21 +77,31 @@ namespace WpfControlLibrary202506.Commands
 
 
                 List<Solid> resultSolids = new List<Solid>();
+                //var otherElements = new List<Element>();
+
                 using (Transaction tran = new Transaction(doc, "Creating Formworks"))
                 {
                     tran.Start();
 
                     foreach (Element element in visibleLinkedElements)
                     {
-                        List<Solid> solids = GetSolids(element);
-                        foreach (Solid solid in solids)
+                        var otherElements = visibleLinkedElements.Where(x => x.Id != element.Id).ToList();
+                        if (otherElements.Any()) { continue; } // Skip if there are no other elements to union with
+                        foreach (Element otherElement in otherElements)
                         {
-                            if (solid != null && solid.Volume > 0)
+                            List<Solid> solids = GetSolids(otherElement);
+                            foreach (Solid solid in solids)
                             {
-                                resultSolids.Add(solid);
+                                if (solid != null && solid.Volume > 0)
+                                {
+                                    resultSolids.Add(solid);
+                                }
                             }
                         }
                     }
+
+
+
                     Solid union = UnionAllSolids(resultSolids);
 
                     //get DirectShape
@@ -101,30 +111,10 @@ namespace WpfControlLibrary202506.Commands
 
                     List<Face> faces = new List<Face>();
 
-                    Transform tf = link.GetTransform();
-
                     foreach (Face face in union.Faces)
                     {
                         faces.Add(face);
-
-                        PlanarFace pf = face as PlanarFace;
-                        if (pf == null)
-                            continue;
-
-                        // classify face
-                        bool isVertical = Math.Abs(pf.FaceNormal.Z) < 0.01;
-                        bool isHorizontal = Math.Abs(pf.FaceNormal.Z) > 0.99;
-
-                        if (!isVertical && !isHorizontal)
-                            continue;
-
-                        if (isVertical)
-                            CreateWallFromFace(pf, tf, doc);
-
-                        if (isHorizontal)
-                            CreateFloorFromFace(pf, tf, doc);
                     }
-
 
                     TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
 
@@ -236,6 +226,7 @@ namespace WpfControlLibrary202506.Commands
             return result;
         }
 
+
         private void CreateWallFromFace(PlanarFace face, Transform tf, Document doc)
         {
             CurveLoop loop = face.GetEdgesAsCurveLoops().First();
@@ -320,15 +311,6 @@ namespace WpfControlLibrary202506.Commands
             }
 
             return best;
-        }
-
-        private UV GetCenterUV(Face face)
-        {
-            BoundingBoxUV bb = face.GetBoundingBox();
-
-            return new UV(
-                (bb.Min.U + bb.Max.U) * 0.5,
-                (bb.Min.V + bb.Max.V) * 0.5);
         }
     }
 }
