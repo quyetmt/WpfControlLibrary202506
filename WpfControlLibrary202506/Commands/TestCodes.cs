@@ -80,12 +80,11 @@ namespace WpfControlLibrary202506.Commands
                 {
                     tran.Start();
 
-                    // Copy visible elements from the linked document to the current document
-                    ICollection<ElementId> elementIdsToCopy = visibleLinkedElements.Select(e => e.Id).ToList();
-                    ICollection<ElementId> copiedIds = ElementTransformUtils.CopyElements(linkDoc, elementIdsToCopy, doc, link.GetTransform(), new CopyPasteOptions());
-
-
-                    PartUtils.CreateParts(doc, copiedIds);
+                    //// Copy visible elements from the linked document to the current document
+                    //ICollection<ElementId> elementIdsToCopy = visibleLinkedElements.Select(e => e.Id).ToList();
+                    //ICollection<ElementId> copiedIds = ElementTransformUtils.CopyElements(linkDoc, elementIdsToCopy, doc, link.GetTransform(), new CopyPasteOptions());
+                    //// Create parts for the copied elements
+                    //PartUtils.CreateParts(doc, copiedIds);
 
                     tran.Commit();
                 }
