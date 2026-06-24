@@ -75,10 +75,28 @@ namespace WpfControlLibrary202506.Commands
                 TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {visibleLinkedElements.Count}");
 
 
-
+                List<Solid> resultSolids = new List<Solid>();
                 using (Transaction tran = new Transaction(doc, "Creating Parts for Elements"))
                 {
                     tran.Start();
+
+                    foreach (Element element in visibleLinkedElements)
+                    {
+                        List<Solid> solids = GetSolids(element);
+                        foreach (Solid solid in solids)
+                        {
+                            if (solid != null && solid.Volume > 0)
+                            {
+                                resultSolids.Add(solid);
+                            }
+                        }
+                    }
+                    Solid union = UnionAllSolids(resultSolids);
+
+                    //get DirectShape
+                    GeometryObject[] geosolid = new GeometryObject[] { union };
+                    DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                    ds.SetShape(geosolid);
 
                     //// Copy visible elements from the linked document to the current document
                     //ICollection<ElementId> elementIdsToCopy = visibleLinkedElements.Select(e => e.Id).ToList();
@@ -115,6 +133,77 @@ namespace WpfControlLibrary202506.Commands
                 MessageBox.Show($"Error: {ex.Message}");
                 return Result.Failed;
             }
+        }
+
+        // Helper method to get solids from an element
+        private List<Solid> GetSolids(Element element)
+        {
+            List<Solid> solids = new List<Solid>();
+
+            Options opt = new Options();
+
+            opt.DetailLevel = ViewDetailLevel.Fine;
+
+            GeometryElement geoElement = element.get_Geometry(opt);
+
+            foreach (GeometryObject geoObj in geoElement)
+            {
+                if (geoObj is Solid solid && solid.Volume > 0)
+                {
+                    solids.Add(solid);
+                }
+
+                else if (geoObj is GeometryInstance geoInst)
+                {
+                    GeometryElement instGeo = geoInst.GetInstanceGeometry();
+
+                    foreach (GeometryObject instObj in instGeo)
+                    {
+                        if (instObj is Solid instSolid && instSolid.Volume > 0)
+                        {
+                            solids.Add(instSolid);
+                        }
+                    }
+                }
+            }
+            return solids;
+        }
+
+        // Helper method to union all solids
+        private Solid UnionAllSolids(List<Solid> solids)
+        {
+            if (solids == null || solids.Count == 0)
+                return null;
+
+            Solid result = solids.First();
+
+            foreach (Solid s in solids.Skip(1))
+            {
+                // Add validation before boolean operations
+                if (s == null || s.Volume < 1e-6)
+                    continue;
+
+                try
+                {
+                    Solid temp = BooleanOperationsUtils.ExecuteBooleanOperation(
+                        result,
+                        s,
+                        BooleanOperationsType.Union);
+
+                    // Verify result is valid before updating
+                    if (temp != null && temp.Volume > 1e-6)
+                    {
+                        result = temp;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Union failed: {ex.Message}");
+                    // Skip invalid or non-intersecting solids
+                }
+            }
+
+            return result;
         }
     }
 }
