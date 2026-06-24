@@ -94,16 +94,17 @@ namespace WpfControlLibrary202506.Commands
                         }
                         Solid union = UnionAllSolids(resultSolids);
 
+                        Solid solid_Formwork = GetSolid(element);
+
                         try
                         {
-                            Solid solid_Formwork = GetSolid(element);
-                            if (solid_Formwork == null)
-                            {
-                                TaskDialog.Show("Error", "Could not get element solid.");
-                                return Result.Failed;
-                            }
-
                             Solid formwork = BooleanOperationsUtils.ExecuteBooleanOperation(solid_Formwork, union, BooleanOperationsType.Difference);
+
+                            if (formwork == null || formwork.Volume < 1e-6)
+                            {
+                                TaskDialog.Show("Formwork Creation", "Formwork creation failed or resulted in an empty solid.");
+                                continue;
+                            }
 
                             //get DirectShape
                             GeometryObject[] geosolid = new GeometryObject[] { formwork };
