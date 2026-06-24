@@ -69,15 +69,8 @@ namespace WpfControlLibrary202506.Commands
                     .WhereElementIsNotElementType()
                     .ToList();
 
-                //IList<Element> list_eles = new FilteredElementCollector(doc, activeView.Id)
-                //    .WhereElementIsNotElementType()
-                //    .ToElements();
-
                 TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {visibleLinkedElements.Count}");
 
-
-                //List<Solid> resultSolids = new List<Solid>();
-                //var otherElements = new List<Element>();
 
                 using (Transaction tran = new Transaction(doc, "Creating Formworks"))
                 {
@@ -114,8 +107,6 @@ namespace WpfControlLibrary202506.Commands
                         }
 
                         //TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
-
-
                     }
 
 
