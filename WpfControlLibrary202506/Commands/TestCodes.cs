@@ -94,19 +94,32 @@ namespace WpfControlLibrary202506.Commands
                         }
                         Solid union = UnionAllSolids(resultSolids);
 
-                        Solid solid_Formwork = GetSolid(element);
-                        Solid formwork = BooleanOperationsUtils.ExecuteBooleanOperation(solid_Formwork, union, BooleanOperationsType.Difference);
-
-                        //get DirectShape
-                        GeometryObject[] geosolid = new GeometryObject[] { formwork };
-                        DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
-                        ds.SetShape(geosolid);
-
-                        List<Face> faces = new List<Face>();
-
-                        foreach (Face face in union.Faces)
+                        try
                         {
-                            faces.Add(face);
+                            Solid solid_Formwork = GetSolid(element);
+                            if (solid_Formwork == null)
+                            {
+                                TaskDialog.Show("Error", "Could not get element solid.");
+                                return Result.Failed;
+                            }
+
+                            Solid formwork = BooleanOperationsUtils.ExecuteBooleanOperation(solid_Formwork, union, BooleanOperationsType.Difference);
+
+                            //get DirectShape
+                            GeometryObject[] geosolid = new GeometryObject[] { formwork };
+                            DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                            ds.SetShape(geosolid);
+
+                            List<Face> faces = new List<Face>();
+
+                            foreach (Face face in formwork.Faces)
+                            {
+                                faces.Add(face);
+                            }
+                        }
+                        catch
+                        {
+                            continue;
                         }
 
                         //TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
@@ -178,37 +191,88 @@ namespace WpfControlLibrary202506.Commands
         }
 
         // Helper method to get solids from an element
+        //private List<Solid> GetSolids(Element element)
+        //{
+        //    List<Solid> solids = new List<Solid>();
+
+        //    Options opt = new Options();
+
+        //    opt.DetailLevel = ViewDetailLevel.Fine;
+
+        //    GeometryElement geoElement = element.get_Geometry(opt);
+
+        //    foreach (GeometryObject geoObj in geoElement)
+        //    {
+        //        if (geoObj is Solid solid && solid.Volume > 0)
+        //        {
+        //            solids.Add(solid);
+        //        }
+
+        //        else if (geoObj is GeometryInstance geoInst)
+        //        {
+        //            GeometryElement instGeo = geoInst.GetInstanceGeometry();
+
+        //            foreach (GeometryObject instObj in instGeo)
+        //            {
+        //                if (instObj is Solid instSolid && instSolid.Volume > 0)
+        //                {
+        //                    solids.Add(instSolid);
+        //                }
+        //            }
+        //        }
+        //    }
+        //    return solids;
+        //}
+
         private List<Solid> GetSolids(Element element)
         {
             List<Solid> solids = new List<Solid>();
 
-            Options opt = new Options();
+            if (element == null)
+                return solids;
 
-            opt.DetailLevel = ViewDetailLevel.Fine;
+            Options opt = new Options
+            {
+                DetailLevel = ViewDetailLevel.Fine,
+                ComputeReferences = false,
+                IncludeNonVisibleObjects = false
+            };
 
             GeometryElement geoElement = element.get_Geometry(opt);
 
+            if (geoElement == null)
+                return solids;
+
+            CollectSolids(geoElement, solids);
+
+            return solids;
+        }
+
+        private void CollectSolids(
+            GeometryElement geoElement,
+            List<Solid> solids)
+        {
             foreach (GeometryObject geoObj in geoElement)
             {
-                if (geoObj is Solid solid && solid.Volume > 0)
+                if (geoObj is Solid solid)
                 {
-                    solids.Add(solid);
+                    if (solid.Volume > 1e-6 &&
+                        solid.Faces.Size > 0)
+                    {
+                        solids.Add(solid);
+                    }
                 }
-
                 else if (geoObj is GeometryInstance geoInst)
                 {
-                    GeometryElement instGeo = geoInst.GetInstanceGeometry();
+                    GeometryElement instGeo =
+                        geoInst.GetInstanceGeometry();
 
-                    foreach (GeometryObject instObj in instGeo)
+                    if (instGeo != null)
                     {
-                        if (instObj is Solid instSolid && instSolid.Volume > 0)
-                        {
-                            solids.Add(instSolid);
-                        }
+                        CollectSolids(instGeo, solids);
                     }
                 }
             }
-            return solids;
         }
 
         // Helper method to union all solids
