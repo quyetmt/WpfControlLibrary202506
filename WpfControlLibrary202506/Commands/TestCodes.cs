@@ -94,8 +94,11 @@ namespace WpfControlLibrary202506.Commands
                         }
                         Solid union = UnionAllSolids(resultSolids);
 
+                        Solid solid_Formwork = GetSolid(element);
+                        Solid formwork = BooleanOperationsUtils.ExecuteBooleanOperation(solid_Formwork, union, BooleanOperationsType.Difference);
+
                         //get DirectShape
-                        GeometryObject[] geosolid = new GeometryObject[] { union };
+                        GeometryObject[] geosolid = new GeometryObject[] { formwork };
                         DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
                         ds.SetShape(geosolid);
 
@@ -148,6 +151,30 @@ namespace WpfControlLibrary202506.Commands
                 MessageBox.Show($"Error: {ex.Message}");
                 return Result.Failed;
             }
+        }
+
+        // Helper method to get the first solid from an element
+        Solid GetSolid(Element elem)
+        {
+            Options opt = new Options { DetailLevel = ViewDetailLevel.Fine, ComputeReferences = false };
+            GeometryElement geoElem = elem.get_Geometry(opt);
+            if (geoElem == null) return null;
+
+            foreach (GeometryObject geo in geoElem)
+            {
+                if (geo is Solid solid && solid.Volume > 0)
+                    return solid;
+
+                if (geo is GeometryInstance gi)
+                {
+                    foreach (GeometryObject instGeo in gi.GetInstanceGeometry())
+                    {
+                        if (instGeo is Solid s && s.Volume > 0)
+                            return s;
+                    }
+                }
+            }
+            return null;
         }
 
         // Helper method to get solids from an element
