@@ -17,6 +17,7 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection.Emit;
 using System.Runtime.InteropServices;
+using System.Runtime.Remoting.Metadata.W3cXsd2001;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -76,7 +77,7 @@ namespace WpfControlLibrary202506.Commands
 
 
                 List<Solid> resultSolids = new List<Solid>();
-                using (Transaction tran = new Transaction(doc, "Creating Parts for Elements"))
+                using (Transaction tran = new Transaction(doc, "Creating Formworks"))
                 {
                     tran.Start();
 
@@ -97,6 +98,35 @@ namespace WpfControlLibrary202506.Commands
                     GeometryObject[] geosolid = new GeometryObject[] { union };
                     DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
                     ds.SetShape(geosolid);
+
+                    List<Face> faces = new List<Face>();
+
+                    Transform tf = link.GetTransform();
+
+                    foreach (Face face in union.Faces)
+                    {
+                        faces.Add(face);
+
+                        PlanarFace pf = face as PlanarFace;
+                        if (pf == null)
+                            continue;
+
+                        // classify face
+                        bool isVertical = Math.Abs(pf.FaceNormal.Z) < 0.01;
+                        bool isHorizontal = Math.Abs(pf.FaceNormal.Z) > 0.99;
+
+                        if (!isVertical && !isHorizontal)
+                            continue;
+
+                        if (isVertical)
+                            CreateWallFromFace(pf, tf, doc);
+
+                        if (isHorizontal)
+                            CreateFloorFromFace(pf, tf, doc);
+                    }
+
+
+                    TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
 
                     //// Copy visible elements from the linked document to the current document
                     //ICollection<ElementId> elementIdsToCopy = visibleLinkedElements.Select(e => e.Id).ToList();
@@ -204,6 +234,101 @@ namespace WpfControlLibrary202506.Commands
             }
 
             return result;
+        }
+
+        private void CreateWallFromFace(PlanarFace face, Transform tf, Document doc)
+        {
+            CurveLoop loop = face.GetEdgesAsCurveLoops().First();
+
+            Curve baseCurve = GetBottomCurve(loop);
+            if (baseCurve == null) return;
+
+            Curve hostCurve = baseCurve.CreateTransformed(tf);
+
+            WallType wallType = new FilteredElementCollector(doc)
+                .OfClass(typeof(WallType))
+                .Cast<WallType>()
+                .First();
+
+            Level level = new FilteredElementCollector(doc)
+                .OfClass(typeof(Level))
+                .Cast<Level>()
+                .OrderBy(x => x.Elevation)
+                .First();
+
+            Wall.Create(
+                doc,
+                hostCurve,
+                wallType.Id,
+                level.Id,
+                3000 / 304.8,
+                0,
+                false,
+                false);
+        }
+
+        private void CreateFloorFromFace(PlanarFace face, Transform tf, Document doc)
+        {
+            CurveLoop original = face.GetEdgesAsCurveLoops().First();
+
+            CurveLoop flat = new CurveLoop();
+
+            foreach (Curve c in original)
+            {
+                XYZ p1 = tf.OfPoint(c.GetEndPoint(0));
+                XYZ p2 = tf.OfPoint(c.GetEndPoint(1));
+
+                XYZ q1 = new XYZ(p1.X, p1.Y, 0);
+                XYZ q2 = new XYZ(p2.X, p2.Y, 0);
+
+                flat.Append(Autodesk.Revit.DB.Line.CreateBound(q1, q2));
+            }
+
+            FloorType floorType = new FilteredElementCollector(doc)
+                .OfClass(typeof(FloorType))
+                .Cast<FloorType>()
+                .First();
+
+            Level level = new FilteredElementCollector(doc)
+                .OfClass(typeof(Level))
+                .Cast<Level>()
+                .First();
+
+            Floor.Create(doc, new List<CurveLoop> { flat }, floorType.Id, level.Id);
+        }
+
+        private Curve GetBottomCurve(CurveLoop loop)
+        {
+            Curve best = null;
+            double minZ = double.MaxValue;
+
+            foreach (Curve c in loop)
+            {
+                XYZ p1 = c.GetEndPoint(0);
+                XYZ p2 = c.GetEndPoint(1);
+
+                if (Math.Abs(p1.Z - p2.Z) > 0.001)
+                    continue;
+
+                double z = (p1.Z + p2.Z) * 0.5;
+
+                if (z < minZ)
+                {
+                    minZ = z;
+                    best = c;
+                }
+            }
+
+            return best;
+        }
+
+        private UV GetCenterUV(Face face)
+        {
+            BoundingBoxUV bb = face.GetBoundingBox();
+
+            return new UV(
+                (bb.Min.U + bb.Max.U) * 0.5,
+                (bb.Min.V + bb.Max.V) * 0.5);
         }
     }
 }
