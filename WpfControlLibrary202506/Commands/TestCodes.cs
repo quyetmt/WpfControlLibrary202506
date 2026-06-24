@@ -85,8 +85,8 @@ namespace WpfControlLibrary202506.Commands
 
                     foreach (Element element in visibleLinkedElements)
                     {
-                        var otherElements = visibleLinkedElements.Where(x => x.Id != element.Id).ToList();
-                        if (otherElements.Any()) { continue; } // Skip if there are no other elements to union with
+                        List<Element> otherElements = visibleLinkedElements.Where(x => x.Id != element.Id).ToList();
+
                         foreach (Element otherElement in otherElements)
                         {
                             List<Solid> solids = GetSolids(otherElement);
@@ -98,25 +98,28 @@ namespace WpfControlLibrary202506.Commands
                                 }
                             }
                         }
+                        Solid union = UnionAllSolids(resultSolids);
+
+                        //get DirectShape
+                        GeometryObject[] geosolid = new GeometryObject[] { union };
+                        DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                        ds.SetShape(geosolid);
+
+                        List<Face> faces = new List<Face>();
+
+                        foreach (Face face in union.Faces)
+                        {
+                            faces.Add(face);
+                        }
+
+                        TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
+
+
                     }
 
 
 
-                    Solid union = UnionAllSolids(resultSolids);
 
-                    //get DirectShape
-                    GeometryObject[] geosolid = new GeometryObject[] { union };
-                    DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
-                    ds.SetShape(geosolid);
-
-                    List<Face> faces = new List<Face>();
-
-                    foreach (Face face in union.Faces)
-                    {
-                        faces.Add(face);
-                    }
-
-                    TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
 
                     //// Copy visible elements from the linked document to the current document
                     //ICollection<ElementId> elementIdsToCopy = visibleLinkedElements.Select(e => e.Id).ToList();
