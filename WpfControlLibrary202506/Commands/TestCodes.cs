@@ -51,41 +51,63 @@ namespace WpfControlLibrary202506.Commands
             View activeView = uidoc.ActiveView;
             try
             {
+                Reference reference = uidoc.Selection.PickObject(ObjectType.Element, "Pick Revit Link");
+                RevitLinkInstance link = doc.GetElement(reference) as RevitLinkInstance;
+                if (link == null)
+                    return Result.Failed;
+
+                Document linkDoc = link.GetLinkDocument();
+
+                if (linkDoc == null)
+                {
+                    TaskDialog.Show("Error", "Linked document is not loaded.");
+                    return Result.Failed;
+                }
+
+                IList<Element> visibleLinkedElements = new FilteredElementCollector(doc, activeView.Id, link.Id)
+                    .WhereElementIsNotElementType()
+                    .ToList();
+
+                //IList<Element> list_eles = new FilteredElementCollector(doc, activeView.Id)
+                //    .WhereElementIsNotElementType()
+                //    .ToElements();
+
+                TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {visibleLinkedElements.Count}");
+
+
+
                 using (Transaction tran = new Transaction(doc, "Creating Parts for Elements"))
                 {
                     tran.Start();
 
-                    Reference reference = uidoc.Selection.PickObject(ObjectType.Element, "Pick Revit Link");
-                    RevitLinkInstance link = doc.GetElement(reference) as RevitLinkInstance;
-                    if (link == null)
-                        return Result.Failed;
+                    // Copy visible elements from the linked document to the current document
+                    ICollection<ElementId> elementIdsToCopy = visibleLinkedElements.Select(e => e.Id).ToList();
+                    ICollection<ElementId> copiedIds = ElementTransformUtils.CopyElements(linkDoc, elementIdsToCopy, doc, link.GetTransform(), new CopyPasteOptions());
 
-                    Document linkDoc = link.GetLinkDocument();
 
-                    if (linkDoc == null)
-                    {
-                        TaskDialog.Show("Error", "Linked document is not loaded.");
-                        return Result.Failed;
-                    }
-
-                    var familyInstances = new FilteredElementCollector(linkDoc, activeView.Id)
-                        .OfClass(typeof(FamilyInstance))
-                        .WhereElementIsNotElementType()
-                        .Cast<FamilyInstance>()
-                        .ToList();
-
-                    TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {familyInstances.Count}");
-
-                    foreach (Element element in familyInstances)
-                    {
-                        string name = element.Name;
-                        ElementId id = element.Id;
-
-                        //TaskDialog.Show("Family Instance", $"ID: {id}\nName: {name}");
-                    }
+                    PartUtils.CreateParts(doc, copiedIds);
 
                     tran.Commit();
                 }
+
+                //using (Transaction tran = new Transaction(doc, "Creating Parts for Elements"))
+                //{
+                //    tran.Start();
+
+                //    foreach (Element ele in visibleLinkedElements)
+                //    {
+                //        ICollection<ElementId> ids = new List<ElementId> { ele.Id };
+
+                //        if (PartUtils.AreElementsValidForCreateParts(doc, ids))
+                //        {
+                //            PartUtils.CreateParts(doc, ids);
+
+                //            doc.Regenerate();
+                //        }
+                //    }
+
+                //    tran.Commit();
+                //}
 
                 return Result.Succeeded;
             }
