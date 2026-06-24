@@ -96,26 +96,40 @@ namespace WpfControlLibrary202506.Commands
 
                         Solid solid_Formwork = GetSolid(element);
 
-                        try
+                        Solid formwork = BooleanOperationsUtils.ExecuteBooleanOperation(solid_Formwork, union, BooleanOperationsType.Difference);
+
+                        //get DirectShape
+                        GeometryObject[] geosolid = new GeometryObject[] { formwork };
+                        DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                        ds.SetShape(geosolid);
+
+                        List<Face> faces = new List<Face>();
+
+                        foreach (Face face in formwork.Faces)
                         {
-                            Solid formwork = BooleanOperationsUtils.ExecuteBooleanOperation(solid_Formwork, union, BooleanOperationsType.Difference);
-
-                            //get DirectShape
-                            GeometryObject[] geosolid = new GeometryObject[] { formwork };
-                            DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
-                            ds.SetShape(geosolid);
-
-                            List<Face> faces = new List<Face>();
-
-                            foreach (Face face in formwork.Faces)
-                            {
-                                faces.Add(face);
-                            }
+                            faces.Add(face);
                         }
-                        catch
-                        {
-                            continue;
-                        }
+
+                        //try
+                        //{
+                        //    Solid formwork = BooleanOperationsUtils.ExecuteBooleanOperation(solid_Formwork, union, BooleanOperationsType.Difference);
+
+                        //    //get DirectShape
+                        //    GeometryObject[] geosolid = new GeometryObject[] { formwork };
+                        //    DirectShape ds = DirectShape.CreateElement(doc, new ElementId(BuiltInCategory.OST_GenericModel));
+                        //    ds.SetShape(geosolid);
+
+                        //    List<Face> faces = new List<Face>();
+
+                        //    foreach (Face face in formwork.Faces)
+                        //    {
+                        //        faces.Add(face);
+                        //    }
+                        //}
+                        //catch
+                        //{
+                        //    continue;
+                        //}
 
                         //TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
                     }
