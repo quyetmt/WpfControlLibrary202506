@@ -10,6 +10,7 @@ using Microsoft.Azure.Documents;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -115,6 +116,8 @@ namespace WpfControlLibrary202506.Commands
                             .Cast<Grid>()
                             .ToList();
 
+                        ModifyLocation modifyLocation = ModifyLocationCommand.modifyLocation;
+
                         try
                         {
                             foreach (Element ele in list_Elements)
@@ -160,12 +163,26 @@ namespace WpfControlLibrary202506.Commands
                                         }
                                     }
 
+                                    // Move the element to the intersection point of the closest grids
                                     XYZ new_TargetPoint = GetGridIntersection(closestGridX, closestGridY);
                                     if (new_TargetPoint == null) return;
                                     XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y,currentPoint.Z);
                                     XYZ translation = targetPoint - currentPoint;
 
                                     ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+
+                                    // Calculate the signed distance from the element's location to the closest grids
+                                    double offsetX = GetSignedDistanceToGrid(closestGridX, p);
+                                    double offsetY = GetSignedDistanceToGrid(closestGridY, p);
+
+                                    // Convert the offsets from internal units (feet) to millimeters
+                                    double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
+                                    double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
+
+                                    ele.LookupParameter(modifyLocation.txt_XDir.Text.ToString())?.Set(offsetX);
+                                    ele.LookupParameter(modifyLocation.txt_YDir.Text.ToString())?.Set(offsetY);
+
+                                    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
 
                                     //string gridX = closestGridX?.Name;
                                     //string gridY = closestGridY?.Name;
@@ -204,6 +221,24 @@ namespace WpfControlLibrary202506.Commands
             }
 
             return null;
+        }
+
+        private double GetSignedDistanceToGrid(Grid grid, XYZ point)
+        {
+            Line line = grid.Curve as Line;
+            if (line == null)
+                return 0;
+
+            XYZ p0 = line.GetEndPoint(0);
+            XYZ dir = line.Direction.Normalize();
+
+            // Vector from grid origin to point
+            XYZ v = point - p0;
+
+            // Perpendicular vector in XY plane
+            XYZ perp = XYZ.BasisZ.CrossProduct(dir).Normalize();
+
+            return v.DotProduct(perp);
         }
 
         public string GetName() => "Modeless WPF RequestHandler";
