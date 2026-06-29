@@ -39,7 +39,7 @@ namespace WpfControlLibrary202506.Applications
             BitmapSource bitimage_ConvertToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ConvertToFamilyRevit.png"));
             BitmapSource bitimage_CopyToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.TestCodes.png"));
             BitmapSource bitimage_RenameViews = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.Rename.png"));
-            BitmapSource bitimage_ModifyLocation = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.Rename.png"));
+            BitmapSource bitimage_ModifyLocation = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ModifyLocation.png"));
 
             //Creating panel name is "App Created by Quyet"
             RibbonPanel panel_Drawing = application.CreateRibbonPanel(nametab, namepanel_Drawing);

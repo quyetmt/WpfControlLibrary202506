@@ -182,7 +182,7 @@ namespace WpfControlLibrary202506.Commands
                                     ele.LookupParameter(modifyLocation.txt_XDir.Text.ToString())?.Set(offsetX);
                                     ele.LookupParameter(modifyLocation.txt_YDir.Text.ToString())?.Set(-offsetY);
 
-                                    TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
+                                    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
 
                                     //string gridX = closestGridX?.Name;
                                     //string gridY = closestGridY?.Name;
