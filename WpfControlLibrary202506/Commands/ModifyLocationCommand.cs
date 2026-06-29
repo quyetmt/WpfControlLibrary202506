@@ -166,14 +166,33 @@ namespace WpfControlLibrary202506.Commands
                                     // Move the element to the intersection point of the closest grids
                                     XYZ new_TargetPoint = GetGridIntersection(closestGridX, closestGridY);
                                     if (new_TargetPoint == null) return;
-                                    XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y,currentPoint.Z);
-                                    XYZ translation = targetPoint - currentPoint;
-
-                                    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
 
                                     // Calculate the signed distance from the element's location to the closest grids
                                     double offsetX = GetSignedDistanceToGrid(closestGridX, p);
                                     double offsetY = GetSignedDistanceToGrid(closestGridY, p);
+
+                                    //if (offsetX == 0 && offsetY != 0)
+                                    //{
+                                    //    XYZ targetPoint = new XYZ(p.X, new_TargetPoint.Y, currentPoint.Z);
+                                    //    XYZ translation = targetPoint - currentPoint;
+                                    //    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+                                    //}
+                                    //else if (offsetX != 0 && offsetY == 0)
+                                    //{
+                                    //    XYZ targetPoint = new XYZ(new_TargetPoint.X, p.Y, currentPoint.Z);
+                                    //    XYZ translation = targetPoint - currentPoint;
+                                    //    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+                                    //}
+                                    //else if (offsetX != 0 && offsetY != 0)
+                                    //{
+                                    //    XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y, currentPoint.Z);
+                                    //    XYZ translation = targetPoint - currentPoint;
+                                    //    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+                                    //}
+
+                                    XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y, currentPoint.Z);
+                                    XYZ translation = targetPoint - currentPoint;
+                                    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
 
                                     // Convert the offsets from internal units (feet) to millimeters
                                     double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
@@ -182,7 +201,7 @@ namespace WpfControlLibrary202506.Commands
                                     ele.LookupParameter(modifyLocation.txt_XDir.Text.ToString())?.Set(offsetX);
                                     ele.LookupParameter(modifyLocation.txt_YDir.Text.ToString())?.Set(-offsetY);
 
-                                    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
+                                    TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
 
                                     //string gridX = closestGridX?.Name;
                                     //string gridY = closestGridY?.Name;
