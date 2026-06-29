@@ -33,6 +33,8 @@ using WpfControlLibrary202506.Filters;
 using WpfControlLibrary202506.Windows;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using static WpfControlLibrary202506.Commands.RequestHandler_ModifyLocation;
+using Grid = Autodesk.Revit.DB.Grid;
+using Line = Autodesk.Revit.DB.Line;
 using MessageBox = System.Windows.Forms.MessageBox;
 using Path = System.IO.Path;
 using Transform = Autodesk.Revit.DB.Transform;
@@ -108,15 +110,68 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
+                        List<Grid> grids = new FilteredElementCollector(doc)
+                            .OfClass(typeof(Grid))
+                            .Cast<Grid>()
+                            .ToList();
+
                         try
                         {
                             foreach (Element ele in list_Elements)
                             {
                                 LocationPoint locationPoint = ele.Location as LocationPoint;
+                                XYZ currentPoint = locationPoint.Point;
                                 if (locationPoint != null)
                                 {
-                                    XYZ newLocation = new XYZ(locationPoint.Point.X + 10, locationPoint.Point.Y + 10, locationPoint.Point.Z);
-                                    locationPoint.Point = newLocation;
+                                    XYZ p = locationPoint.Point;
+
+                                    Grid closestGridX = null;
+                                    Grid closestGridY = null;
+
+                                    double minX = double.MaxValue;
+                                    double minY = double.MaxValue;
+
+                                    foreach (Grid grid in grids)
+                                    {
+                                        Line line = grid.Curve as Line;
+                                        if (line == null) continue;
+
+                                        XYZ dir = line.Direction.Normalize();
+
+                                        double distance = line.Distance(p);
+
+                                        if (Math.Abs(dir.Y) > Math.Abs(dir.X))
+                                        {
+                                            // Grid X
+                                            if (distance < minX)
+                                            {
+                                                minX = distance;
+                                                closestGridX = grid;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            // Grid Y
+                                            if (distance < minY)
+                                            {
+                                                minY = distance;
+                                                closestGridY = grid;
+                                            }
+                                        }
+                                    }
+
+                                    XYZ new_TargetPoint = GetGridIntersection(closestGridX, closestGridY);
+                                    if (new_TargetPoint == null) return;
+                                    XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y,currentPoint.Z);
+                                    XYZ translation = targetPoint - currentPoint;
+
+                                    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+
+                                    //string gridX = closestGridX?.Name;
+                                    //string gridY = closestGridY?.Name;
+
+                                    //TaskDialog.Show("Closest Grids", $"Element: {ele.Name}\nGrid X: {gridX}\nGrid Y: {gridY}");
+                                    //TaskDialog.Show("Element Location", $"Element: {ele.Name}\nLocation Point: {p.X}, {p.Y}, {p.Z}");
                                 }
                             }
                         }
@@ -129,6 +184,26 @@ namespace WpfControlLibrary202506.Commands
                     }
                     break;
             }
+        }
+
+        private XYZ GetGridIntersection(Grid grid1, Grid grid2)
+        {
+            Curve c1 = grid1.Curve;
+            Curve c2 = grid2.Curve;
+
+            IntersectionResultArray results;
+
+            SetComparisonResult result =
+                c1.Intersect(c2, out results);
+
+            if (result == SetComparisonResult.Overlap &&
+                results != null &&
+                results.Size > 0)
+            {
+                return results.get_Item(0).XYZPoint;
+            }
+
+            return null;
         }
 
         public string GetName() => "Modeless WPF RequestHandler";
