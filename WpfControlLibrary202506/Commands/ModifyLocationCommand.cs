@@ -69,7 +69,7 @@ namespace WpfControlLibrary202506.Commands
 
     public class RequestHandler_ModifyLocation : IExternalEventHandler
     {
-        public Request_ModifyLocation Request_ModifyLocation { get; set; }
+        public Request_ModifyLocation Request_ModifyLocation { get; set; } = new Request_ModifyLocation();
         public ExternalCommandData CommandData { get; set; } //Not change
         public List<Element> list_Elements { get; set; }
 
@@ -84,11 +84,11 @@ namespace WpfControlLibrary202506.Commands
                 case RequestId_ModifyLocation.SelectModel:
 
                     list_Elements.Clear();
-                    using (Transaction tran = new Transaction(doc, "Select Elements"))
+                    using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
                     {
                         tran.Start();
                         //Get Element by PickObject follow Category
-                        IList<Reference> pickObjects = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Elements");
+                        IList<Reference> pickObjects = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
 
                         foreach (Reference pickElement in pickObjects)
                         {
@@ -96,6 +96,7 @@ namespace WpfControlLibrary202506.Commands
                             list_Elements.Add(ele_ModelInPlace);
                             //TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
                         }
+
                         tran.Commit();
                     }
                     break;
@@ -107,7 +108,22 @@ namespace WpfControlLibrary202506.Commands
                     {
                         tran.Start();
 
-
+                        try
+                        {
+                            foreach (Element ele in list_Elements)
+                            {
+                                LocationPoint locationPoint = ele.Location as LocationPoint;
+                                if (locationPoint != null)
+                                {
+                                    XYZ newLocation = new XYZ(locationPoint.Point.X + 10, locationPoint.Point.Y + 10, locationPoint.Point.Z);
+                                    locationPoint.Point = newLocation;
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
+                        }
 
                         tran.Commit();
                     }

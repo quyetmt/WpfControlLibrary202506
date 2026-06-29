@@ -1,7 +1,9 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using Microsoft.Azure.Cosmos.Linq;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,6 +18,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using WpfControlLibrary202506.Commands;
+using Path = System.IO.Path;
 
 namespace WpfControlLibrary202506.Windows
 {
@@ -39,6 +42,9 @@ namespace WpfControlLibrary202506.Windows
             IntPtr revitHandle = commandData.Application.MainWindowHandle;
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
+
+            txt_XDir.Text = "X方向_杭偏芯";
+            txt_YDir.Text = "Y方向_杭偏芯";
         }
 
         private void selectElements_Click(object sender, RoutedEventArgs e)
@@ -60,7 +66,6 @@ namespace WpfControlLibrary202506.Windows
 
         private void Button_Click_Apply(object sender, RoutedEventArgs e)
         {
-            // Fix: Use the correct Request object and enum type for ModifyLocation
             _handler_ModifyLocation.Request_ModifyLocation.Make(RequestId_ModifyLocation.Modify);
             _externalEvent.Raise();
         }
