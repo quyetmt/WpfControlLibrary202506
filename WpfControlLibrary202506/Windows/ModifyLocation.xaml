@@ -5,9 +5,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfControlLibrary202506.Windows"
              mc:Ignorable="d" 
-             d:DesignHeight="250" d:DesignWidth="600"
-        Title="Modify Location Point" Height="225" Width="600"
-        MinWidth="400" MinHeight="250"
+             d:DesignHeight="212.5" d:DesignWidth="400"
+        Title="Modify Location Point" Height="212.5" Width="400"
+        MinWidth="400" MinHeight="212.5"
         WindowStartupLocation="CenterScreen"
         FontWeight="Bold" Foreground="Blue"
         >
