@@ -328,6 +328,7 @@
     <Compile Include="Commands\DatumPlaneSpecsInView.cs" />
     <Compile Include="Commands\MatchGrids.cs" />
     <Compile Include="Commands\ModelessCommand.cs" />
+    <Compile Include="Commands\ModifyLocationCommand.cs" />
     <Compile Include="Commands\RenameViews.cs" />
     <Compile Include="Commands\TestCodes.cs" />
     <Compile Include="Filters\ArchitecturalWallFilter.cs" />
@@ -351,6 +352,9 @@
     </Compile>
     <Compile Include="Windows\CopyToFamily.xaml.cs">
       <DependentUpon>CopyToFamily.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windows\ModifyLocation.xaml.cs">
+      <DependentUpon>ModifyLocation.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\RenameViewForm.xaml.cs">
       <DependentUpon>RenameViewForm.xaml</DependentUpon>
@@ -384,6 +388,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\CopyToFamily.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\ModifyLocation.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

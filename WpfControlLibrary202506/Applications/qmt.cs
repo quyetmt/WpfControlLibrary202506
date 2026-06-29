@@ -39,6 +39,7 @@ namespace WpfControlLibrary202506.Applications
             BitmapSource bitimage_ConvertToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.ConvertToFamilyRevit.png"));
             BitmapSource bitimage_CopyToFamily = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.TestCodes.png"));
             BitmapSource bitimage_RenameViews = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.Rename.png"));
+            BitmapSource bitimage_ModifyLocation = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.Rename.png"));
 
             //Creating panel name is "App Created by Quyet"
             RibbonPanel panel_Drawing = application.CreateRibbonPanel(nametab, namepanel_Drawing);
@@ -87,6 +88,13 @@ namespace WpfControlLibrary202506.Applications
             //Add icon for button
             button_RenameViews.LargeImage = bitimage_RenameViews;
 
+            //Creating button
+            PushButtonData button_ModifyLocation = new PushButtonData("button_ModifyLocation", "Modify" + Environment.NewLine + " Location Point", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModifyLocationCommand");
+            button_ModifyLocation.ToolTip = "ToolTip: Modify Location Point.";
+            button_ModifyLocation.LongDescription = "Description: Modify Location Point.";
+            //Add icon for button
+            button_ModifyLocation.LargeImage = bitimage_ModifyLocation;
+
             //Add button to panel
             PushButton btn1 = panel_Drawing.AddItem(button1) as PushButton;
             //Creating line vertical between two button
@@ -109,6 +117,10 @@ namespace WpfControlLibrary202506.Applications
 
             //Add button to panel
             PushButton btn_ConvertToFamily = panel_Modeling.AddItem(button_ConvertToFamily) as PushButton;
+            panel_Modeling.AddSeparator();
+
+            //Add button to panel
+            PushButton btn_ModifyLocation = panel_Modeling.AddItem(button_ModifyLocation) as PushButton;
             panel_Modeling.AddSeparator();
 
             //Add button to panel

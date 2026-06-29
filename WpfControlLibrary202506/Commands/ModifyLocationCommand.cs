@@ -1,0 +1,140 @@
+﻿using Audit.Core;
+using Autodesk.Revit.Attributes;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Structure;
+using Autodesk.Revit.UI;
+using Autodesk.Revit.UI.Selection;
+using Azure;
+using Microsoft.Azure.Cosmos.Linq;
+using Microsoft.Azure.Documents;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using System.Reflection.Emit;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Forms;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
+using System.Windows.Shapes;
+using System.Xml;
+using System.Xml.Linq;
+using WpfControlLibrary202506.Filters;
+using WpfControlLibrary202506.Windows;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using static WpfControlLibrary202506.Commands.RequestHandler_ModifyLocation;
+using MessageBox = System.Windows.Forms.MessageBox;
+using Path = System.IO.Path;
+using Transform = Autodesk.Revit.DB.Transform;
+
+namespace WpfControlLibrary202506.Commands
+{
+    [Transaction(TransactionMode.Manual)]
+    [Regeneration(RegenerationOption.Manual)]
+    internal class ModifyLocationCommand : IExternalCommand
+    {
+        public static ExternalEvent externalEvent; //Not change
+        public static RequestHandler_ModifyLocation handler_ModifyLocation;
+        public static ModifyLocation modifyLocation;
+        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
+        {
+            UIDocument uidoc = commandData.Application.ActiveUIDocument;
+            Autodesk.Revit.DB.Document doc = uidoc.Document;
+            Autodesk.Revit.DB.View activeView = uidoc.ActiveView;
+
+            if (modifyLocation != null && modifyLocation.IsVisible)
+            {
+                modifyLocation.Focus();
+                return Result.Succeeded;
+            }
+
+            handler_ModifyLocation = new RequestHandler_ModifyLocation();
+            externalEvent = ExternalEvent.Create(handler_ModifyLocation);
+            modifyLocation = new ModifyLocation(externalEvent, handler_ModifyLocation, commandData);
+            modifyLocation.Show();
+
+            return Result.Succeeded;
+        }
+    }
+
+    public class RequestHandler_ModifyLocation : IExternalEventHandler
+    {
+        public Request_ModifyLocation Request_ModifyLocation { get; set; }
+        public ExternalCommandData CommandData { get; set; } //Not change
+        public List<Element> list_Elements { get; set; }
+
+        public void Execute(UIApplication app)
+        {
+            UIDocument uidoc = app.ActiveUIDocument;
+            Autodesk.Revit.DB.Document doc = uidoc.Document;
+
+            switch (Request_ModifyLocation.Take())
+            {
+                //Use to pick Model In-Place in model
+                case RequestId_ModifyLocation.SelectModel:
+
+                    list_Elements.Clear();
+                    using (Transaction tran = new Transaction(doc, "Select Elements"))
+                    {
+                        tran.Start();
+                        //Get Element by PickObject follow Category
+                        IList<Reference> pickObjects = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Elements");
+
+                        foreach (Reference pickElement in pickObjects)
+                        {
+                            Element ele_ModelInPlace = doc.GetElement(pickElement);
+                            list_Elements.Add(ele_ModelInPlace);
+                            //TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
+                        }
+                        tran.Commit();
+                    }
+                    break;
+
+                //Use to convert Model In-Place to Family Revit
+                case RequestId_ModifyLocation.Modify:
+
+                    using (Transaction tran = new Transaction(doc, "Modify Location Point"))
+                    {
+                        tran.Start();
+
+
+
+                        tran.Commit();
+                    }
+                    break;
+            }
+        }
+
+        public string GetName() => "Modeless WPF RequestHandler";
+    }
+
+    public enum RequestId_ModifyLocation
+    {
+        None,
+        SelectModel,
+        Modify
+    }
+
+    public class Request_ModifyLocation
+    {
+        private volatile RequestId_ModifyLocation _request = RequestId_ModifyLocation.None;
+
+        public void Make(RequestId_ModifyLocation request) => _request = request;
+        public RequestId_ModifyLocation Take()
+        {
+            RequestId_ModifyLocation result = _request;
+            _request = RequestId_ModifyLocation.None;
+            return result;
+        }
+    }
+ }
