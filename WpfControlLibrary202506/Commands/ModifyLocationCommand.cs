@@ -201,8 +201,8 @@ namespace WpfControlLibrary202506.Commands
                                     double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
                                     double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
 
-                                    ele.LookupParameter(modifyLocation_X)?.Set(offsetX);
-                                    ele.LookupParameter(modifyLocation_Y)?.Set(-offsetY);
+                                    ele.LookupParameter(modifyLocation_X.ToString())?.Set(offsetX);
+                                    ele.LookupParameter(modifyLocation_Y.ToString())?.Set(-offsetY);
 
                                     //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
 
