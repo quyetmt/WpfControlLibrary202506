@@ -196,22 +196,15 @@ namespace WpfControlLibrary202506.Commands
                                             continue;
 
                                         // Check offset limits using absolute values
-                                        bool validX = !hasOffsetX ||
-                                                      (Math.Abs(offsetX) <= max_Distance &&
-                                                       Math.Abs(offsetX) >= min_Distance);
+                                        bool validX = !hasOffsetX || (Math.Abs(offsetX) <= max_Distance && Math.Abs(offsetX) >= min_Distance);
 
-                                        bool validY = !hasOffsetY ||
-                                                      (Math.Abs(offsetY) <= max_Distance &&
-                                                       Math.Abs(offsetY) >= min_Distance);
+                                        bool validY = !hasOffsetY || (Math.Abs(offsetY) <= max_Distance && Math.Abs(offsetY) >= min_Distance);
 
                                         if (!validX || !validY)
                                             continue;
 
                                         // Build target point
-                                        XYZ targetPoint = new XYZ(
-                                            hasOffsetX ? new_TargetPoint.X : currentPoint.X,
-                                            hasOffsetY ? new_TargetPoint.Y : currentPoint.Y,
-                                            currentPoint.Z);
+                                        XYZ targetPoint = new XYZ(hasOffsetX ? new_TargetPoint.X : currentPoint.X, hasOffsetY ? new_TargetPoint.Y : currentPoint.Y, currentPoint.Z);
 
                                         // Move element
                                         XYZ translation = targetPoint - currentPoint;
@@ -235,13 +228,9 @@ namespace WpfControlLibrary202506.Commands
                                         }
 
                                         // Optional: display values in mm
-                                        double offsetXmm = UnitUtils.ConvertFromInternalUnits(
-                                            offsetX,
-                                            UnitTypeId.Millimeters);
+                                        double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX,UnitTypeId.Millimeters);
 
-                                        double offsetYmm = UnitUtils.ConvertFromInternalUnits(
-                                            offsetY,
-                                            UnitTypeId.Millimeters);
+                                        double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY,UnitTypeId.Millimeters);
 
                                         //if (offsetX == 0 && offsetY == 0)
                                         //{
