@@ -124,8 +124,12 @@ namespace WpfControlLibrary202506.Commands
                         string modifyLocation_Y = modifyLocation.txt_YDir.Text;
 
                         const double tolerance = 1e-6;
-                        double min_Distance = -2000;
-                        double max_Distance = 2000;
+
+                        //double min_Distance = -2000/304.8;
+                        //double max_Distance = 2000/304.8;
+
+                        double min_Distance = UnitUtils.ConvertToInternalUnits(-2000, UnitTypeId.Millimeters);
+                        double max_Distance = UnitUtils.ConvertToInternalUnits(2000, UnitTypeId.Millimeters);
 
                         try
                         {
