@@ -87,16 +87,18 @@ namespace WpfControlLibrary202506.Commands
                 case RequestId_ModifyLocation.SelectModel:
 
                     list_Elements.Clear();
-                    using (Transaction tran = new Transaction(doc, "Select Model In-Place"))
+                    using (Transaction tran = new Transaction(doc, "Select Elements"))
                     {
                         tran.Start();
                         //Get Element by PickObject follow Category
-                        IList<Reference> pickObjects = uidoc.Selection.PickObjects(ObjectType.Element, "Pick Model In-Place");
+                        IList<Reference> pickObjects = uidoc.Selection.PickObjects(ObjectType.Element, new ModelElementSelectionFilter(), "Pick Elements");
 
                         foreach (Reference pickElement in pickObjects)
                         {
-                            Element ele_ModelInPlace = doc.GetElement(pickElement);
-                            list_Elements.Add(ele_ModelInPlace);
+                            Element elem = doc.GetElement(pickElement);
+                            Category category = elem.Category;
+
+                            list_Elements.Add(elem);
                             //TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
                         }
 
@@ -125,92 +127,81 @@ namespace WpfControlLibrary202506.Commands
                         {
                             foreach (Element ele in list_Elements)
                             {
+                                //Check if the element has the specified parameters
+                                Parameter param_X = ele.LookupParameter(modifyLocation_X);
+                                Parameter param_Y = ele.LookupParameter(modifyLocation_Y);
+
                                 LocationPoint locationPoint = ele.Location as LocationPoint;
                                 XYZ currentPoint = locationPoint.Point;
-                                if (locationPoint != null)
+
+                                if (param_X != null && param_Y != null)
                                 {
-                                    XYZ p = locationPoint.Point;
-
-                                    Grid closestGridX = null;
-                                    Grid closestGridY = null;
-
-                                    double minX = double.MaxValue;
-                                    double minY = double.MaxValue;
-
-                                    foreach (Grid grid in grids)
+                                    if (locationPoint != null)
                                     {
-                                        Line line = grid.Curve as Line;
-                                        if (line == null) continue;
+                                        XYZ p = locationPoint.Point;
 
-                                        XYZ dir = line.Direction.Normalize();
+                                        Grid closestGridX = null;
+                                        Grid closestGridY = null;
 
-                                        double distance = line.Distance(p);
+                                        double minX = double.MaxValue;
+                                        double minY = double.MaxValue;
 
-                                        if (Math.Abs(dir.Y) > Math.Abs(dir.X))
+                                        foreach (Grid grid in grids)
                                         {
-                                            // Grid X
-                                            if (distance < minX)
+                                            Line line = grid.Curve as Line;
+                                            if (line == null) continue;
+
+                                            XYZ dir = line.Direction.Normalize();
+
+                                            double distance = line.Distance(p);
+
+                                            if (Math.Abs(dir.Y) > Math.Abs(dir.X))
                                             {
-                                                minX = distance;
-                                                closestGridX = grid;
+                                                // Grid X
+                                                if (distance < minX)
+                                                {
+                                                    minX = distance;
+                                                    closestGridX = grid;
+                                                }
+                                            }
+                                            else
+                                            {
+                                                // Grid Y
+                                                if (distance < minY)
+                                                {
+                                                    minY = distance;
+                                                    closestGridY = grid;
+                                                }
                                             }
                                         }
-                                        else
-                                        {
-                                            // Grid Y
-                                            if (distance < minY)
-                                            {
-                                                minY = distance;
-                                                closestGridY = grid;
-                                            }
-                                        }
+
+                                        // Move the element to the intersection point of the closest grids
+                                        XYZ new_TargetPoint = GetGridIntersection(closestGridX, closestGridY);
+                                        if (new_TargetPoint == null) return;
+
+                                        // Calculate the signed distance from the element's location to the closest grids
+                                        double offsetX = GetSignedDistanceToGrid(closestGridX, p);
+                                        double offsetY = GetSignedDistanceToGrid(closestGridY, p);
+
+                                        XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y, currentPoint.Z);
+                                        XYZ translation = targetPoint - currentPoint;
+                                        ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+
+                                        // Convert the offsets from internal units (feet) to millimeters
+                                        double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
+                                        double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
+
+                                        ele.LookupParameter(modifyLocation_X.ToString())?.Set(offsetX);
+                                        ele.LookupParameter(modifyLocation_Y.ToString())?.Set(-offsetY);
+
+                                        //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
+
+                                        //string gridX = closestGridX?.Name;
+                                        //string gridY = closestGridY?.Name;
+
+                                        //TaskDialog.Show("Closest Grids", $"Element: {ele.Name}\nGrid X: {gridX}\nGrid Y: {gridY}");
+                                        //TaskDialog.Show("Element Location", $"Element: {ele.Name}\nLocation Point: {p.X}, {p.Y}, {p.Z}");
                                     }
-
-                                    // Move the element to the intersection point of the closest grids
-                                    XYZ new_TargetPoint = GetGridIntersection(closestGridX, closestGridY);
-                                    if (new_TargetPoint == null) return;
-
-                                    // Calculate the signed distance from the element's location to the closest grids
-                                    double offsetX = GetSignedDistanceToGrid(closestGridX, p);
-                                    double offsetY = GetSignedDistanceToGrid(closestGridY, p);
-
-                                    //if (offsetX == 0 && offsetY != 0)
-                                    //{
-                                    //    XYZ targetPoint = new XYZ(p.X, new_TargetPoint.Y, currentPoint.Z);
-                                    //    XYZ translation = targetPoint - currentPoint;
-                                    //    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
-                                    //}
-                                    //else if (offsetX != 0 && offsetY == 0)
-                                    //{
-                                    //    XYZ targetPoint = new XYZ(new_TargetPoint.X, p.Y, currentPoint.Z);
-                                    //    XYZ translation = targetPoint - currentPoint;
-                                    //    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
-                                    //}
-                                    //else if (offsetX != 0 && offsetY != 0)
-                                    //{
-                                    //    XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y, currentPoint.Z);
-                                    //    XYZ translation = targetPoint - currentPoint;
-                                    //    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
-                                    //}
-
-                                    XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y, currentPoint.Z);
-                                    XYZ translation = targetPoint - currentPoint;
-                                    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
-
-                                    // Convert the offsets from internal units (feet) to millimeters
-                                    double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
-                                    double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
-
-                                    ele.LookupParameter(modifyLocation_X.ToString())?.Set(offsetX);
-                                    ele.LookupParameter(modifyLocation_Y.ToString())?.Set(-offsetY);
-
-                                    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
-
-                                    //string gridX = closestGridX?.Name;
-                                    //string gridY = closestGridY?.Name;
-
-                                    //TaskDialog.Show("Closest Grids", $"Element: {ele.Name}\nGrid X: {gridX}\nGrid Y: {gridY}");
-                                    //TaskDialog.Show("Element Location", $"Element: {ele.Name}\nLocation Point: {p.X}, {p.Y}, {p.Z}");
                                 }
                             }
                         }
@@ -261,6 +252,62 @@ namespace WpfControlLibrary202506.Commands
             XYZ perp = XYZ.BasisZ.CrossProduct(dir).Normalize();
 
             return v.DotProduct(perp);
+        }
+
+        private List<Solid> GetSolids(Element element)
+        {
+            List<Solid> solids = new List<Solid>();
+
+            Options opt = new Options();
+
+            opt.DetailLevel = ViewDetailLevel.Fine;
+
+            GeometryElement geoElement = element.get_Geometry(opt);
+
+            foreach (GeometryObject geoObj in geoElement)
+            {
+                if (geoObj is Solid solid && solid.Volume > 0)
+                {
+                    solids.Add(solid);
+                }
+
+                else if (geoObj is GeometryInstance geoInst)
+                {
+                    GeometryElement instGeo = geoInst.GetInstanceGeometry();
+
+                    foreach (GeometryObject instObj in instGeo)
+                    {
+                        if (instObj is Solid instSolid && instSolid.Volume > 0)
+                        {
+                            solids.Add(instSolid);
+                        }
+                    }
+                }
+            }
+
+            return solids;
+        }
+
+        public class ModelElementSelectionFilter : ISelectionFilter
+        {
+            public bool AllowElement(Element elem)
+            {
+                if (elem is Grid ||
+                    elem is Level ||
+                    elem is Dimension)
+                    return false;
+
+                if (elem.Category != null &&
+                    elem.Category.CategoryType == CategoryType.Annotation)
+                    return false;
+
+                return true;
+            }
+
+            public bool AllowReference(Reference reference, XYZ point)
+            {
+                return false;
+            }
         }
 
         public string GetName() => "Modeless WPF RequestHandler";
