@@ -43,11 +43,11 @@ namespace WpfControlLibrary202506.Windows
             helper.Owner = revitHandle;
             ShowInTaskbar = true;
 
-            txt_XDir.Text = "ex_project";
-            txt_YDir.Text = "ey_project";
+            //txt_XDir.Text = "ex_project";
+            //txt_YDir.Text = "ey_project";
 
-            //txt_XDir.Text = "X方向_杭偏芯";
-            //txt_YDir.Text = "Y方向_杭偏芯";
+            txt_XDir.Text = "X方向_杭偏芯";
+            txt_YDir.Text = "Y方向_杭偏芯";
         }
 
         private void selectElements_Click(object sender, RoutedEventArgs e)

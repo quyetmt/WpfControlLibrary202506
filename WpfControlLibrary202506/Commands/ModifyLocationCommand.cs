@@ -116,7 +116,10 @@ namespace WpfControlLibrary202506.Commands
                             .Cast<Grid>()
                             .ToList();
 
+                        //Create Name for Family
                         ModifyLocation modifyLocation = ModifyLocationCommand.modifyLocation;
+                        string modifyLocation_X = modifyLocation.txt_XDir.Text;
+                        string modifyLocation_Y = modifyLocation.txt_YDir.Text;
 
                         try
                         {
@@ -198,8 +201,8 @@ namespace WpfControlLibrary202506.Commands
                                     double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
                                     double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
 
-                                    ele.LookupParameter(modifyLocation.txt_XDir.Text.ToString())?.Set(offsetX);
-                                    ele.LookupParameter(modifyLocation.txt_YDir.Text.ToString())?.Set(-offsetY);
+                                    ele.LookupParameter(modifyLocation_X)?.Set(offsetX);
+                                    ele.LookupParameter(modifyLocation_Y)?.Set(-offsetY);
 
                                     //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
 
