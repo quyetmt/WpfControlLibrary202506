@@ -48,6 +48,7 @@ namespace WpfControlLibrary202506.Windows
 
             txt_XDir.Text = "X方向_杭偏芯";
             txt_YDir.Text = "Y方向_杭偏芯";
+            txt_Limit.Text = "2000";
         }
 
         private void selectElements_Click(object sender, RoutedEventArgs e)
@@ -76,6 +77,11 @@ namespace WpfControlLibrary202506.Windows
         private void Button_Click_Cancel(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+
+        private void txt_Limit_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
         }
     }
 }
