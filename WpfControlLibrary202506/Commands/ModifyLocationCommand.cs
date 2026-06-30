@@ -123,6 +123,10 @@ namespace WpfControlLibrary202506.Commands
                         string modifyLocation_X = modifyLocation.txt_XDir.Text;
                         string modifyLocation_Y = modifyLocation.txt_YDir.Text;
 
+                        const double tolerance = 1e-6;
+                        double min_Distance = -2000;
+                        double max_Distance = 2000;
+
                         try
                         {
                             foreach (Element ele in list_Elements)
@@ -177,22 +181,123 @@ namespace WpfControlLibrary202506.Commands
 
                                         // Move the element to the intersection point of the closest grids
                                         XYZ new_TargetPoint = GetGridIntersection(closestGridX, closestGridY);
-                                        if (new_TargetPoint == null) return;
+                                        if (new_TargetPoint == null)
+                                            continue; // Skip moving the element if the grids do not intersect
 
                                         // Calculate the signed distance from the element's location to the closest grids
                                         double offsetX = GetSignedDistanceToGrid(closestGridX, p);
                                         double offsetY = GetSignedDistanceToGrid(closestGridY, p);
 
-                                        XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y, currentPoint.Z);
+                                        bool hasOffsetX = Math.Abs(offsetX) > tolerance;
+                                        bool hasOffsetY = Math.Abs(offsetY) > tolerance;
+
+                                        // Already aligned
+                                        if (!hasOffsetX && !hasOffsetY)
+                                            continue;
+
+                                        // Check offset limits using absolute values
+                                        bool validX = !hasOffsetX ||
+                                                      (Math.Abs(offsetX) <= max_Distance &&
+                                                       Math.Abs(offsetX) >= min_Distance);
+
+                                        bool validY = !hasOffsetY ||
+                                                      (Math.Abs(offsetY) <= max_Distance &&
+                                                       Math.Abs(offsetY) >= min_Distance);
+
+                                        if (!validX || !validY)
+                                            continue;
+
+                                        // Build target point
+                                        XYZ targetPoint = new XYZ(
+                                            hasOffsetX ? new_TargetPoint.X : currentPoint.X,
+                                            hasOffsetY ? new_TargetPoint.Y : currentPoint.Y,
+                                            currentPoint.Z);
+
+                                        // Move element
                                         XYZ translation = targetPoint - currentPoint;
-                                        ElementTransformUtils.MoveElement(doc, ele.Id, translation);
 
-                                        // Convert the offsets from internal units (feet) to millimeters
-                                        double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
-                                        double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
+                                        if (translation.GetLength() > tolerance)
+                                        {
+                                            ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+                                        }
 
-                                        ele.LookupParameter(modifyLocation_X.ToString())?.Set(offsetX);
-                                        ele.LookupParameter(modifyLocation_Y.ToString())?.Set(-offsetY);
+                                        // Store offsets (internal units)
+                                        Parameter paramX = ele.LookupParameter(modifyLocation_X.ToString());
+                                        if (paramX != null && !paramX.IsReadOnly && hasOffsetX)
+                                        {
+                                            paramX.Set(offsetX);
+                                        }
+
+                                        Parameter paramY = ele.LookupParameter(modifyLocation_Y.ToString());
+                                        if (paramY != null && !paramY.IsReadOnly && hasOffsetY)
+                                        {
+                                            paramY.Set(-offsetY); // Keep if project convention requires it
+                                        }
+
+                                        // Optional: display values in mm
+                                        double offsetXmm = UnitUtils.ConvertFromInternalUnits(
+                                            offsetX,
+                                            UnitTypeId.Millimeters);
+
+                                        double offsetYmm = UnitUtils.ConvertFromInternalUnits(
+                                            offsetY,
+                                            UnitTypeId.Millimeters);
+
+                                        //if (offsetX == 0 && offsetY == 0)
+                                        //{
+                                        //    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetX:F2} mm\nOffset Y: {offsetY:F2} mm");
+                                        //    continue; // Skip moving the element if it's already at the intersection
+                                        //}
+                                        //if (offsetX != 0 && offsetY != 0 && offsetX <= max_Distance && offsetY <= max_Distance && offsetX >= min_Distance && offsetY >= min_Distance)
+                                        //{
+                                        //    XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y, currentPoint.Z);
+                                        //    XYZ translation = targetPoint - currentPoint;
+                                        //    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+
+                                        //    // Convert the offsets from internal units (feet) to millimeters
+                                        //    double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
+                                        //    double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
+
+                                        //    ele.LookupParameter(modifyLocation_X.ToString())?.Set(offsetX);
+                                        //    ele.LookupParameter(modifyLocation_Y.ToString())?.Set(-offsetY);
+
+                                        //    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
+                                        //}
+                                        //if (offsetX != 0 && offsetY == 0 && offsetX <= max_Distance && offsetX >= min_Distance)
+                                        //{
+                                        //    XYZ targetPoint = new XYZ(new_TargetPoint.X, currentPoint.Y, currentPoint.Z);
+                                        //    XYZ translation = targetPoint - currentPoint;
+                                        //    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+
+                                        //    // Convert the offsets from internal units (feet) to millimeters
+                                        //    double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
+                                        //    ele.LookupParameter(modifyLocation_X.ToString())?.Set(offsetX);
+                                        //    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {0:F2} mm");
+                                        //}
+                                        //if (offsetX == 0 && offsetY != 0 && offsetY <= max_Distance && offsetY >= min_Distance)
+                                        //{
+                                        //    XYZ targetPoint = new XYZ(currentPoint.X, new_TargetPoint.Y, currentPoint.Z);
+                                        //    XYZ translation = targetPoint - currentPoint;
+                                        //    ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+
+                                        //    // Convert the offsets from internal units (feet) to millimeters
+                                        //    double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
+                                        //    ele.LookupParameter(modifyLocation_Y.ToString())?.Set(-offsetY);
+                                        //    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {0:F2} mm\nOffset Y: {offsetYmm:F2} mm");
+                                        //}
+
+                                        //XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y, currentPoint.Z);
+                                        //XYZ translation = targetPoint - currentPoint;
+                                        //ElementTransformUtils.MoveElement(doc, ele.Id, translation);
+
+                                        //// Convert the offsets from internal units (feet) to millimeters
+                                        //double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
+                                        //double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
+
+                                        //ele.LookupParameter(modifyLocation_X.ToString())?.Set(offsetX);
+                                        //ele.LookupParameter(modifyLocation_Y.ToString())?.Set(-offsetY);
+
+
 
                                         //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
 
