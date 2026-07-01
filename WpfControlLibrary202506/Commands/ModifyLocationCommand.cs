@@ -99,7 +99,7 @@ namespace WpfControlLibrary202506.Commands
                             Category category = elem.Category;
 
                             list_Elements.Add(elem);
-                            //TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
+                            //TaskDialog.Show("Element Name", $"Id: {elem.Id}\nName: {elem.Name}");
                         }
 
                         tran.Commit();
