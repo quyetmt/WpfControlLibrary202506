@@ -30,7 +30,14 @@ namespace WpfControlLibrary202506.Applications
             string namepanel_Drawing = "ARC drawing";
             string namepanel_LayoutDrawing = "Layout Drawing";
             string namepanel_Model = "Modeling";
-            application.CreateRibbonTab(nametab);
+
+            try
+            {
+                application.CreateRibbonTab(nametab);
+            }
+            catch { }
+
+            //application.CreateRibbonTab(nametab);
 
             //Creating the bitimages
             BitmapSource bt1image = BitmapFrame.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("WpfControlLibrary202506.Resources.MoveTextDimensions-32.png"));
