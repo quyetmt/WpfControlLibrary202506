@@ -21,7 +21,7 @@ using System.Windows.Controls;
 
 namespace WpfControlLibrary202506.Applications
 {
-    internal class qmt : IExternalApplication
+    public class qmt : IExternalApplication
     {
         public Result OnStartup(UIControlledApplication application)
         {
