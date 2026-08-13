@@ -44,7 +44,7 @@ namespace WpfControlLibrary202506.Commands
 {
     [Transaction(TransactionMode.Manual)]
     [Regeneration(RegenerationOption.Manual)]
-    internal class TestCodes : IExternalCommand
+    public class TestCodes : IExternalCommand
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
