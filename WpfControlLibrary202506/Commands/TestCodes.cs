@@ -66,24 +66,20 @@ namespace WpfControlLibrary202506.Commands
                     return Result.Failed;
                 }
 
-                //IList<Element> visibleLinkedElements = new FilteredElementCollector(doc, activeView.Id, link.Id)
-                //    .WhereElementIsNotElementType()
-                //    .ToList();
-
-                // Get all visible elements from linked document in active view (Revit 2027 compatible)
-                Transform linkTransform = link.GetTransform();
-
+                // Revit 2027 compatible
                 BoundingBoxXYZ viewBox = activeView.CropBox;
                 Outline viewOutline = new Outline(viewBox.Min, viewBox.Max);
 
-                BoundingBoxIntersectsFilter viewFilter = new BoundingBoxIntersectsFilter(viewOutline);
+                BoundingBoxIntersectsFilter viewFilter =
+                    new BoundingBoxIntersectsFilter(viewOutline);
 
-                IList<Element> visibleLinkedElements = new FilteredElementCollector(linkDoc)
-                    .WherePasses(viewFilter)
-                    .WhereElementIsNotElementType()
-                    .ToElements();
+                IList<Element> visibleLinkedElements =
+                    new FilteredElementCollector(linkDoc)
+                        .WherePasses(viewFilter)
+                        .WhereElementIsNotElementType()
+                        .ToElements();
 
-                //TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {visibleLinkedElements.Count}");
+                TaskDialog.Show("Info", $"Visible linked elements: {visibleLinkedElements.Count}");
 
 
                 using (Transaction tran = new Transaction(doc, "Creating Formworks"))
