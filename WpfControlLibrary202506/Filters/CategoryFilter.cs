@@ -19,7 +19,13 @@ namespace WpfControlLibrary202506.Filters
 
         public bool AllowElement(Element elem)
         {
-            return elem.Category != null && elem.Category.Id.Value == (int)_targetCategory;
+            if (elem.Category == null) return false;
+
+#if REVIT2022 || REVIT2023
+            return elem.Category.Id.IntegerValue == (int)_targetCategory;
+#else
+            return elem.Category.Id.Value == (int)_targetCategory;
+#endif
         }
 
         public bool AllowReference(Reference reference, XYZ position) => true;
