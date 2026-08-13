@@ -66,9 +66,22 @@ namespace WpfControlLibrary202506.Commands
                     return Result.Failed;
                 }
 
-                IList<Element> visibleLinkedElements = new FilteredElementCollector(doc, activeView.Id, link.Id)
+                //IList<Element> visibleLinkedElements = new FilteredElementCollector(doc, activeView.Id, link.Id)
+                //    .WhereElementIsNotElementType()
+                //    .ToList();
+
+                // Get all visible elements from linked document in active view (Revit 2027 compatible)
+                Transform linkTransform = link.GetTransform();
+
+                BoundingBoxXYZ viewBox = activeView.CropBox;
+                Outline viewOutline = new Outline(viewBox.Min, viewBox.Max);
+
+                BoundingBoxIntersectsFilter viewFilter = new BoundingBoxIntersectsFilter(viewOutline);
+
+                IList<Element> visibleLinkedElements = new FilteredElementCollector(linkDoc)
+                    .WherePasses(viewFilter)
                     .WhereElementIsNotElementType()
-                    .ToList();
+                    .ToElements();
 
                 //TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {visibleLinkedElements.Count}");
 
@@ -82,7 +95,8 @@ namespace WpfControlLibrary202506.Commands
                         List<Solid> resultSolids = new List<Solid>();
                         List<Element> otherElements = visibleLinkedElements.Where(x => x.Id != element.Id).ToList();
 
-                        var boundingBox = element.get_BoundingBox(activeView);
+                        //var boundingBox = element.get_BoundingBox(activeView);
+                        BoundingBoxXYZ boundingBox = element.get_BoundingBox(null);
                         if (boundingBox == null)
                             continue;
                         var outline = new Outline(boundingBox.Min, boundingBox.Max);
@@ -105,9 +119,15 @@ namespace WpfControlLibrary202506.Commands
                         //    filter
                         //});
 
-                        var intersectingElements = new FilteredElementCollector(linkDoc, activeView.Id)
+                        //var intersectingElements = new FilteredElementCollector(linkDoc, activeView.Id)
+                        //    .WherePasses(filter)
+                        //    .WhereElementIsNotElementType()
+                        //    .ToList();
+
+                        var intersectingElements = new FilteredElementCollector(linkDoc)
                             .WherePasses(filter)
                             .WhereElementIsNotElementType()
+                            .ToElements()
                             .ToList();
 
                         //TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {intersectingElements.Count}");
