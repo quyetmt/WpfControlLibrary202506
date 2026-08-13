@@ -39,6 +39,24 @@
   <PropertyGroup>
     <ApplicationManifest>Addin2024\WpfControlLibrary202506.addin</ApplicationManifest>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Revit2022|AnyCPU'">
+    <OutputPath>bin\Revit2022\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Revit2023|AnyCPU'">
+    <OutputPath>bin\Revit2023\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Revit2024|AnyCPU'">
+    <OutputPath>bin\Revit2024\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Revit2025|AnyCPU'">
+    <OutputPath>bin\Revit2025\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Revit2026|AnyCPU'">
+    <OutputPath>bin\Revit2026\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Revit2027|AnyCPU'">
+    <OutputPath>bin\Revit2027\</OutputPath>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Audit.NET, Version=32.2.0.0, Culture=neutral, PublicKeyToken=571d6b80b242c87e, processorArchitecture=MSIL">
       <HintPath>..\packages\Audit.NET.32.2.0\lib\net472\Audit.NET.dll</HintPath>

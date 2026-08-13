@@ -141,7 +141,7 @@ namespace WpfControlLibrary202506.Applications
         {
             try
             {
-                //TaskDialog.Show("TEST", "OnStartup called");
+                TaskDialog.Show("TEST", "OnStartup called");
                 //TaskDialog.Show("Resources",string.Join(Environment.NewLine,Assembly.GetExecutingAssembly().GetManifestResourceNames()));
 
                 //Creating tab name is qmtran
