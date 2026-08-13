@@ -7,7 +7,7 @@
 		<Description>Places the Group at Particular Point</Description>
 		<VisibilityMode>AlwaysVisible</VisibilityMode>
 		<Assembly>WpfControlLibrary202506.dll</Assembly>
-		<AddInId>04DC94C6-BBF0-4371-94F3-A39A642E6170</AddInId>
+		<AddInId>F81A879D-CB96-45B9-9653-5D2C97941D3F</AddInId>
 		<VendorId>ADSK</VendorId>
 		<VendorDescription>Tran Minh Quyet</VendorDescription>
 	</AddIn>
