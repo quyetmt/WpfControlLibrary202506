@@ -544,3 +544,7 @@ using static WpfControlLibrary202506.Commands.RequestHandler_ChangeTopBotWalls;
 
 //    return (maxZ == double.MinValue) ? 0 : maxZ;
 //}
+
+
+//Set - Location "D:\!!!Others\GitHub\WpfControlLibrary202506\WpfControlLibrary202506"
+//.\BuildAndDeploy - All.ps1

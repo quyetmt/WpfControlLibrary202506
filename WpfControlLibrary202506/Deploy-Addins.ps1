@@ -14,36 +14,38 @@ $versions = @(
 )
 
 foreach ($versionInfo in $versions) {
-    $version = $versionInfo.Version
+
+    $version     = $versionInfo.Version
     $addinFolder = $versionInfo.AddinFolder
-    
-    $sourceAddin = Join-Path $projectRoot "WpfControlLibrary202506\$addinFolder\WpfControlLibrary202506.addin"
-    $sourceDll = Join-Path $projectRoot "WpfControlLibrary202506\bin\Revit$version\WpfControlLibrary202506.dll"
+
+    # Correct paths
+    $sourceAddin = Join-Path $projectRoot "$addinFolder\WpfControlLibrary202506.addin"
+    $sourceDll   = Join-Path $projectRoot "bin\Revit$version\WpfControlLibrary202506.dll"
     $targetFolder = Join-Path $programData $version
-    
+
     Write-Host "Deploying Revit $version..." -ForegroundColor Green
-    
-    # Check if source files exist
+
+    # Check source files
     if (-not (Test-Path $sourceAddin)) {
         Write-Host "  ❌ .addin file not found: $sourceAddin" -ForegroundColor Red
         continue
     }
-    
+
     if (-not (Test-Path $sourceDll)) {
         Write-Host "  ❌ DLL file not found: $sourceDll" -ForegroundColor Red
         continue
     }
-    
-    # Create target folder if it doesn't exist
+
+    # Create target folder if needed
     if (-not (Test-Path $targetFolder)) {
         New-Item -ItemType Directory -Path $targetFolder -Force | Out-Null
-        Write-Host "  📁 Created folder: $targetFolder"
+        Write-Host "  📁 Created folder: $targetFolder" -ForegroundColor Cyan
     }
-    
+
     # Copy files
     Copy-Item -Path $sourceAddin -Destination $targetFolder -Force
-    Copy-Item -Path $sourceDll -Destination $targetFolder -Force
-    
+    Copy-Item -Path $sourceDll   -Destination $targetFolder -Force
+
     Write-Host "  ✅ Deployed to: $targetFolder" -ForegroundColor Green
 }
 
