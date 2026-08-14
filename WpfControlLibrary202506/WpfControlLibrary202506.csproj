@@ -380,10 +380,16 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <None Include="Addin2022\WpfControlLibrary202506.addin" />
     <None Include="Addin2024\WpfControlLibrary202506.addin">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="Addin2025\WpfControlLibrary202506.addin" />
+    <None Include="Addin2026\WpfControlLibrary202506.addin" />
+    <None Include="Addin2027\WpfControlLibrary202506.addin" />
     <None Include="app.config" />
+    <None Include="BuildAndDeploy-All.ps1" />
+    <None Include="Deploy-Addins.ps1" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
