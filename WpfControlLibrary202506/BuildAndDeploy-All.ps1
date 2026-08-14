@@ -198,3 +198,5 @@ Write-Host "====================================================================
 if ($BuildOnly -or $DeployOnly) {
     Read-Host "Press any key to exit"
 }
+
+cd /d "D:\!!!Others\GitHub\WpfControlLibrary202506\WpfControlLibrary202506" && AutoBuildAndDeploy.bat
