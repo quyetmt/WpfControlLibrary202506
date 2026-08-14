@@ -48,12 +48,3 @@ foreach ($versionInfo in $versions) {
 }
 
 Write-Host "`n✨ Deployment completed! Restart Revit to load the add-ins." -ForegroundColor Yellow
-
-Visual Studio → Chọn Revit2022 config → Build
-Visual Studio → Chọn Revit2024 config → Build
-Visual Studio → Chọn Revit2025 config → Build
-Visual Studio → Chọn Revit2026 config → Build
-Visual Studio → Chọn Revit2027 config → Build
-
-cd "D:\!!!Others\GitHub\WpfControlLibrary202506"
-.\Deploy-Addins.ps1
