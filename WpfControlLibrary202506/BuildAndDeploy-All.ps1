@@ -189,3 +189,7 @@ Write-Host "Finished." -ForegroundColor $successColor
 if ($BuildOnly -or $DeployOnly) {
     Read-Host "Press Enter to exit"
 }
+
+
+Set-Location "D:\!!!Others\GitHub\WpfControlLibrary202506\WpfControlLibrary202506"
+.\BuildAndDeploy-All.ps1
