@@ -1,0 +1,120 @@
+﻿<Window x:Class="WpfControlLibrary202506.Windows.ConvertToFamily"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:WpfControlLibrary202506.Windows"
+             mc:Ignorable="d" 
+             d:DesignHeight="250" d:DesignWidth="600"
+        Title="Convert Model In-Place To Family" Height="225" Width="600"
+        MinWidth="400" MinHeight="250"
+        WindowStartupLocation="CenterScreen"
+        FontWeight="Bold" Foreground="Blue"
+        >
+
+    <Grid>
+        <GroupBox
+            BorderBrush="Gray"
+            Margin="5,0,5,50"
+            Header="Input"
+            FontWeight="Bold" Foreground="Blue"
+            />
+
+        <StackPanel
+            VerticalAlignment="Top"
+            Orientation="Vertical"
+            Margin="10,15,10,10"
+            Width="150"
+            HorizontalAlignment="Left"
+            >
+            <Label
+                Content="1. Pick Model In-Place :"
+                Margin="0,0,0,0"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
+                />
+
+            <Label
+                Content="2. Name of Family :"
+                Margin="0,5,0,0"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
+                />
+
+            <Label
+                Content="3. Category of Family :"
+                Margin="0,5,0,0"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
+                />
+
+            <Label
+                Content="4. Material of Family :"
+                Margin="0,5,0,0"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
+                />
+
+        </StackPanel>
+
+        <StackPanel
+            VerticalAlignment="Top"
+            Orientation="Vertical"
+            Margin="160,15,12.5,5"
+            >
+            <Button x:Name="pickElements"
+                Content="Pick Model In-Place" 
+                Margin="0,0,0,0"
+                FontWeight="Bold" Foreground="Red"
+                VerticalContentAlignment="Center"
+                Height="30" Click="Button_Click"
+                />
+
+            <TextBox
+                x:Name="txtFamilyName"
+                Margin="0,5,0,0"
+                FontWeight="Bold" Foreground="Black"
+                Height="30"
+                VerticalContentAlignment="Center" TextChanged="txtFamilyName_TextChanged"
+                />
+
+            <ComboBox x:Name="selectFamilyTemplate" 
+                Margin="0,5,0,0"
+                Height="30"
+                VerticalContentAlignment="Center" SelectionChanged="selectFamilyTemplate_SelectionChanged"
+                />
+
+            <ComboBox 
+                Margin="0,5,0,0"
+                Height="30"
+                VerticalContentAlignment="Center"
+                />
+
+        </StackPanel>
+
+        <StackPanel
+            VerticalAlignment="Bottom"
+            HorizontalAlignment="Right"
+            Orientation="Vertical"
+            Margin="10,5,7.5,7.5"
+            >
+            <Button
+                Content="Apply" 
+                Margin="0,0,112,-30"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Right"
+                Width="105" Height="30"
+                VerticalContentAlignment="Center" Click="Button_Click_Apply"
+                />
+            <Button
+                Content="Cancel" 
+                Margin="0,0,0,0"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Right"
+                Width="105" Height="30"
+                VerticalContentAlignment="Center" Click="Button_Click_Cancel"
+                />
+
+        </StackPanel>
+    </Grid>
+</Window>
