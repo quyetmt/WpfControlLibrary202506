@@ -1,4 +1,5 @@
-﻿using Audit.Core;
+﻿using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
+using Audit.Core;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
@@ -318,17 +319,86 @@ namespace WpfControlLibrary202506.Commands
 
         private XYZ GetGridIntersection(Grid grid1, Grid grid2)
         {
-            Curve c1 = grid1.Curve;
-            Curve c2 = grid2.Curve;
+            Curve curve1 = grid1.Curve;
+            Curve curve2 = grid2.Curve;
 
-            IntersectionResultArray results = c1.Intersect(c2, CurveIntersectResultOption.Simple);
+            if (curve1 == null || curve2 == null)
+                return null;
 
-            if (results != null && results.Size > 0)
+            if (curve1 is Line line1 && curve2 is Line line2)
             {
-                return results.get_Item(0).XYZPoint;
+                XYZ p1 = line1.GetEndPoint(0);
+                XYZ p2 = line1.GetEndPoint(1);
+
+                XYZ q1 = line2.GetEndPoint(0);
+                XYZ q2 = line2.GetEndPoint(1);
+
+                double x1 = p1.X;
+                double y1 = p1.Y;
+
+                double x2 = p2.X;
+                double y2 = p2.Y;
+
+                double x3 = q1.X;
+                double y3 = q1.Y;
+
+                double x4 = q2.X;
+                double y4 = q2.Y;
+
+                double denominator =
+                    (x1 - x2) * (y3 - y4) -
+                    (y1 - y2) * (x3 - x4);
+
+                // Parallel lines
+                if (Math.Abs(denominator) < 1e-9)
+                    return null;
+
+                double determinant1 =
+                    x1 * y2 - y1 * x2;
+
+                double determinant2 =
+                    x3 * y4 - y3 * x4;
+
+                double x =
+                    (determinant1 * (x3 - x4) -
+                     (x1 - x2) * determinant2)
+                    / denominator;
+
+                double y =
+                    (determinant1 * (y3 - y4) -
+                     (y1 - y2) * determinant2)
+                    / denominator;
+
+                double z = p1.Z;
+
+                XYZ intersection = new XYZ(x, y, z);
+
+                if (!IsPointOnLineSegment(intersection, p1, p2))
+                    return null;
+
+                if (!IsPointOnLineSegment(intersection, q1, q2))
+                    return null;
+
+                return intersection;
             }
 
             return null;
+        }
+
+        private bool IsPointOnLineSegment(XYZ point, XYZ start, XYZ end)
+        {
+            const double tolerance = 1e-6;
+
+            double minX = Math.Min(start.X, end.X) - tolerance;
+            double maxX = Math.Max(start.X, end.X) + tolerance;
+
+            double minY = Math.Min(start.Y, end.Y) - tolerance;
+            double maxY = Math.Max(start.Y, end.Y) + tolerance;
+
+            return point.X >= minX &&
+                   point.X <= maxX &&
+                   point.Y >= minY &&
+                   point.Y <= maxY;
         }
 
         private double GetSignedDistanceToGrid(Grid grid, XYZ point)
