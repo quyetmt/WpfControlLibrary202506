@@ -44,7 +44,7 @@ $manifest = @"
   <AddIn Type="Application">
     <Name>QMT ARC Tools</Name>
     <Assembly>$destinationAssembly</Assembly>
-    <AddInId>$addInId</AddInId>
+    <ClientId>$addInId</ClientId>
     <FullClassName>WpfControlLibrary202506.Applications.qmt</FullClassName>
     <VendorId>QMT1994</VendorId>
     <VendorDescription>Tran Minh Quyet</VendorDescription>

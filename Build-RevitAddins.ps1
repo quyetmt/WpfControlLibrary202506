@@ -122,6 +122,12 @@ foreach ($version in $RevitVersion) {
     }
 
     $escapedAssemblyPath = [System.Security.SecurityElement]::Escape($deployedAssembly)
+    $addInIdentity = if ($version -eq 2027) {
+        "<ClientId>$($addInIds[$version])</ClientId>"
+    }
+    else {
+        "<AddInId>$($addInIds[$version])</AddInId>"
+    }
     $manifest = @"
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <RevitAddIns>
@@ -132,7 +138,7 @@ foreach ($version in $RevitVersion) {
     <Description>Revit Add-in for ARC Drawing Tools</Description>
     <VisibilityMode>AlwaysVisible</VisibilityMode>
     <Assembly>$escapedAssemblyPath</Assembly>
-    <AddInId>$($addInIds[$version])</AddInId>
+    $addInIdentity
     <VendorId>QMT1994</VendorId>
     <VendorDescription>Tran Minh Quyet</VendorDescription>
   </AddIn>
