@@ -41,6 +41,14 @@ foreach ($version in $RevitVersion) {
         Join-Path $OutputRoot "Revit$version"
     }
     $buildOutputProperty = $buildOutputDirectory + [System.IO.Path]::DirectorySeparatorChar
+    $intermediateRoot = if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
+        Join-Path $repoRoot 'artifacts\obj'
+    }
+    else {
+        Join-Path $OutputRoot 'obj'
+    }
+    $buildIntermediateDirectory = Join-Path $intermediateRoot "Revit$version"
+    $buildIntermediateProperty = $buildIntermediateDirectory + [System.IO.Path]::DirectorySeparatorChar
 
     # TargetFramework changes with the Revit configuration, so force the assets file to refresh for each target.
     & dotnet restore $($target.Project) --configfile (Join-Path $repoRoot 'NuGet.Config') --property:Configuration=$($target.Configuration) --force
@@ -49,7 +57,7 @@ foreach ($version in $RevitVersion) {
     }
 
     Write-Host "Building Revit $version ($($target.Configuration))..."
-    & dotnet build $($target.Project) --no-restore --configuration $($target.Configuration) --property:Platform=x64 --property:OutputPath=$buildOutputProperty --verbosity:minimal
+    & dotnet build $($target.Project) --no-restore --configuration $($target.Configuration) --property:Platform=x64 --property:OutputPath=$buildOutputProperty --property:IntermediateOutputPath=$buildIntermediateProperty --verbosity:minimal
     if ($LASTEXITCODE -ne 0) {
         throw "Build failed for Revit $version."
     }
