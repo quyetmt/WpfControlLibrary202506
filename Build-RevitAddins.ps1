@@ -3,7 +3,10 @@ param(
     [ValidateSet(2022, 2024, 2025, 2026, 2027)]
     [int[]]$RevitVersion = @(2022, 2024, 2025, 2026, 2027),
 
-    [switch]$BuildOnly
+    [switch]$BuildOnly,
+
+    # Optional output directory. Useful for CI or when the default bin folder is locked by another process.
+    [string]$OutputRoot
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,11 +17,11 @@ $legacyProject = Join-Path $repoRoot 'WpfControlLibrary202506\WpfControlLibrary2
 $modernProject = Join-Path $repoRoot 'WpfControlLibrary202506_2027\WpfControlLibrary202506_2027.csproj'
 
 $targets = @{
-    2022 = @{ Project = $legacyProject; Configuration = 'Revit2022'; Output = 'WpfControlLibrary202506\bin\x64\Revit2022\WpfControlLibrary202506.dll' }
-    2024 = @{ Project = $legacyProject; Configuration = 'Revit2024'; Output = 'WpfControlLibrary202506\bin\x64\Revit2024\WpfControlLibrary202506.dll' }
-    2025 = @{ Project = $modernProject; Configuration = 'Revit2025'; Output = 'WpfControlLibrary202506_2027\bin\Revit2025\WpfControlLibrary202506.dll' }
-    2026 = @{ Project = $modernProject; Configuration = 'Revit2026'; Output = 'WpfControlLibrary202506_2027\bin\Revit2026\WpfControlLibrary202506.dll' }
-    2027 = @{ Project = $modernProject; Configuration = 'Revit2027'; Output = 'WpfControlLibrary202506_2027\bin\Revit2027\WpfControlLibrary202506.dll' }
+    2022 = @{ Project = $legacyProject; Configuration = 'Revit2022' }
+    2024 = @{ Project = $legacyProject; Configuration = 'Revit2024' }
+    2025 = @{ Project = $modernProject; Configuration = 'Revit2025' }
+    2026 = @{ Project = $modernProject; Configuration = 'Revit2026' }
+    2027 = @{ Project = $modernProject; Configuration = 'Revit2027' }
 }
 
 foreach ($version in $RevitVersion) {
@@ -30,6 +33,15 @@ foreach ($version in $RevitVersion) {
 
 foreach ($version in $RevitVersion) {
     $target = $targets[$version]
+    $projectDirectory = Split-Path -Parent $target.Project
+    $buildOutputDirectory = if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
+        Join-Path $projectDirectory (Join-Path 'bin' $target.Configuration)
+    }
+    else {
+        Join-Path $OutputRoot "Revit$version"
+    }
+    $buildOutputProperty = $buildOutputDirectory + [System.IO.Path]::DirectorySeparatorChar
+
     # TargetFramework changes with the Revit configuration, so force the assets file to refresh for each target.
     & dotnet restore $($target.Project) --configfile (Join-Path $repoRoot 'NuGet.Config') --property:Configuration=$($target.Configuration) --force
     if ($LASTEXITCODE -ne 0) {
@@ -37,12 +49,12 @@ foreach ($version in $RevitVersion) {
     }
 
     Write-Host "Building Revit $version ($($target.Configuration))..."
-    & dotnet build $($target.Project) --no-restore --configuration $($target.Configuration) --property:Platform=x64 --verbosity:minimal
+    & dotnet build $($target.Project) --no-restore --configuration $($target.Configuration) --property:Platform=x64 --property:OutputPath=$buildOutputProperty --verbosity:minimal
     if ($LASTEXITCODE -ne 0) {
         throw "Build failed for Revit $version."
     }
 
-    $sourceAssembly = Join-Path $repoRoot $target.Output
+    $sourceAssembly = Join-Path $buildOutputDirectory $assemblyName
     if (-not (Test-Path -LiteralPath $sourceAssembly)) {
         throw "Build completed but the expected assembly was not produced: '$sourceAssembly'."
     }
@@ -57,6 +69,12 @@ foreach ($version in $RevitVersion) {
     $deployedAssembly = Join-Path $addinsDirectory $assemblyName
     Copy-Item -LiteralPath $sourceAssembly -Destination $deployedAssembly -Force
     Unblock-File -LiteralPath $deployedAssembly -ErrorAction SilentlyContinue
+
+    # .NET 8/10 add-ins carry a dependency manifest. Revit does not need one for net48.
+    $sourceDepsFile = Join-Path $buildOutputDirectory 'WpfControlLibrary202506.deps.json'
+    if (Test-Path -LiteralPath $sourceDepsFile) {
+        Copy-Item -LiteralPath $sourceDepsFile -Destination (Join-Path $addinsDirectory 'WpfControlLibrary202506.deps.json') -Force
+    }
 
     $escapedAssemblyPath = [System.Security.SecurityElement]::Escape($deployedAssembly)
     $manifest = @"
