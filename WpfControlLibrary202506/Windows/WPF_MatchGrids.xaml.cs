@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.UI;
+using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +19,6 @@ using Autodesk.Revit.DB;
 using System.Data;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using Microsoft.Azure.Cosmos.Linq;
 
 namespace WpfControlLibrary202506.Windows
 {

@@ -1,47 +1,53 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Revit 2025/2026 host .NET 8; Revit 2027 hosts .NET 10. -->
+    <TargetFramework Condition="'$(Configuration)' == 'Revit2025' Or '$(Configuration)' == 'Revit2026'">net8.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
 
-    <Configurations>Debug;Release;Revit2022;Revit2024;Revit2025;Revit2026;Revit2027</Configurations>
+    <Configurations>Debug;Release;Revit2025;Revit2026;Revit2027</Configurations>
     <Platforms>AnyCPU;x64</Platforms>
 
     <PlatformTarget>x64</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
 
     <Nullable>disable</Nullable>
-<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyName>WpfControlLibrary202506</AssemblyName>
+    <RootNamespace>WpfControlLibrary202506</RootNamespace>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <RevitApiVersion>2027</RevitApiVersion>
+    <!-- Avoid MSBuild's obsolete Windows 7 SDK lookup for a desktop-only WPF add-in. -->
+    <TargetPlatformMoniker>Windows,Version=7.0</TargetPlatformMoniker>
+    <TargetPlatformDisplayName>Windows</TargetPlatformDisplayName>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2025'">
+    <RevitApiVersion>2025</RevitApiVersion>
+    <DefineConstants>$(DefineConstants);REVIT2025</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2026'">
+    <RevitApiVersion>2026</RevitApiVersion>
+    <DefineConstants>$(DefineConstants);REVIT2026</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2027'">
+    <DefineConstants>$(DefineConstants);REVIT2027</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
 
-    <!-- Revit 2027 -->
     <Reference Include="RevitAPI">
-      <HintPath>C:\Program Files\Autodesk\Revit 2027\RevitAPI.dll</HintPath>
+      <HintPath>C:\Program Files\Autodesk\Revit $(RevitApiVersion)\RevitAPI.dll</HintPath>
       <Private>false</Private>
     </Reference>
 
     <Reference Include="RevitAPIUI">
-      <HintPath>C:\Program Files\Autodesk\Revit 2027\RevitAPIUI.dll</HintPath>
+      <HintPath>C:\Program Files\Autodesk\Revit $(RevitApiVersion)\RevitAPIUI.dll</HintPath>
       <Private>false</Private>
     </Reference>
-
-  </ItemGroup>
-
-  <ItemGroup>
-
-    <!-- Existing packages used by the source code -->
-    <PackageReference Include="Audit.NET" Version="32.2.0" />
-
-    <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.62.1" />
-
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
-
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-
-    <PackageReference Include="Prism.Wpf" Version="9.0.537" />
 
   </ItemGroup>
 
@@ -56,6 +62,10 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\*.png" />
   </ItemGroup>
 
   <ItemGroup>

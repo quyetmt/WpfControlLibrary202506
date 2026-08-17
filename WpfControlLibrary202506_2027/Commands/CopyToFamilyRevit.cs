@@ -1,13 +1,9 @@
-﻿using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
-using Audit.Core;
+using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
-using Azure;
-using Microsoft.Azure.Cosmos.Linq;
-using Microsoft.Azure.Documents;
 using System;
 using System.Collections;
 using System.Collections.Generic;

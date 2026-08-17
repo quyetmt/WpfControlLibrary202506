@@ -1,6 +1,5 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using Microsoft.Azure.Cosmos.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;

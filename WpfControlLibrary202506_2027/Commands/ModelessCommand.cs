@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -12,7 +12,6 @@ using WpfControlLibrary202506.Windows;
 using Autodesk.Revit.UI.Selection;
 using Autodesk.Revit.Attributes;
 using WpfControlLibrary202506.Filters;
-using Azure;
 using System.Windows.Media;
 //using Application = Autodesk.Revit.ApplicationServices.Application;
 

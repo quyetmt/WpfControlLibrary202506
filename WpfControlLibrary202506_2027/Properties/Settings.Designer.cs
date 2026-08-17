@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace WpfControlLibrary202506_2027.Properties {
+namespace WpfControlLibrary202506.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
