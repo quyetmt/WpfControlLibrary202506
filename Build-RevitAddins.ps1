@@ -5,6 +5,10 @@ param(
 
     [switch]$BuildOnly,
 
+    # Reuse the existing project assets file. Useful in restricted/offline
+    # environments where dotnet restore cannot read the user NuGet settings.
+    [switch]$SkipRestore,
+
     # Optional output directory. Useful for CI or when the default bin folder is locked by another process.
     [string]$OutputRoot
 )
@@ -22,6 +26,16 @@ $targets = @{
     2025 = @{ Project = $modernProject; Configuration = 'Revit2025' }
     2026 = @{ Project = $modernProject; Configuration = 'Revit2026' }
     2027 = @{ Project = $modernProject; Configuration = 'Revit2027' }
+}
+
+# Revit 2027 has its own add-in registration so an earlier failed load cannot
+# remain associated with the registrations used by the other Revit versions.
+$addInIds = @{
+    2022 = 'F81A879D-CB96-45B9-9653-5D2C97941D3F'
+    2024 = 'F81A879D-CB96-45B9-9653-5D2C97941D3F'
+    2025 = 'F81A879D-CB96-45B9-9653-5D2C97941D3F'
+    2026 = 'F81A879D-CB96-45B9-9653-5D2C97941D3F'
+    2027 = 'B0D06417-D657-4FB8-9903-3E8FE1C2D76B'
 }
 
 foreach ($version in $RevitVersion) {
@@ -51,9 +65,24 @@ foreach ($version in $RevitVersion) {
     $buildIntermediateProperty = $buildIntermediateDirectory + [System.IO.Path]::DirectorySeparatorChar
 
     # TargetFramework changes with the Revit configuration, so force the assets file to refresh for each target.
-    & dotnet restore $($target.Project) --configfile (Join-Path $repoRoot 'NuGet.Config') --property:Configuration=$($target.Configuration) --force
-    if ($LASTEXITCODE -ne 0) {
-        throw "Restore failed for the Revit $version add-in project."
+    if (-not $SkipRestore) {
+        # Keep NuGet's per-user configuration lookup inside the repository's
+        # artifacts directory. The repository supplies its own NuGet.Config and
+        # has no package dependencies, so this is also safe for offline builds.
+        $restoreAppData = Join-Path $repoRoot 'artifacts\dotnet-appdata'
+        New-Item -ItemType Directory -Force -Path $restoreAppData | Out-Null
+        $previousAppData = $env:APPDATA
+        try {
+            $env:APPDATA = $restoreAppData
+            & dotnet restore $($target.Project) --configfile (Join-Path $repoRoot 'NuGet.Config') --property:Configuration=$($target.Configuration) --force
+            $restoreExitCode = $LASTEXITCODE
+        }
+        finally {
+            $env:APPDATA = $previousAppData
+        }
+        if ($restoreExitCode -ne 0) {
+            throw "Restore failed for the Revit $version add-in project."
+        }
     }
 
     Write-Host "Building Revit $version ($($target.Configuration))..."
@@ -71,7 +100,15 @@ foreach ($version in $RevitVersion) {
         continue
     }
 
-    $addinsDirectory = Join-Path $env:APPDATA "Autodesk\Revit\Addins\$version"
+    $addinsRoot = Join-Path $env:APPDATA "Autodesk\Revit\Addins\$version"
+    # Use a dedicated folder for the .NET 10 deployment and keep the manifest
+    # in Revit's scanned per-user add-in root.
+    $addinsDirectory = if ($version -eq 2027) {
+        Join-Path $addinsRoot 'WpfControlLibrary202506'
+    }
+    else {
+        $addinsRoot
+    }
     New-Item -ItemType Directory -Force -Path $addinsDirectory | Out-Null
 
     $deployedAssembly = Join-Path $addinsDirectory $assemblyName
@@ -95,13 +132,13 @@ foreach ($version in $RevitVersion) {
     <Description>Revit Add-in for ARC Drawing Tools</Description>
     <VisibilityMode>AlwaysVisible</VisibilityMode>
     <Assembly>$escapedAssemblyPath</Assembly>
-    <AddInId>F81A879D-CB96-45B9-9653-5D2C97941D3F</AddInId>
+    <AddInId>$($addInIds[$version])</AddInId>
     <VendorId>QMT1994</VendorId>
     <VendorDescription>Tran Minh Quyet</VendorDescription>
   </AddIn>
 </RevitAddIns>
 "@
-    $manifestPath = Join-Path $addinsDirectory 'WpfControlLibrary202506.addin'
+    $manifestPath = Join-Path $addinsRoot 'WpfControlLibrary202506.addin'
     [System.IO.File]::WriteAllText($manifestPath, $manifest, [System.Text.UTF8Encoding]::new($false))
     Write-Host "Installed Revit $version add-in to '$addinsDirectory'."
 }
