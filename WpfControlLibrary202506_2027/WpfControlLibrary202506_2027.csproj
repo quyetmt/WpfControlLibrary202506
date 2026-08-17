@@ -1,14 +1,27 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
+
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+
     <EnableDefaultPageItems>true</EnableDefaultPageItems>
+
     <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+
     <Nullable>disable</Nullable>
+
+    <!-- Project already contains AssemblyInfo.cs -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
   </PropertyGroup>
 
   <ItemGroup>
+
+    <!-- Revit 2027 -->
     <Reference Include="RevitAPI">
       <HintPath>C:\Program Files\Autodesk\Revit 2027\RevitAPI.dll</HintPath>
       <Private>false</Private>
@@ -18,6 +31,21 @@
       <HintPath>C:\Program Files\Autodesk\Revit 2027\RevitAPIUI.dll</HintPath>
       <Private>false</Private>
     </Reference>
+
+  </ItemGroup>
+
+  <ItemGroup>
+
+    <!-- Existing packages used by the source code -->
+    <PackageReference Include="Audit.NET"
+                      Version="32.2.0" />
+
+    <PackageReference Include="Microsoft.Azure.Cosmos"
+                      Version="3.62.1" />
+
+    <PackageReference Include="Prism.Wpf"
+                      Version="9.0.537" />
+
   </ItemGroup>
 
 </Project>
