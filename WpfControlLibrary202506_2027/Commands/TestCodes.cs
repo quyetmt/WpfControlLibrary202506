@@ -1,4 +1,5 @@
-﻿using Audit.Core;
+﻿using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
+using Audit.Core;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
@@ -17,7 +18,6 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection.Emit;
 using System.Runtime.InteropServices;
-using System.Runtime.Remoting.Metadata.W3cXsd2001;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -62,7 +62,7 @@ namespace WpfControlLibrary202506.Commands
 
                 if (linkDoc == null)
                 {
-                    TaskDialog.Show("Error", "Linked document is not loaded.");
+                    RevitTaskDialog.Show("Error", "Linked document is not loaded.");
                     return Result.Failed;
                 }
 
@@ -79,7 +79,7 @@ namespace WpfControlLibrary202506.Commands
                         .WhereElementIsNotElementType()
                         .ToElements();
 
-                TaskDialog.Show("Info", $"Visible linked elements: {visibleLinkedElements.Count}");
+                RevitTaskDialog.Show("Info", $"Visible linked elements: {visibleLinkedElements.Count}");
 
 
                 using (Transaction tran = new Transaction(doc, "Creating Formworks"))
@@ -126,7 +126,7 @@ namespace WpfControlLibrary202506.Commands
                             .ToElements()
                             .ToList();
 
-                        //TaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {intersectingElements.Count}");
+                        //RevitTaskDialog.Show("Visible Elements", $"Number of visible elements in the link: {intersectingElements.Count}");
 
                         foreach (Element intersect in intersectingElements)
                         {
@@ -182,7 +182,7 @@ namespace WpfControlLibrary202506.Commands
                             continue;
                         }
 
-                        //TaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
+                        //RevitTaskDialog.Show("Union Solid", $"Union solid created with {faces.Count} faces.");
                     }
 
 
@@ -612,3 +612,6 @@ namespace WpfControlLibrary202506.Commands
         //}
     }
 }
+
+
+

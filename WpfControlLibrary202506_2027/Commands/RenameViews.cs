@@ -1,4 +1,5 @@
-﻿using Audit.Core;
+﻿using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
+using Audit.Core;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
@@ -57,7 +58,7 @@ namespace WpfControlLibrary202506.Commands
 
                     if (selectedIds.Count == 0)
                     {
-                        TaskDialog.Show("Rename Views", "Please select one or more views in Project Browser.");
+                        RevitTaskDialog.Show("Rename Views", "Please select one or more views in Project Browser.");
                         return Result.Cancelled;
                     }
 
@@ -114,7 +115,7 @@ namespace WpfControlLibrary202506.Commands
                             }
                         }
                     }
-                    TaskDialog.Show("Selected View", "Finished renaming views.");
+                    RevitTaskDialog.Show("Selected View", "Finished renaming views.");
 
                     tran.Commit();
                 }
@@ -129,3 +130,6 @@ namespace WpfControlLibrary202506.Commands
         }
     }
 }
+
+
+

@@ -99,7 +99,7 @@ namespace WpfControlLibrary202506.Commands
                             Category category = elem.Category;
 
                             list_Elements.Add(elem);
-                            //TaskDialog.Show("Element Name", $"Id: {elem.Id}\nName: {elem.Name}");
+                            //RevitTaskDialog.Show("Element Name", $"Id: {elem.Id}\nName: {elem.Name}");
                         }
 
                         tran.Commit();
@@ -240,7 +240,7 @@ namespace WpfControlLibrary202506.Commands
 
                                         //if (offsetX == 0 && offsetY == 0)
                                         //{
-                                        //    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetX:F2} mm\nOffset Y: {offsetY:F2} mm");
+                                        //    //RevitTaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetX:F2} mm\nOffset Y: {offsetY:F2} mm");
                                         //    continue; // Skip moving the element if it's already at the intersection
                                         //}
                                         //if (offsetX != 0 && offsetY != 0 && offsetX <= max_Distance && offsetY <= max_Distance && offsetX >= min_Distance && offsetY >= min_Distance)
@@ -256,7 +256,7 @@ namespace WpfControlLibrary202506.Commands
                                         //    ele.LookupParameter(modifyLocation_X.ToString())?.Set(offsetX);
                                         //    ele.LookupParameter(modifyLocation_Y.ToString())?.Set(-offsetY);
 
-                                        //    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
+                                        //    //RevitTaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
                                         //}
                                         //if (offsetX != 0 && offsetY == 0 && offsetX <= max_Distance && offsetX >= min_Distance)
                                         //{
@@ -267,7 +267,7 @@ namespace WpfControlLibrary202506.Commands
                                         //    // Convert the offsets from internal units (feet) to millimeters
                                         //    double offsetXmm = UnitUtils.ConvertFromInternalUnits(offsetX, UnitTypeId.Millimeters);
                                         //    ele.LookupParameter(modifyLocation_X.ToString())?.Set(offsetX);
-                                        //    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {0:F2} mm");
+                                        //    //RevitTaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {0:F2} mm");
                                         //}
                                         //if (offsetX == 0 && offsetY != 0 && offsetY <= max_Distance && offsetY >= min_Distance)
                                         //{
@@ -278,7 +278,7 @@ namespace WpfControlLibrary202506.Commands
                                         //    // Convert the offsets from internal units (feet) to millimeters
                                         //    double offsetYmm = UnitUtils.ConvertFromInternalUnits(offsetY, UnitTypeId.Millimeters);
                                         //    ele.LookupParameter(modifyLocation_Y.ToString())?.Set(-offsetY);
-                                        //    //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {0:F2} mm\nOffset Y: {offsetYmm:F2} mm");
+                                        //    //RevitTaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {0:F2} mm\nOffset Y: {offsetYmm:F2} mm");
                                         //}
 
                                         //XYZ targetPoint = new XYZ(new_TargetPoint.X, new_TargetPoint.Y, currentPoint.Z);
@@ -294,20 +294,20 @@ namespace WpfControlLibrary202506.Commands
 
 
 
-                                        //TaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
+                                        //RevitTaskDialog.Show("Offset Information", $"Element: {ele.Name}\nOffset X: {offsetXmm:F2} mm\nOffset Y: {offsetYmm:F2} mm");
 
                                         //string gridX = closestGridX?.Name;
                                         //string gridY = closestGridY?.Name;
 
-                                        //TaskDialog.Show("Closest Grids", $"Element: {ele.Name}\nGrid X: {gridX}\nGrid Y: {gridY}");
-                                        //TaskDialog.Show("Element Location", $"Element: {ele.Name}\nLocation Point: {p.X}, {p.Y}, {p.Z}");
+                                        //RevitTaskDialog.Show("Closest Grids", $"Element: {ele.Name}\nGrid X: {gridX}\nGrid Y: {gridY}");
+                                        //RevitTaskDialog.Show("Element Location", $"Element: {ele.Name}\nLocation Point: {p.X}, {p.Y}, {p.Z}");
                                     }
                                 }
                             }
                         }
                         catch (Exception ex)
                         {
-                            TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
+                            RevitTaskDialog.Show("Error", $"An error occurred: {ex.Message}");
                         }
 
                         tran.Commit();
@@ -321,14 +321,9 @@ namespace WpfControlLibrary202506.Commands
             Curve c1 = grid1.Curve;
             Curve c2 = grid2.Curve;
 
-            IntersectionResultArray results;
+            IntersectionResultArray results = c1.Intersect(c2, CurveIntersectResultOption.Simple);
 
-            SetComparisonResult result =
-                c1.Intersect(c2, out results);
-
-            if (result == SetComparisonResult.Overlap &&
-                results != null &&
-                results.Size > 0)
+            if (results != null && results.Size > 0)
             {
                 return results.get_Item(0).XYZPoint;
             }
@@ -433,3 +428,6 @@ namespace WpfControlLibrary202506.Commands
         }
     }
  }
+
+
+

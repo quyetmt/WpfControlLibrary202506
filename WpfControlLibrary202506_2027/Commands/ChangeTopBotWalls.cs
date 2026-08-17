@@ -1,4 +1,5 @@
-﻿using Audit.Core;
+﻿using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
+using Audit.Core;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
@@ -334,17 +335,17 @@ namespace WpfControlLibrary202506.Commands
                                                             }
                                                         }
 
-                                                        //TaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
+                                                        //RevitTaskDialog.Show("Floors Found", $"Floors at {topConstraintName} on {SelectedWorksetFloor.Name}: {floors.Count}");
                                                     }
                                                 }
                                                 else
                                                 {
-                                                    TaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Top Constraint level not found.");
+                                                    RevitTaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Top Constraint level not found.");
                                                 }
                                             }
                                             catch
                                             {
-                                                //TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Top");
+                                                //RevitTaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Top");
                                                 listId_Top.Add(wall.Id);
                                             }
                                         }
@@ -435,7 +436,7 @@ namespace WpfControlLibrary202506.Commands
                                                             //    .WhereElementIsNotElementType()
                                                             //    .ToElements();
 
-                                                            //TaskDialog.Show("Notes test", elesIntersect.Count().ToString());
+                                                            //RevitTaskDialog.Show("Notes test", elesIntersect.Count().ToString());
 
                                                             if (elesIntersect == null || elesIntersect.Count() == 0)
                                                             {
@@ -484,7 +485,7 @@ namespace WpfControlLibrary202506.Commands
                                                                 {
                                                                     double thickness = GetFloorTopElevationByGeometry(floor) - minTopElevation;
                                                                     double thickness_Mil = Math.Round(UnitUtils.ConvertFromInternalUnits(thickness, UnitTypeId.Millimeters));
-                                                                    //TaskDialog.Show("Notes Test", thickness_Mil.ToString());
+                                                                    //RevitTaskDialog.Show("Notes Test", thickness_Mil.ToString());
                                                                     double thickness_Ft = thickness_Mil / 304.8;
 
                                                                     double _thickness = GetFloorBottomElevationGeometry(floor) - minTopElevation;
@@ -552,12 +553,12 @@ namespace WpfControlLibrary202506.Commands
                                                 }
                                                 else
                                                 {
-                                                    TaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Base Constraint level not found.");
+                                                    RevitTaskDialog.Show("Notes", "Id: " + wall.Id.ToString() + " have Base Constraint level not found.");
                                                 }
                                             }
                                             catch
                                             {
-                                                //TaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Bottom");
+                                                //RevitTaskDialog.Show("Error", "Id: " + wall.Id.ToString() + " does not intersect with the floors at Bottom");
                                                 listId_Bottom.Add(wall.Id);
                                             }
                                         }
@@ -575,7 +576,7 @@ namespace WpfControlLibrary202506.Commands
                             Solid wallSolid = GetSolid(wall);
                             if (wallSolid == null)
                             {
-                                TaskDialog.Show("Error", "Could not get wall solid.");
+                                RevitTaskDialog.Show("Error", "Could not get wall solid.");
                                 return;
                             }
 
@@ -613,7 +614,7 @@ namespace WpfControlLibrary202506.Commands
 
                                     //double faceAreaFt2 = face.Area;
                                     //double faceAreaM2 = UnitUtils.ConvertFromInternalUnits(faceAreaFt2, UnitTypeId.SquareMeters);
-                                    //TaskDialog.Show("Check Face", faceAreaM2.ToString());
+                                    //RevitTaskDialog.Show("Check Face", faceAreaM2.ToString());
 
                                     //CurveLoop profile = GetProfileFromFace(face);
 
@@ -635,13 +636,13 @@ namespace WpfControlLibrary202506.Commands
                         string message_Top = string.Join(Environment.NewLine, listId_Top.Select(e => e.ToString()));
                         string message_Bottom = string.Join(Environment.NewLine, listId_Bottom.Select(e => e.ToString()));
 
-                        TaskDialog.Show("Element Ids Error", "The walls do not intersect the floors" + Environment.NewLine + "at the top:" 
+                        RevitTaskDialog.Show("Element Ids Error", "The walls do not intersect the floors" + Environment.NewLine + "at the top:" 
                             + Environment.NewLine + message_Top + Environment.NewLine +"The walls do not intersect the floors" + Environment.NewLine + "at the bottom:" 
                             + Environment.NewLine + message_Bottom);
                     }
                     ////Show time
                     //sw.Stop();
-                    //TaskDialog.Show("Completed",$"Execution time: {sw.Elapsed.TotalSeconds} seconds");
+                    //RevitTaskDialog.Show("Completed",$"Execution time: {sw.Elapsed.TotalSeconds} seconds");
 
                     break;
             }
@@ -713,7 +714,7 @@ namespace WpfControlLibrary202506.Commands
             }
             catch (Exception ex)
             {
-                TaskDialog.Show("Error", $"Failed to edit wall profile: {ex.Message}");
+                RevitTaskDialog.Show("Error", $"Failed to edit wall profile: {ex.Message}");
             }
         }
 
@@ -1326,4 +1327,7 @@ namespace WpfControlLibrary202506.Commands
         }
     }
 }
+
+
+
 

@@ -1,4 +1,5 @@
-﻿using Audit.Core;
+﻿using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
+using Audit.Core;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
@@ -93,7 +94,7 @@ namespace WpfControlLibrary202506.Commands
                         {
                             Element ele_ModelInPlace = doc.GetElement(pickElement);
                             list_Elements.Add(ele_ModelInPlace);
-                            //TaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
+                            //RevitTaskDialog.Show("Element Name", $"Id: {ele_ModelInPlace.Id}\nName: {ele_ModelInPlace.Name}");
                         }
 
                         //Set Element Name to TextBox in WPF
@@ -121,7 +122,7 @@ namespace WpfControlLibrary202506.Commands
                         {
                             if (string.IsNullOrEmpty(templatePath) || !File.Exists(templatePath))
                             {
-                                TaskDialog.Show("Error", "Please select a valid family template.");
+                                RevitTaskDialog.Show("Error", "Please select a valid family template.");
                                 return;
                             }
 
@@ -191,7 +192,7 @@ namespace WpfControlLibrary202506.Commands
 
                             if (!doc.LoadFamily(savePath, new FamilyLoadOption(), out loadedFamily))
                             {
-                                TaskDialog.Show("Error", "LoadFamily failed.");
+                                RevitTaskDialog.Show("Error", "LoadFamily failed.");
                                 return;
                             }
 
@@ -200,7 +201,7 @@ namespace WpfControlLibrary202506.Commands
                             {
                                 if (symbol == null)
                                 {
-                                    TaskDialog.Show("Error", "No family symbol found in the loaded family.");
+                                    RevitTaskDialog.Show("Error", "No family symbol found in the loaded family.");
                                     return;
                                 }
 
@@ -218,15 +219,15 @@ namespace WpfControlLibrary202506.Commands
                             }
                             catch (Exception ex)
                             {
-                                TaskDialog.Show("Error", $"An error occurred while retrieving the family symbol: {ex.Message}");
+                                RevitTaskDialog.Show("Error", $"An error occurred while retrieving the family symbol: {ex.Message}");
                                 return;
                             }
 
-                            TaskDialog.Show("Success", $"Family saved:\n{savePath}");
+                            RevitTaskDialog.Show("Success", $"Family saved:\n{savePath}");
 
-                            //TaskDialog.Show("Family Name", $"Family Template: {famDoc}");
+                            //RevitTaskDialog.Show("Family Name", $"Family Template: {famDoc}");
 
-                            //TaskDialog.Show("Family Name", $"Family Name: {familyName}");
+                            //RevitTaskDialog.Show("Family Name", $"Family Name: {familyName}");
                         }
                         catch
                         {
@@ -344,3 +345,6 @@ namespace WpfControlLibrary202506.Commands
     }
 
 }
+
+
+

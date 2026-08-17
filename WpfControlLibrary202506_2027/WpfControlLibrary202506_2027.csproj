@@ -17,6 +17,10 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+
+    <Platforms>AnyCPU;x64</Platforms>
+
+    <Configurations>Debug;Release;Revit2022;Revit2024;Revit2025;Revit2026</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
@@ -37,14 +41,15 @@
   <ItemGroup>
 
     <!-- Existing packages used by the source code -->
-    <PackageReference Include="Audit.NET"
-                      Version="32.2.0" />
+    <PackageReference Include="Audit.NET" Version="32.2.0" />
 
-    <PackageReference Include="Microsoft.Azure.Cosmos"
-                      Version="3.62.1" />
+    <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.62.1" />
 
-    <PackageReference Include="Prism.Wpf"
-                      Version="9.0.537" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+
+    <PackageReference Include="Prism.Wpf" Version="9.0.537" />
 
   </ItemGroup>
 
