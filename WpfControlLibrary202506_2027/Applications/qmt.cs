@@ -38,7 +38,18 @@ namespace WpfControlLibrary202506.Applications
                 {
                     application.CreateRibbonTab(nametab);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    // The tab may already exist, or Revit may have reached its
+                    // custom-tab limit. Panels below fall back to Add-Ins.
+                    WriteStartupLog("CreateRibbonTab did not create the preferred tab: " + ex.Message);
+                }
+
+                // Create panels before loading optional images. A bad image must
+                // never prevent the add-in from appearing in the Ribbon.
+                RibbonPanel panel_Drawing = CreateRibbonPanel(application, nametab, namepanel_Drawing);
+                RibbonPanel panel_LayoutDrawing = CreateRibbonPanel(application, nametab, namepanel_LayoutDrawing);
+                RibbonPanel panel_Modeling = CreateRibbonPanel(application, nametab, namepanel_Model);
 
                 // Creating the bitimages (safe for Revit 2027)
                 BitmapSource bt1image = LoadBitmap("WpfControlLibrary202506.Resources.MoveTextDimensions-32.png");
@@ -48,11 +59,6 @@ namespace WpfControlLibrary202506.Applications
                 BitmapSource bitimage_CopyToFamily = LoadBitmap("WpfControlLibrary202506.Resources.TestCodes.png");
                 BitmapSource bitimage_RenameViews = LoadBitmap("WpfControlLibrary202506.Resources.Rename.png");
                 BitmapSource bitimage_ModifyLocation = LoadBitmap("WpfControlLibrary202506.Resources.ModifyLocation.png");
-
-                //Creating panel name is "App Created by Quyet"
-                RibbonPanel panel_Drawing = application.CreateRibbonPanel(nametab, namepanel_Drawing);
-                RibbonPanel panel_LayoutDrawing = application.CreateRibbonPanel(nametab, namepanel_LayoutDrawing);
-                RibbonPanel panel_Modeling = application.CreateRibbonPanel(nametab, namepanel_Model);
 
                 //Creating button
                 PushButtonData button1 = new PushButtonData("btnButton1", "Change" + Environment.NewLine + "Annotation", Assembly.GetExecutingAssembly().Location, "WpfControlLibrary202506.Commands.ModelessCommand");
@@ -137,30 +143,53 @@ namespace WpfControlLibrary202506.Applications
 
         private BitmapSource LoadBitmap(string resourceName)
         {
-            Stream stream = Assembly.GetExecutingAssembly()
-                                    .GetManifestResourceStream(resourceName);
-
-            if (stream == null)
+            try
             {
-                TaskDialog.Show("Resource Missing", $"Cannot find resource:\n{resourceName}");
+                using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
+                {
+                    if (stream == null)
+                    {
+                        WriteStartupLog("Resource missing: " + resourceName);
+                        return null;
+                    }
+
+                    BitmapFrame frame = BitmapFrame.Create(
+                        stream,
+                        BitmapCreateOptions.PreservePixelFormat,
+                        BitmapCacheOption.OnLoad);
+
+                    frame.Freeze();
+                    return frame;
+                }
+            }
+            catch (Exception ex)
+            {
+                WriteStartupLog("Unable to load resource '" + resourceName + "': " + ex);
                 return null;
             }
+        }
 
-            BitmapFrame frame = BitmapFrame.Create(
-                stream,
-                BitmapCreateOptions.PreservePixelFormat,
-                BitmapCacheOption.OnLoad);
-
-            frame.Freeze();
-            return frame;
+        private RibbonPanel CreateRibbonPanel(UIControlledApplication application, string preferredTabName, string panelName)
+        {
+            try
+            {
+                return application.CreateRibbonPanel(preferredTabName, panelName);
+            }
+            catch (Exception ex)
+            {
+                WriteStartupLog("Using Add-Ins fallback for '" + panelName + "': " + ex.Message);
+                return application.CreateRibbonPanel("Add-Ins", "QMT " + panelName);
+            }
         }
 
         private static void WriteStartupLog(string message)
         {
             try
             {
-                string assemblyDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-                string logDirectory = string.IsNullOrWhiteSpace(assemblyDirectory) ? Path.GetTempPath() : assemblyDirectory;
+                string logDirectory = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "Autodesk", "Revit", "Addins", "2027", "WpfControlLibrary202506");
+                Directory.CreateDirectory(logDirectory);
                 string logPath = Path.Combine(logDirectory, StartupLogFileName);
                 File.AppendAllText(logPath, DateTime.Now.ToString("O") + " " + message + Environment.NewLine);
             }
