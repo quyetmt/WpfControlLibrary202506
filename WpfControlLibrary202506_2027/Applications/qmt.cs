@@ -18,8 +18,11 @@ namespace WpfControlLibrary202506.Applications
 {
     public class qmt : IExternalApplication
     {
+        private const string StartupLogFileName = "WpfControlLibrary202506-RevitStartup.log";
+
         public Result OnStartup(UIControlledApplication application)
         {
+            WriteStartupLog("OnStartup entered.");
             try
             {
                 //TaskDialog.Show("TEST", "OnStartup called");
@@ -116,10 +119,12 @@ namespace WpfControlLibrary202506.Applications
                 panel_Modeling.AddItem(button_CopyToFamily);
                 panel_Modeling.AddSeparator();
 
+                WriteStartupLog("Ribbon registration completed.");
                 return Result.Succeeded;
             }
             catch (Exception ex)
             {
+                WriteStartupLog("OnStartup failed: " + ex);
                 TaskDialog.Show("Startup Error", ex.ToString());
                 return Result.Failed;
             }
@@ -148,6 +153,21 @@ namespace WpfControlLibrary202506.Applications
 
             frame.Freeze();
             return frame;
+        }
+
+        private static void WriteStartupLog(string message)
+        {
+            try
+            {
+                string assemblyDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+                string logDirectory = string.IsNullOrWhiteSpace(assemblyDirectory) ? Path.GetTempPath() : assemblyDirectory;
+                string logPath = Path.Combine(logDirectory, StartupLogFileName);
+                File.AppendAllText(logPath, DateTime.Now.ToString("O") + " " + message + Environment.NewLine);
+            }
+            catch
+            {
+                // Startup diagnostics must never block loading the add-in.
+            }
         }
     }
 }
