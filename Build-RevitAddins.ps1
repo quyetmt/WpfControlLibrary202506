@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet(2022, 2024, 2025, 2026, 2027)]
-    [int[]]$RevitVersion = @(2022, 2024, 2025, 2026, 2027),
+    [int[]]$RevitVersion,
 
     [switch]$BuildOnly,
 
@@ -15,9 +15,30 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$repoRoot = $PSScriptRoot
+$repoRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
 $assemblyName = 'WpfControlLibrary202506.dll'
 $project = Join-Path $repoRoot 'WpfControlLibrary202506\WpfControlLibrary202506.csproj'
+$supportedVersions = @(2022, 2024, 2025, 2026, 2027)
+
+# Resolve a relative -OutputRoot from the repository root. Passing the raw
+# relative value to MSBuild makes it relative to the project directory, while
+# the verification below would still resolve it from the caller's directory.
+if (-not [string]::IsNullOrWhiteSpace($OutputRoot)) {
+    $OutputRoot = if ([System.IO.Path]::IsPathRooted($OutputRoot)) {
+        [System.IO.Path]::GetFullPath($OutputRoot)
+    }
+    else {
+        [System.IO.Path]::GetFullPath((Join-Path $repoRoot $OutputRoot))
+    }
+
+    $projectDirectory = [System.IO.Path]::GetFullPath((Split-Path -Parent $project))
+    $projectPrefix = $projectDirectory.TrimEnd([System.IO.Path]::DirectorySeparatorChar) +
+        [System.IO.Path]::DirectorySeparatorChar
+    if ($OutputRoot.Equals($projectDirectory, [System.StringComparison]::OrdinalIgnoreCase) -or
+        $OutputRoot.StartsWith($projectPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "OutputRoot must be outside the project source directory: '$projectDirectory'."
+    }
+}
 
 $targets = @{
     2022 = @{ Project = $project; Configuration = 'Revit2022' }
@@ -35,6 +56,28 @@ $addInIds = @{
     2025 = 'F81A879D-CB96-45B9-9653-5D2C97941D3F'
     2026 = 'F81A879D-CB96-45B9-9653-5D2C97941D3F'
     2027 = 'B0D06417-D657-4FB8-9903-3E8FE1C2D76B'
+}
+
+# With no -RevitVersion argument, build every supported Revit version that is
+# actually installed. A version is considered installed when its Revit API is
+# present in the standard Autodesk installation directory.
+if (-not $PSBoundParameters.ContainsKey('RevitVersion')) {
+    $RevitVersion = @(
+        $supportedVersions | Where-Object {
+            Test-Path -LiteralPath "C:\Program Files\Autodesk\Revit $_\RevitAPI.dll"
+        }
+    )
+}
+
+if ($RevitVersion.Count -eq 0) {
+    throw 'No supported Revit installation was found (supported: 2022, 2024, 2025, 2026, 2027).'
+}
+
+$RevitVersion = @($RevitVersion | Sort-Object -Unique)
+Write-Host "Revit versions selected: $($RevitVersion -join ', ')."
+
+if (-not $BuildOnly -and (Get-Process -Name Revit -ErrorAction SilentlyContinue)) {
+    throw 'Close every Revit session before deploying the add-in.'
 }
 
 foreach ($version in $RevitVersion) {
@@ -145,7 +188,21 @@ foreach ($version in $RevitVersion) {
 "@
     $manifestPath = Join-Path $addinsRoot 'WpfControlLibrary202506.addin'
     [System.IO.File]::WriteAllText($manifestPath, $manifest, [System.Text.UTF8Encoding]::new($false))
-    Write-Host "Installed Revit $version add-in to '$addinsDirectory'."
+
+    if (-not (Test-Path -LiteralPath $manifestPath)) {
+        throw "Deployment did not produce the Revit $version manifest: '$manifestPath'."
+    }
+    if (-not (Test-Path -LiteralPath $deployedAssembly)) {
+        throw "Deployment did not produce the Revit $version assembly: '$deployedAssembly'."
+    }
+    $sourceHash = (Get-FileHash -LiteralPath $sourceAssembly -Algorithm SHA256).Hash
+    $deployedHash = (Get-FileHash -LiteralPath $deployedAssembly -Algorithm SHA256).Hash
+    if ($sourceHash -ne $deployedHash) {
+        throw "The deployed Revit $version DLL does not match the built DLL."
+    }
+
+    Write-Host "Installed Revit $version manifest: '$manifestPath'."
+    Write-Host "Installed Revit $version assembly: '$deployedAssembly'."
 }
 
 if (-not $BuildOnly) {
