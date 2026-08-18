@@ -315,22 +315,55 @@ namespace WpfControlLibrary202506.Commands
 
         private XYZ GetGridIntersection(Grid grid1, Grid grid2)
         {
-            Curve c1 = grid1.Curve;
-            Curve c2 = grid2.Curve;
+            Curve curve1 = grid1.Curve;
+            Curve curve2 = grid2.Curve;
 
-            IntersectionResultArray results;
+            if (curve1 == null || curve2 == null)
+                return null;
 
-            SetComparisonResult result =
-                c1.Intersect(c2, out results);
-
-            if (result == SetComparisonResult.Overlap &&
-                results != null &&
-                results.Size > 0)
+            // Revit 2027 removed the old Curve.Intersect(Curve, out ...)
+            // overload. Grid intersections only need the planar line-line
+            // calculation below, which is valid for every supported version.
+            if (curve1 is Line line1 && curve2 is Line line2)
             {
-                return results.get_Item(0).XYZPoint;
+                XYZ p1 = line1.GetEndPoint(0);
+                XYZ p2 = line1.GetEndPoint(1);
+                XYZ q1 = line2.GetEndPoint(0);
+                XYZ q2 = line2.GetEndPoint(1);
+
+                double denominator =
+                    (p1.X - p2.X) * (q1.Y - q2.Y) -
+                    (p1.Y - p2.Y) * (q1.X - q2.X);
+
+                if (Math.Abs(denominator) < 1e-9)
+                    return null;
+
+                double determinant1 = p1.X * p2.Y - p1.Y * p2.X;
+                double determinant2 = q1.X * q2.Y - q1.Y * q2.X;
+                double x =
+                    (determinant1 * (q1.X - q2.X) -
+                     (p1.X - p2.X) * determinant2) / denominator;
+                double y =
+                    (determinant1 * (q1.Y - q2.Y) -
+                     (p1.Y - p2.Y) * determinant2) / denominator;
+
+                XYZ intersection = new XYZ(x, y, p1.Z);
+                return IsPointOnLineSegment(intersection, p1, p2) &&
+                       IsPointOnLineSegment(intersection, q1, q2)
+                    ? intersection
+                    : null;
             }
 
             return null;
+        }
+
+        private bool IsPointOnLineSegment(XYZ point, XYZ start, XYZ end)
+        {
+            const double tolerance = 1e-6;
+            return point.X >= Math.Min(start.X, end.X) - tolerance &&
+                   point.X <= Math.Max(start.X, end.X) + tolerance &&
+                   point.Y >= Math.Min(start.Y, end.Y) - tolerance &&
+                   point.Y <= Math.Max(start.Y, end.Y) + tolerance;
         }
 
         private double GetSignedDistanceToGrid(Grid grid, XYZ point)

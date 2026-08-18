@@ -17,15 +17,14 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = $PSScriptRoot
 $assemblyName = 'WpfControlLibrary202506.dll'
-$legacyProject = Join-Path $repoRoot 'WpfControlLibrary202506\WpfControlLibrary202506.csproj'
-$modernProject = Join-Path $repoRoot 'WpfControlLibrary202506_2027\WpfControlLibrary202506_2027.csproj'
+$project = Join-Path $repoRoot 'WpfControlLibrary202506\WpfControlLibrary202506.csproj'
 
 $targets = @{
-    2022 = @{ Project = $legacyProject; Configuration = 'Revit2022' }
-    2024 = @{ Project = $legacyProject; Configuration = 'Revit2024' }
-    2025 = @{ Project = $modernProject; Configuration = 'Revit2025' }
-    2026 = @{ Project = $modernProject; Configuration = 'Revit2026' }
-    2027 = @{ Project = $modernProject; Configuration = 'Revit2027' }
+    2022 = @{ Project = $project; Configuration = 'Revit2022' }
+    2024 = @{ Project = $project; Configuration = 'Revit2024' }
+    2025 = @{ Project = $project; Configuration = 'Revit2025' }
+    2026 = @{ Project = $project; Configuration = 'Revit2026' }
+    2027 = @{ Project = $project; Configuration = 'Revit2027' }
 }
 
 # Revit 2027 has its own add-in registration so an earlier failed load cannot

@@ -1,24 +1,41 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Revit 2022 and 2024 are hosted by .NET Framework 4.8. -->
-    <TargetFramework>net48</TargetFramework>
+    <!--
+      One project builds every supported Revit host:
+      - Revit 2022/2024: .NET Framework 4.8
+      - Revit 2025:      .NET 8
+      - Revit 2026.5+:   .NET 10
+      - Revit 2027.2:    .NET 10
+    -->
+    <TargetFramework Condition="'$(Configuration)' == 'Revit2022' Or '$(Configuration)' == 'Revit2024'">net48</TargetFramework>
+    <TargetFramework Condition="'$(Configuration)' == 'Revit2025'">net8.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(Configuration)' == 'Revit2026' Or '$(Configuration)' == 'Revit2027'">net10.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net48</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <Nullable>disable</Nullable>
+    <!--
+      qmt is retained for manifest compatibility. Revit is Windows-only, so
+      Windows Forms platform warnings are not actionable for this add-in.
+    -->
+    <NoWarn>$(NoWarn);CS8981;CA1416</NoWarn>
     <AssemblyName>WpfControlLibrary202506</AssemblyName>
     <RootNamespace>WpfControlLibrary202506</RootNamespace>
-    <Configurations>Debug;Release;Revit2022;Revit2024</Configurations>
+    <Configurations>Debug;Release;Revit2022;Revit2024;Revit2025;Revit2026;Revit2027</Configurations>
     <Platforms>AnyCPU;x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <LangVersion>7.3</LangVersion>
+    <LangVersion Condition="'$(TargetFramework)' == 'net48'">7.3</LangVersion>
     <OutputPath>bin\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <RevitApiVersion>2024</RevitApiVersion>
     <!-- Prefer the installed Windows 10 SDK; automatic discovery is used when it is absent. -->
     <TargetPlatformSdkPath Condition="'$(TargetPlatformSdkPath)' == '' And Exists('C:\Program Files (x86)\Windows Kits\10\')">C:\Program Files (x86)\Windows Kits\10\</TargetPlatformSdkPath>
+    <!-- Prevent .NET desktop builds from probing the obsolete per-user Windows 7 SDK location. -->
+    <TargetPlatformMoniker Condition="'$(TargetFramework)' != 'net48'">Windows,Version=7.0</TargetPlatformMoniker>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)' != 'net48'">7.0</SupportedOSPlatformVersion>
     <TargetPlatformDisplayName>Windows</TargetPlatformDisplayName>
   </PropertyGroup>
 
@@ -28,6 +45,18 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Revit2024'">
     <DefineConstants>$(DefineConstants);REVIT2024</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2025'">
+    <RevitApiVersion>2025</RevitApiVersion>
+    <DefineConstants>$(DefineConstants);REVIT2025</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2026'">
+    <RevitApiVersion>2026</RevitApiVersion>
+    <DefineConstants>$(DefineConstants);REVIT2026</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2027'">
+    <RevitApiVersion>2027</RevitApiVersion>
+    <DefineConstants>$(DefineConstants);REVIT2027</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
