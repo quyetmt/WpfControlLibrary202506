@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <!-- TODO: ADDIN NAME -->
+    <Name>RevitModelessWpfMvvmTemplate</Name>
+    <Assembly>C:\TODO\RevitModelessWpfMvvmTemplate.dll</Assembly>
+    <FullClassName>RevitModelessWpfMvvmTemplate.App</FullClassName>
+    <!-- TODO: Generate a unique GUID for every new add-in. -->
+    <AddInId>11111111-2222-4333-8444-555555555555</AddInId>
+    <VendorId>QMT1</VendorId>
+    <VendorDescription>TODO: Vendor description</VendorDescription>
+  </AddIn>
+</RevitAddIns>

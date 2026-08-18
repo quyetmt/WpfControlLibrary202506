@@ -5,6 +5,24 @@ VisualStudioVersion = 18.9.12105.275
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WpfControlLibrary202506", "WpfControlLibrary202506\WpfControlLibrary202506.csproj", "{D8C64AD8-9A47-4D3D-ABC4-4180BEE954E5}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Templates", "Templates", "{6B88C41B-DF44-4CC5-A5E0-F679E49CBE13}"
+	ProjectSection(SolutionItems) = preProject
+		Templates\ModelessWpfMvvm\App.cs = Templates\ModelessWpfMvvm\App.cs
+		Templates\ModelessWpfMvvm\MainViewModel.cs = Templates\ModelessWpfMvvm\MainViewModel.cs
+		Templates\ModelessWpfMvvm\MainWindow.xaml = Templates\ModelessWpfMvvm\MainWindow.xaml
+		Templates\ModelessWpfMvvm\MainWindow.xaml.cs = Templates\ModelessWpfMvvm\MainWindow.xaml.cs
+		Templates\ModelessWpfMvvm\README.md = Templates\ModelessWpfMvvm\README.md
+		Templates\ModelessWpfMvvm\RelayCommand.cs = Templates\ModelessWpfMvvm\RelayCommand.cs
+		Templates\ModelessWpfMvvm\RevitEventService.cs = Templates\ModelessWpfMvvm\RevitEventService.cs
+		Templates\ModelessWpfMvvm\RevitExternalEventHandler.cs = Templates\ModelessWpfMvvm\RevitExternalEventHandler.cs
+		Templates\ModelessWpfMvvm\RevitModelessWpfMvvm.addin.template = Templates\ModelessWpfMvvm\RevitModelessWpfMvvm.addin.template
+		Templates\ModelessWpfMvvm\RevitModelessWpfMvvm.Template.csproj = Templates\ModelessWpfMvvm\RevitModelessWpfMvvm.Template.csproj
+		Templates\ModelessWpfMvvm\RevitRequest.cs = Templates\ModelessWpfMvvm\RevitRequest.cs
+		Templates\ModelessWpfMvvm\ShowWindowCommand.cs = Templates\ModelessWpfMvvm\ShowWindowCommand.cs
+		Templates\ModelessWpfMvvm\ViewModelBase.cs = Templates\ModelessWpfMvvm\ViewModelBase.cs
+		Templates\ModelessWpfMvvm\WindowManager.cs = Templates\ModelessWpfMvvm\WindowManager.cs
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
