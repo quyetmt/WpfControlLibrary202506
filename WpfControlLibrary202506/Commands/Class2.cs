@@ -261,8 +261,10 @@
 
 // Start a SketchEditScope to enter the sketch editing environment
 using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.ExternalService;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Windows.Controls;
 using WpfControlLibrary202506.Commands;
 using static WpfControlLibrary202506.Commands.RequestHandler_ChangeTopBotWalls;
@@ -546,5 +548,9 @@ using static WpfControlLibrary202506.Commands.RequestHandler_ChangeTopBotWalls;
 //}
 
 
-//Set - Location "D:\!!!Others\GitHub\WpfControlLibrary202506\WpfControlLibrary202506"
-//.\BuildAndDeploy - All.ps1
+//Set - ExecutionPolicy Bypass - Scope Process - Force
+
+//Set - Location "D:\!!!Others\GitHub\WpfControlLibrary202506"
+
+//.\Build - RevitAddins.ps1 `
+//    -OutputRoot ".\artifacts\unified-build"
