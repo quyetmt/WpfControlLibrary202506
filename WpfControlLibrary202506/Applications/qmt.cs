@@ -18,13 +18,69 @@ namespace WpfControlLibrary202506.Applications
 {
     public class qmt : IExternalApplication
     {
+#if REVIT2027
+        // Revit 2027: RevitCortex and this add-in crash or skip each other if
+        // the ribbon is created during OnStartup. Defer UI until after every
+        // add-in has started (ApplicationInitialized), with Idling as fallback.
+        private UIControlledApplication _uiApp;
+        private bool _ribbonCreated;
+
         public Result OnStartup(UIControlledApplication application)
+        {
+            _uiApp = application;
+            application.ControlledApplication.ApplicationInitialized += OnApplicationInitialized;
+            application.Idling += OnIdling;
+            return Result.Succeeded;
+        }
+
+        public Result OnShutdown(UIControlledApplication application)
+        {
+            DetachDeferredHandlers();
+            return Result.Succeeded;
+        }
+
+        private void OnApplicationInitialized(object sender, Autodesk.Revit.DB.Events.ApplicationInitializedEventArgs e)
+        {
+            CreateRibbonDeferred();
+        }
+
+        private void OnIdling(object sender, IdlingEventArgs e)
+        {
+            CreateRibbonDeferred();
+        }
+
+        private void CreateRibbonDeferred()
+        {
+            if (_ribbonCreated || _uiApp == null)
+                return;
+            _ribbonCreated = true;
+            DetachDeferredHandlers();
+            CreateRibbon(_uiApp);
+        }
+
+        private void DetachDeferredHandlers()
+        {
+            if (_uiApp == null)
+                return;
+            _uiApp.ControlledApplication.ApplicationInitialized -= OnApplicationInitialized;
+            _uiApp.Idling -= OnIdling;
+        }
+#else
+        public Result OnStartup(UIControlledApplication application)
+        {
+            return CreateRibbon(application);
+        }
+
+        public Result OnShutdown(UIControlledApplication application)
+        {
+            return Result.Succeeded;
+        }
+#endif
+
+        private Result CreateRibbon(UIControlledApplication application)
         {
             try
             {
-                //TaskDialog.Show("TEST", "OnStartup called");
-                //TaskDialog.Show("Resources",string.Join(Environment.NewLine,Assembly.GetExecutingAssembly().GetManifestResourceNames()));
-
                 //Creating tab name is qmtran
                 string nametab = "qmtran_ARC";
                 string namepanel_Drawing = "ARC drawing";
@@ -123,11 +179,6 @@ namespace WpfControlLibrary202506.Applications
                 TaskDialog.Show("Startup Error", ex.ToString());
                 return Result.Failed;
             }
-        }
-
-        public Result OnShutdown(UIControlledApplication application)
-        {
-            return Result.Succeeded;
         }
 
         private BitmapSource LoadBitmap(string resourceName)

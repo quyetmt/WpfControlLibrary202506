@@ -142,15 +142,79 @@ foreach ($version in $RevitVersion) {
         continue
     }
 
-    $addinsRoot = Join-Path $env:APPDATA "Autodesk\Revit\Addins\$version"
-    # Use a dedicated folder for the .NET 10 deployment and keep the manifest
-    # in Revit's scanned per-user add-in root.
-    $addinsDirectory = if ($version -eq 2027) {
-        Join-Path $addinsRoot 'WpfControlLibrary202506'
+    if ($version -eq 2027) {
+        # Load from ApplicationPlugins so this add-in starts before RevitCortex.
+        # Creating the ribbon is deferred in qmt.OnStartup (REVIT2027) until
+        # ApplicationInitialized, which avoids the 2027 Cortex crash/skip.
+        $bundleRoot = Join-Path $env:APPDATA 'Autodesk\ApplicationPlugins\QmtranARC.bundle'
+        $addinsDirectory = Join-Path $bundleRoot 'Contents\2027'
+        New-Item -ItemType Directory -Force -Path $addinsDirectory | Out-Null
+
+        # Remove the previous per-user Addins copy. Same AddInId in both places
+        # makes Revit report a duplicated AddInId and skip the add-in.
+        $legacyAddinsRoot = Join-Path $env:APPDATA 'Autodesk\Revit\Addins\2027'
+        $legacyManifest = Join-Path $legacyAddinsRoot 'WpfControlLibrary202506.addin'
+        if (Test-Path -LiteralPath $legacyManifest) {
+            Remove-Item -LiteralPath $legacyManifest -Force
+        }
+        $bridgeBundle = Join-Path $env:APPDATA 'Autodesk\ApplicationPlugins\QmtranBridge.bundle'
+        if (Test-Path -LiteralPath $bridgeBundle) {
+            Remove-Item -LiteralPath $bridgeBundle -Recurse -Force
+        }
+
+        $deployedAssembly = Join-Path $addinsDirectory $assemblyName
+        Copy-Item -LiteralPath $sourceAssembly -Destination $deployedAssembly -Force
+        Unblock-File -LiteralPath $deployedAssembly -ErrorAction SilentlyContinue
+
+        $sourceDepsFile = Join-Path $buildOutputDirectory 'WpfControlLibrary202506.deps.json'
+        if (Test-Path -LiteralPath $sourceDepsFile) {
+            Copy-Item -LiteralPath $sourceDepsFile -Destination (Join-Path $addinsDirectory 'WpfControlLibrary202506.deps.json') -Force
+        }
+
+        $packageContents = @"
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="Revit" Name="QmtranARC" Description="Revit Add-in for ARC Drawing Tools" AppVersion="1.0.0" FriendlyVersion="1.0.0" ProductType="Application" SupportedLocales="Enu" Author="Tran Minh Quyet" ProductCode="{$($addInIds[$version])}" UpgradeCode="{$($addInIds[$version])}">
+  <CompanyDetails Name="QMT1994" Email="" Url="" />
+  <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2027" SeriesMax="R2027" />
+  <Components Description="Parts 2027">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2027" SeriesMax="R2027" />
+    <ComponentEntry AppName="WpfControlLibrary202506" Version="1.0.0" ModuleName="./Contents/2027/WpfControlLibrary202506.addin" AppDescription="Revit Add-in for ARC Drawing Tools" />
+  </Components>
+</ApplicationPackage>
+"@
+        [System.IO.File]::WriteAllText((Join-Path $bundleRoot 'PackageContents.xml'), $packageContents, [System.Text.UTF8Encoding]::new($false))
+
+        $manifest = @"
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>WpfControlLibrary202506</Name>
+    <FullClassName>WpfControlLibrary202506.Applications.qmt</FullClassName>
+    <Text>Change Annotation</Text>
+    <Description>Revit Add-in for ARC Drawing Tools</Description>
+    <VisibilityMode>AlwaysVisible</VisibilityMode>
+    <Assembly>WpfControlLibrary202506.dll</Assembly>
+    <AddInId>$($addInIds[$version])</AddInId>
+    <VendorId>QMT1994</VendorId>
+    <VendorDescription>Tran Minh Quyet</VendorDescription>
+  </AddIn>
+</RevitAddIns>
+"@
+        $manifestPath = Join-Path $addinsDirectory 'WpfControlLibrary202506.addin'
+        [System.IO.File]::WriteAllText($manifestPath, $manifest, [System.Text.UTF8Encoding]::new($false))
+
+        $settingsPath = Join-Path $env:APPDATA 'Autodesk\Revit\Autodesk Revit 2027\AddinsData\AddInsSettings.json'
+        if (Test-Path -LiteralPath $settingsPath) {
+            $settings = [System.IO.File]::ReadAllText($settingsPath, [System.Text.UTF8Encoding]::new($false))
+            $settings = $settings.Replace(
+                '"Disabled":true,"GUID":"a1b2c3d4-e5f6-7890-abcd-ef1234567890"',
+                '"Disabled":false,"GUID":"a1b2c3d4-e5f6-7890-abcd-ef1234567890"')
+            [System.IO.File]::WriteAllText($settingsPath, $settings, [System.Text.UTF8Encoding]::new($false))
+        }
     }
     else {
-        $addinsRoot
-    }
+    $addinsRoot = Join-Path $env:APPDATA "Autodesk\Revit\Addins\$version"
+    $addinsDirectory = $addinsRoot
     New-Item -ItemType Directory -Force -Path $addinsDirectory | Out-Null
 
     $deployedAssembly = Join-Path $addinsDirectory $assemblyName
@@ -164,12 +228,6 @@ foreach ($version in $RevitVersion) {
     }
 
     $escapedAssemblyPath = [System.Security.SecurityElement]::Escape($deployedAssembly)
-    $addInIdentity = if ($version -eq 2027) {
-        "<ClientId>$($addInIds[$version])</ClientId>"
-    }
-    else {
-        "<AddInId>$($addInIds[$version])</AddInId>"
-    }
     $manifest = @"
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <RevitAddIns>
@@ -180,7 +238,7 @@ foreach ($version in $RevitVersion) {
     <Description>Revit Add-in for ARC Drawing Tools</Description>
     <VisibilityMode>AlwaysVisible</VisibilityMode>
     <Assembly>$escapedAssemblyPath</Assembly>
-    $addInIdentity
+    <AddInId>$($addInIds[$version])</AddInId>
     <VendorId>QMT1994</VendorId>
     <VendorDescription>Tran Minh Quyet</VendorDescription>
   </AddIn>
@@ -188,6 +246,7 @@ foreach ($version in $RevitVersion) {
 "@
     $manifestPath = Join-Path $addinsRoot 'WpfControlLibrary202506.addin'
     [System.IO.File]::WriteAllText($manifestPath, $manifest, [System.Text.UTF8Encoding]::new($false))
+    }
 
     if (-not (Test-Path -LiteralPath $manifestPath)) {
         throw "Deployment did not produce the Revit $version manifest: '$manifestPath'."
