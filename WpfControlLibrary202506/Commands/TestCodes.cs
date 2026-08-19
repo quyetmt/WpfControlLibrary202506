@@ -49,6 +49,24 @@ namespace WpfControlLibrary202506.Commands
             View activeView = uidoc.ActiveView;
             try
             {
+                string result = FormworkBuilder.Run(doc, activeView, 20.0);
+                TaskDialog.Show("Formwork 20mm", result);
+                return Result.Succeeded;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error: " + ex.Message);
+                return Result.Failed;
+            }
+        }
+
+        private Result ExecuteLegacyLinkFormwork(ExternalCommandData commandData, ref string message, ElementSet elements)
+        {
+            UIDocument uidoc = commandData.Application.ActiveUIDocument;
+            Document doc = uidoc.Document;
+            View activeView = uidoc.ActiveView;
+            try
+            {
                 Reference reference = uidoc.Selection.PickObject(ObjectType.Element, "Pick Revit Link");
                 RevitLinkInstance link = doc.GetElement(reference) as RevitLinkInstance;
                 if (link == null)

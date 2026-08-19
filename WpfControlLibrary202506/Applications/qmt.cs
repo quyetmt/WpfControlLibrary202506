@@ -13,6 +13,7 @@ using System.Reflection;
 using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using System.IO;
+using WpfControlLibrary202506.Commands;
 
 namespace WpfControlLibrary202506.Applications
 {
@@ -112,6 +113,8 @@ namespace WpfControlLibrary202506.Applications
                 panel_Modeling.AddSeparator();
                 panel_Modeling.AddItem(button_CopyToFamily);
                 panel_Modeling.AddSeparator();
+
+                FormworkIdleRunner.Register(application);
 
                 return Result.Succeeded;
             }
