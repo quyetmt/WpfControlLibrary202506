@@ -415,7 +415,11 @@ namespace WpfControlLibrary202506.Commands
             ParameterFilterElement filter = ParameterFilterElement.Create(doc, filterName, cats);
             if (paramId != null && paramId != ElementId.InvalidElementId)
             {
+#if REVIT2022
+                FilterRule rule = ParameterFilterRuleFactory.CreateEqualsRule(paramId, typeName, false);
+#else
                 FilterRule rule = ParameterFilterRuleFactory.CreateEqualsRule(paramId, typeName);
+#endif
                 filter.SetElementFilter(new ElementParameterFilter(rule));
             }
             log.AppendLine("Created filter " + filterName);

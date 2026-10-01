@@ -138,10 +138,6 @@ foreach ($version in $RevitVersion) {
         throw "Build completed but the expected assembly was not produced: '$sourceAssembly'."
     }
 
-    if ($BuildOnly) {
-        continue
-    }
-
     $addinsRoot = Join-Path $env:APPDATA "Autodesk\Revit\Addins\$version"
     # Use a dedicated folder for the .NET 10 deployment and keep the manifest
     # in Revit's scanned per-user add-in root.
@@ -151,27 +147,7 @@ foreach ($version in $RevitVersion) {
     else {
         $addinsRoot
     }
-    New-Item -ItemType Directory -Force -Path $addinsDirectory | Out-Null
-
-    if ($version -eq 2027) {
-        foreach ($bundleName in @('AAA_QmtranARC.bundle', 'QmtranARC.bundle', 'QmtranBridge.bundle.disabled')) {
-            $bundlePath = Join-Path $env:APPDATA "Autodesk\ApplicationPlugins\$bundleName"
-            if (Test-Path -LiteralPath $bundlePath) {
-                Remove-Item -LiteralPath $bundlePath -Recurse -Force
-            }
-        }
-    }
-
     $deployedAssembly = Join-Path $addinsDirectory $assemblyName
-    Copy-Item -LiteralPath $sourceAssembly -Destination $deployedAssembly -Force
-    Unblock-File -LiteralPath $deployedAssembly -ErrorAction SilentlyContinue
-
-    # .NET 8/10 add-ins carry a dependency manifest. Revit does not need one for net48.
-    $sourceDepsFile = Join-Path $buildOutputDirectory 'WpfControlLibrary202506.deps.json'
-    if (Test-Path -LiteralPath $sourceDepsFile) {
-        Copy-Item -LiteralPath $sourceDepsFile -Destination (Join-Path $addinsDirectory 'WpfControlLibrary202506.deps.json') -Force
-    }
-
     $escapedAssemblyPath = [System.Security.SecurityElement]::Escape($deployedAssembly)
     $addInIdentity = if ($version -eq 2027) {
         "<ClientId>$($addInIds[$version])</ClientId>"
@@ -195,8 +171,36 @@ foreach ($version in $RevitVersion) {
   </AddIn>
 </RevitAddIns>
 "@
+    $sourceManifest = Join-Path $buildOutputDirectory 'WpfControlLibrary202506.addin'
+    [System.IO.File]::WriteAllText($sourceManifest, $manifest, [System.Text.UTF8Encoding]::new($false))
+    Write-Host "Built Revit $version manifest: '$sourceManifest'."
+
+    if ($BuildOnly) {
+        continue
+    }
+
+    New-Item -ItemType Directory -Force -Path $addinsDirectory | Out-Null
+
+    if ($version -eq 2027) {
+        foreach ($bundleName in @('AAA_QmtranARC.bundle', 'QmtranARC.bundle', 'QmtranBridge.bundle.disabled')) {
+            $bundlePath = Join-Path $env:APPDATA "Autodesk\ApplicationPlugins\$bundleName"
+            if (Test-Path -LiteralPath $bundlePath) {
+                Remove-Item -LiteralPath $bundlePath -Recurse -Force
+            }
+        }
+    }
+
+    Copy-Item -LiteralPath $sourceAssembly -Destination $deployedAssembly -Force
+    Unblock-File -LiteralPath $deployedAssembly -ErrorAction SilentlyContinue
+
+    # .NET 8/10 add-ins carry a dependency manifest. Revit does not need one for net48.
+    $sourceDepsFile = Join-Path $buildOutputDirectory 'WpfControlLibrary202506.deps.json'
+    if (Test-Path -LiteralPath $sourceDepsFile) {
+        Copy-Item -LiteralPath $sourceDepsFile -Destination (Join-Path $addinsDirectory 'WpfControlLibrary202506.deps.json') -Force
+    }
+
     $manifestPath = Join-Path $addinsRoot 'WpfControlLibrary202506.addin'
-    [System.IO.File]::WriteAllText($manifestPath, $manifest, [System.Text.UTF8Encoding]::new($false))
+    Copy-Item -LiteralPath $sourceManifest -Destination $manifestPath -Force
 
     if ($version -eq 2027) {
         $bridgeProject = Join-Path $repoRoot 'QmtranBridge\QmtranBridge.csproj'
@@ -267,6 +271,11 @@ foreach ($version in $RevitVersion) {
         throw "The deployed Revit $version DLL does not match the built DLL."
     }
 
+    $sourceManifestHash = (Get-FileHash -LiteralPath $sourceManifest -Algorithm SHA256).Hash
+    $deployedManifestHash = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash
+    if ($sourceManifestHash -ne $deployedManifestHash) {
+        throw "The deployed Revit $version .addin does not match the built .addin."
+    }
     Write-Host "Installed Revit $version manifest: '$manifestPath'."
     Write-Host "Installed Revit $version assembly: '$deployedAssembly'."
 }
