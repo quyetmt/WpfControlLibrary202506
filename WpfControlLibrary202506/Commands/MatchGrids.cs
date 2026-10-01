@@ -293,86 +293,130 @@ namespace WpfControlLibrary202506.Commands
                         {
                             if (CopyDimensions)
                             {
-                                // Collect grids visible in view
-                                FilteredElementCollector _gridsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
-                                                        .OfCategory(BuiltInCategory.OST_Grids)
-                                                        .WhereElementIsNotElementType();
-                                // Grid Ids
-                                ICollection<ElementId> _gridIds = _gridsInViewTempCollector.ToElementIds();
-
-                                // Collect levels visible in view
-                                FilteredElementCollector _levelsInViewTempCollector = new FilteredElementCollector(doc, ViewSelected.Id)
-                                                        .OfCategory(BuiltInCategory.OST_Levels)
-                                                        .WhereElementIsNotElementType();
-                                // Level Ids
-                                ICollection<ElementId> _levelIds = _levelsInViewTempCollector.ToElementIds();
-
                                 // Collect dimensions in selected view
                                 FilteredElementCollector dimensionsCollector = new FilteredElementCollector(doc, ViewSelected.Id)
                                                         .OfCategory(BuiltInCategory.OST_Dimensions)
                                                         .WhereElementIsNotElementType();
 
-                                // Dimensions to copy
-                                ICollection<ElementId> dimsToCopy = new List<ElementId>();
+                                // A dependent view can display dimensions owned by its primary view.
+                                // Keep only dimensions visible in the selected source view, then
+                                // copy each group from the view that actually owns it.
+                                Dictionary<ElementId, List<ElementId>> dimsByOwner =
+                                    new Dictionary<ElementId, List<ElementId>>();
+                                int visibleDimensionCount = 0;
 
-                                // Check dimensions only take grids as references 
                                 foreach (Element element in dimensionsCollector)
                                 {
                                     Dimension d = element as Dimension;
-                                    if (!d.CanBeHidden(ViewSelected)) continue;
-                                    ReferenceArray dReferences = d.References;
-                                    if (dReferences.Size == 0) continue;
+                                    if (d == null)
+                                        continue;
+
+                                    visibleDimensionCount++;
+
+                                    ReferenceArray dReferences;
+                                    try
+                                    {
+                                        dReferences = d.References;
+                                    }
+                                    catch
+                                    {
+                                        continue;
+                                    }
+
+                                    if (dReferences == null || dReferences.Size < 2)
+                                        continue;
 
                                     bool gridDim = true;
+                                    bool levelDim = true;
+
                                     foreach (Reference dRef in dReferences)
                                     {
-                                        if (dRef == null) continue;
-                                        ElementId dRefId = dRef.ElementId;
-                                        if (!_gridIds.Contains(dRefId))
+                                        if (dRef == null)
                                         {
                                             gridDim = false;
-                                            break;
-                                        }
-                                    }
-                                    if (gridDim)
-                                    {
-                                        dimsToCopy.Add(d.Id);
-                                    }
-
-                                    bool levelDim = true;
-                                    foreach (Reference dRef in dReferences)
-                                    {
-                                        if (dRef == null) continue;
-                                        ElementId dRefId = dRef.ElementId;
-                                        if (!_levelIds.Contains(dRefId))
-                                        {
                                             levelDim = false;
                                             break;
                                         }
+
+                                        ElementId refId = dRef.ElementId;
+                                        if (!(doc.GetElement(refId) is Grid))
+                                            gridDim = false;
+                                        if (!(doc.GetElement(refId) is Level))
+                                            levelDim = false;
                                     }
-                                    if (levelDim)
+
+                                    if (!gridDim && !levelDim)
+                                        continue;
+
+                                    ElementId ownerViewId = d.OwnerViewId;
+                                    if (ownerViewId.Equals(ElementId.InvalidElementId))
+                                        continue;
+
+                                    if (!dimsByOwner.TryGetValue(ownerViewId, out List<ElementId> ownerDims))
                                     {
-                                        dimsToCopy.Add(d.Id);
+                                        ownerDims = new List<ElementId>();
+                                        dimsByOwner.Add(ownerViewId, ownerDims);
                                     }
+
+                                    ownerDims.Add(d.Id);
                                 }
-                                // Copy dimensions
-                                if (dimsToCopy.Count > 0)
+
+                                if (dimsByOwner.Count == 0)
+                                {
+                                    TaskDialog.Show("Match Grids - Copy Dimensions",
+                                        $"No Grid or Level dimensions qualified in {ViewSelected.Name}. " +
+                                        $"Visible dimensions checked: {visibleDimensionCount}.");
+                                }
+                                else
                                 {
                                     CopyPasteOptions cp = new CopyPasteOptions();
+                                    int copiedCount = 0;
 
                                     foreach (View view_Target in ViewTargets)
                                     {
-                                        Transform transform = GetTransformBetweenViews(ViewSelected, view_Target);
-                                        ElementTransformUtils.CopyElements(ViewSelected, dimsToCopy, view_Target, Transform.Identity, cp);
-                                    }
-                                }
+                                        // Annotations in a dependent target are shared through its primary view.
+                                        ElementId targetPrimaryId = view_Target.GetPrimaryViewId();
+                                        View destinationView = targetPrimaryId.Equals(ElementId.InvalidElementId)
+                                            ? view_Target
+                                            : doc.GetElement(targetPrimaryId) as View;
 
-                                //TaskDialog.Show("Modeless", ViewSelected.Name.ToString() + dimsToCopy.Count.ToString());
+                                        if (destinationView == null)
+                                            throw new InvalidOperationException(
+                                                $"Cannot find the primary view of {view_Target.Name}.");
+
+                                        foreach (KeyValuePair<ElementId, List<ElementId>> ownerGroup in dimsByOwner)
+                                        {
+                                            View sourceOwnerView = doc.GetElement(ownerGroup.Key) as View;
+                                            if (sourceOwnerView == null)
+                                                continue;
+
+                                            try
+                                            {
+                                                ICollection<ElementId> copiedIds = ElementTransformUtils.CopyElements(
+                                                    sourceOwnerView, ownerGroup.Value, destinationView,
+                                                    Transform.Identity, cp);
+                                                copiedCount += copiedIds.Count;
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                throw new InvalidOperationException(
+                                                    $"Could not copy dimensions from owner view {sourceOwnerView.Name} " +
+                                                    $"(ID {sourceOwnerView.Id}) to {destinationView.Name} " +
+                                                    $"(ID {destinationView.Id}).",
+                                                    ex);
+                                            }
+                                        }
+                                    }
+
+                                    TaskDialog.Show("Match Grids - Copy Dimensions",
+                                        $"Copied {copiedCount} dimensions from {ViewSelected.Name} " +
+                                        $"to {ViewTargets.Count} target view(s).");
+                                }
                             }
                         }
-                        catch
+                        catch (Exception ex)
                         {
-                            TaskDialog.Show("Error", "Failed to copy dimensions.");
+                            TaskDialog.Show("Match Grids - Copy Dimensions", ex.ToString());
                         }
 
                         tran.Commit();
