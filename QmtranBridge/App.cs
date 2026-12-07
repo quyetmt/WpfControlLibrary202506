@@ -9,8 +9,9 @@ namespace QmtranBridge
     public sealed class App : IExternalApplication
     {
         const string TabName = "qmtran_ARC";
-        const string QmtDll =
-            @"C:\Users\Admin\AppData\Roaming\Autodesk\Revit\Addins\2027\WpfControlLibrary202506\WpfControlLibrary202506.dll";
+        static readonly string QmtDll = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            @"Autodesk\Revit\Addins\2027\WpfControlLibrary202506\WpfControlLibrary202506.dll");
         const string QmtType = "WpfControlLibrary202506.Applications.qmt";
 
         static readonly string LogPath = Path.Combine(
